@@ -13,7 +13,7 @@
   --person-add: var(--add); --person-add-pressed: color-mix(in srgb, var(--add) 82%, #000); --person-add-ink: var(--on-add);
   /* 5.9 (7a): groep keuzeknoppen en de gele statusbox van de agenda */
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
-  --bg: #F3EDE2; --surface: #FFFCF6; --ink: #2A241C; --muted: #6B6152; --line: #E2D8C6;
+  --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
   --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
@@ -31,16 +31,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #1B1814; --surface: #25211B; --ink: #EFE8DC; --muted: #A99E8D; --line: #3A3329;
-    --tab-text: #D2C8B7; --tab-divider: #4A4237; --date-bg: #2C2721; color-scheme: dark;
-    --seg-bg: #2C2721; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
+    --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; color-scheme: dark;
+    --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
-  --bg: #1B1814; --surface: #25211B; --ink: #EFE8DC; --muted: #A99E8D; --line: #3A3329;
-  --tab-text: #D2C8B7; --tab-divider: #4A4237; --date-bg: #2C2721; color-scheme: dark;
-  --seg-bg: #2C2721; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
+  --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; color-scheme: dark;
+  --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -91,24 +91,17 @@ svg { display: block; }
 .iconbtn { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .hidden-picker { position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px; border: 0; padding: 0; left: 50%; top: 40%; }
 
-/* quote. 13 dec (4): groter vlak met ronde hoeken rondom, geen blauwe streep; opent als een ballonnetje (klein, kort voorbij de eindmaat,
-   terugveren), de tekst vervaagt kort daarna in. Sluiten: eerst de tekst uit, dan trekt het vlak zich met een ease-in terug. */
-.quote-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms cubic-bezier(.4, 0, 1, 1) 110ms; }
-.quote-wrap.open { grid-template-rows: 1fr; transition: grid-template-rows 300ms cubic-bezier(.2, .8, .2, 1); }
+/* quote. 14 dec (5): openen en sluiten zijn elkaars spiegelbeeld (zelfde duur en symmetrische easing), zonder na te veren,
+   zodat de tekst aan het eind niet uitrekt. De tekst vervaagt in na het openen en vervaagt eerst uit bij het sluiten. */
+.quote-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms cubic-bezier(.45, 0, .55, 1); }
+.quote-wrap.open { grid-template-rows: 1fr; }
 .quote-wrap > div { overflow: hidden; min-height: 0; }
 .quote { position: relative; margin-bottom: 10px; border-radius: 12px; background: var(--surface); cursor: pointer;
   padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; transform-origin: 50% 0;
-  opacity: 0; transform: scale(.92, .7); transition: transform 220ms cubic-bezier(.4, 0, 1, 1) 110ms, opacity 160ms ease-in 150ms; }
-.quote-wrap.open .quote { opacity: 1; transform: none; transition: none; animation: quoteBalloon 380ms cubic-bezier(.25, .9, .35, 1) both; }
-@keyframes quoteBalloon {
-  0% { opacity: 0; transform: scale(.9, .6); }
-  45% { opacity: 1; }
-  62% { transform: scale(1, 1.04); }
-  82% { transform: scale(1, .99); }
-  100% { opacity: 1; transform: none; }
-}
-.quote-txt { opacity: 0; transition: opacity 110ms ease-in; }
-.quote-wrap.open .quote-txt { opacity: 1; transition: opacity 220ms ease-out 140ms; }
+  opacity: 0; transform: scale(.92, .7); transition: transform 280ms cubic-bezier(.45, 0, .55, 1), opacity 280ms cubic-bezier(.45, 0, .55, 1); }
+.quote-wrap.open .quote { opacity: 1; transform: none; }
+.quote-txt { opacity: 0; transition: opacity 140ms linear; }
+.quote-wrap.open .quote-txt { opacity: 1; transition: opacity 140ms linear 140ms; }
 .quote-text { font-family: var(--font); font-style: italic; font-size: 17px; line-height: 23px; color: var(--ink); }
 .quote-by { font-size: 12px; line-height: 20px; color: var(--muted); text-align: right; padding-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
@@ -328,7 +321,7 @@ svg { display: block; }
 .personplus:disabled > span { opacity: .5; }
 /* Bevestigen in het personenformulier: #7895AC zolang een veld geselecteerd is, anders donker beige; wisselt zonder overgang */
 .btn.confirm-person { transition: none; background: var(--disabled-bg); border-color: var(--line); color: var(--disabled-fg); }
-.btn.confirm-person.focused { background: #7895AC; border-color: #7895AC; color: #1B1814; }
+.btn.confirm-person.focused { background: #7895AC; border-color: #7895AC; color: #16191D; }
 /* "Zoek of typ een habit": streepjes rond het beige vinkje bij toevoegen aan een persoon */
 .spot-ok { position: relative; flex: 0 0 auto; display: flex; }
 .spot-ok .addplus-rays { z-index: 1; pointer-events: none; }
@@ -544,27 +537,44 @@ svg { display: block; }
 .mcell.free-future { color: var(--muted); }
 .mcell.part { border: 1.5px dashed var(--fc); color: var(--fc); background: color-mix(in srgb, var(--ff) 35%, transparent); }
 .mcell.today { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* legenda: één kaart met de mappen van deze maand en de drie vormen (grijs: de vorm verklaart, niet de kleur) */
-.mlegend { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: .5px solid var(--line); }
-.mlegend-label { font-size: 12px; line-height: 16px; color: var(--muted); margin-bottom: 6px; }
-.mlegend-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 14 dec (4.3): legenda zonder kaart; kopje en mapknoppen direct op de achtergrond, uitleg achter ⓘ */
+.mlegend { margin: 0 0 10px; }
+.mlegend-head { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -6px 0 0; }
+.mlegend-label { font-size: 13px; line-height: 16px; font-weight: 700; color: var(--ink); padding-left: 2px; }
+.mlegend-info { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; color: var(--muted); }
+.mlegend-info[aria-expanded="true"] { color: var(--ink); }
+.mlegend-info:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.mlegend-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; }
+.mlegend-chips::-webkit-scrollbar { display: none; }
+.mlegend-chips > * { flex: 0 0 auto; }
 .fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--fdot) 16%, transparent);
-  color: var(--ink); font-size: 11px; line-height: 14px; border: 1px solid transparent; }
+  color: var(--ink); font-size: 11px; line-height: 14px; border: 1px solid transparent; white-space: nowrap; }
+/* frosted glass: halfdoorzichtige vulling in de mapkleur met blur erachter; licht: over crème, donker: mapkleur 25% en rand 45% */
+.fchip.glass { min-height: 32px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--fdot) 30%, rgb(255 252 245 / 72%));
+  border-color: color-mix(in srgb, var(--fdot) 45%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+:root[data-theme="dark"] .fchip.glass { background: color-mix(in srgb, var(--fdot) 25%, rgb(35 39 45 / 72%)); color: #EEF1F4; }
+:root[data-theme="dark"] .fchip.glass .fdot { background: color-mix(in srgb, var(--fdot) 75%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .fchip.glass { background: color-mix(in srgb, var(--fdot) 25%, rgb(35 39 45 / 72%)); color: #EEF1F4; } }
 button.fchip { cursor: pointer; }
-.fchip[aria-pressed="true"] { border-color: var(--ink); }
+.fchip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .fchip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fdot { width: 7px; height: 7px; border-radius: 50%; background: var(--fdot); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fdot) 55%, var(--ink)); flex: 0 0 auto; }
-.mlegend-sep { height: .5px; background: var(--line); margin: 10px 0; }
-.mlegend-status { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 16px; color: var(--muted); }
+.mlegend-panel { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: .5px solid var(--line); }
+.mlegend-status { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 16px; color: var(--ink); }
 .mlegend-status li { display: flex; align-items: center; gap: 6px; }
 .mlegend-status .lg { width: 14px; height: 14px; border-radius: 4px; box-sizing: border-box; flex: 0 0 auto; }
 .mlegend-status .lg.on { background: var(--muted); }
 .mlegend-status .lg.missed { border: 1.5px solid var(--muted); }
 .mlegend-status .lg.upcoming { border: 1.5px dashed var(--muted); }
 .mlegend-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+/* 7.1: tekst direct op een achtergrondfoto: licht = wit met tekstschaduw, donker = #EEF1F4 met schaduw */
+html.has-bg .onbg, html.has-bg .foldheader, html.has-bg .foldheader > * { color: #FFFFFF !important; text-shadow: 0 1px 2px rgb(0 0 0 / 60%), 0 0 10px rgb(0 0 0 / 35%); }
+:root[data-theme="dark"].has-bg .onbg, :root[data-theme="dark"].has-bg .foldheader, :root[data-theme="dark"].has-bg .foldheader > * { color: #EEF1F4 !important; }
+html.has-bg .mlegend-info.onbg svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%)); }
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
-.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: var(--date-bg); padding: 14px 12px; text-align: left; }
+/* 14 dec (4.1): de balk krijgt de kleur van de map (getint, zodat de tekst leesbaar blijft); de kalender blijft neutraal */
+.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: color-mix(in srgb, var(--ff) 30%, var(--surface)); padding: 14px 12px; text-align: left; }
 .mcard-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding-top: 4px; font-size: 12px; line-height: 16px; color: var(--ink); }
 .tf.tf44 { min-height: 44px; }
 .tf.tf44:not(.focus) fieldset { border-width: .5px; }
@@ -683,15 +693,6 @@ html.has-bg body { background: transparent; }
 
 /* 11 dec: kaart Transparantie & achtergrond */
 .pct input[type=range] { width: 100%; accent-color: var(--acc-btn); height: 32px; margin: 0; }
-.bgprev { position: relative; height: 150px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
-.bgprev > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.bgprev-in { position: relative; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.bgprev-bar { align-self: center; background: var(--bar-bg); border-radius: 999px; padding: 2px 6px; }
-.bgprev-bar > span { display: block; background: var(--date-bg); border-radius: 999px; padding: 2px 14px; font-weight: 700; font-size: 14px; color: var(--ink); }
-.bgprev-card { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
-  font-size: 14px; font-weight: 600; color: var(--ink); }
-.bgprev-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--muted); flex: 0 0 auto; }
-.bgprev-time { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 13px; }
 
 /* H (11 dec): rij Achtergrond bij het bewerken van een eigen persoon */
 .bgrow { margin-top: 10px; }
@@ -719,8 +720,8 @@ html.has-bg body { background: transparent; }
 .lockedbg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 [data-testid="groep-herstellen"] .sgroup-title { color: var(--ink); }   /* 13 dec (10): kopje Herstellen zwart in plaats van rood */
 /* 13 dec (10): invulvelden in de donkere modus lichter dan de kaart, met een duidelijkere rand (tekst 11:1, hint 5,2:1, rand 3,1:1) */
-:root[data-theme="dark"] { --field-bg: #322C24; --field-line: #857661; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --field-bg: #322C24; --field-line: #857661; } }
+:root[data-theme="dark"] { --field-bg: #2C3138; --field-line: #7A838F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --field-bg: #2C3138; --field-line: #7A838F; } }
 :root[data-theme="dark"] .tf, :root[data-theme="dark"] .sheet-field { background: var(--field-bg); }
 :root[data-theme="dark"] .tf:not(.focus) fieldset, :root[data-theme="dark"] .sheet-field:not(.focus) { border-color: var(--field-line); }
 @media (prefers-color-scheme: dark) {
@@ -734,8 +735,11 @@ html.has-bg body { background: transparent; }
 
 /* 14 dec (D3): tab Habits, zoekrij met dropdown, handvatten, mapkop en compacte habitkaart */
 :root { --grip: #A39E92; --inlist: #5F7F98; }
-:root[data-theme="dark"] { --grip: #8E8A80; --inlist: #9DB4C6; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --grip: #8E8A80; --inlist: #9DB4C6; } }
+:root { --check-empty: #A89F8F; }
+:root[data-theme="dark"] { --check-empty: #6B7480; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --check-empty: #6B7480; } }
+:root[data-theme="dark"] { --grip: #8A929C; --inlist: #9DB4C6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --grip: #8A929C; --inlist: #9DB4C6; } }
 .searchadd { flex: 1 1 auto; min-width: 0; }
 .suggest-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .searchadd-row > .iconcol.narrow { min-width: 36px; width: 36px; height: 44px; padding: 0; }

@@ -11,7 +11,7 @@ import { Speech } from '../core/speech'
 import type { SpeechOutcome } from '../core/speech'
 import { MIC, SEARCH_ICON } from './icons'
 import { SvgPaths } from './basics'
-import { focusScroll, revealIfHidden } from './dom'
+import { focusScroll, revealIfHidden, scrollByPx } from './dom'
 import { webText } from './webtext'
 
 /* ---------------- spraak ---------------- */
@@ -169,6 +169,13 @@ export function TextField(pr: TextFieldProps) {
     if (typeof inputRef === 'function') inputRef(el); else if (inputRef) (inputRef as { current: HTMLInputElement | null }).current = el
   }
   useEffect(() => { if (autoFocus) setTimeout(() => own.current?.focus(), 30) }, [])
+  // 14 dec (1.1): na wissen of afsluiten keert het veld rustig terug naar waar het stond voordat het bij het typen omhoog schoof
+  const typedFrom = useRef<number | null>(null)
+  useEffect(() => {
+    if (value !== '' || typedFrom.current == null) return
+    const y = typedFrom.current; typedFrom.current = null
+    requestAnimationFrame(() => { if (Math.abs(window.scrollY - y) > 1) scrollByPx(y - window.scrollY) })
+  }, [value === ''])
   const floated = label != null && (focus || value !== '')
   const micLabel = mic === true ? (label ?? placeholder ?? '') : typeof mic === 'string' ? mic : null
   const hasTrail = trailing != null || micLabel != null || (clearable && value !== '')
@@ -184,7 +191,7 @@ export function TextField(pr: TextFieldProps) {
         enterkeyhint={enterKey} spellcheck={!secret && capitalize !== 'words'}
         onInput={e => { const el = e.currentTarget as HTMLInputElement; const v = el.value.replace(/\n/g, ' ').slice(0, max); if (v !== el.value) el.value = v; onValue(v)
           // 13 dec (7.2): pas bij het typen het veld rustig in beeld brengen, en alleen als dat nodig is
-          if (focusMode === 'type' && box.current) { const b = box.current; requestAnimationFrame(() => revealIfHidden(b)) } }}
+          if (focusMode === 'type' && box.current) { const b = box.current; if (typedFrom.current == null && v !== '') typedFrom.current = window.scrollY; requestAnimationFrame(() => revealIfHidden(b)) } }}
         onFocus={() => { setFocus(true); onFocusChange?.(true); if (box.current) focusScroll(focusMode, box.current, focusMargin) }}
         onBlur={() => { setFocus(false); onFocusChange?.(false) }}
         {...inputAttrs}

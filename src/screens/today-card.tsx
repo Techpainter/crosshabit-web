@@ -170,7 +170,7 @@ export function CheckCard(pr: CheckCardProps) {
   const checkIn = (
     // 13 dec (6): gedaan = gevuld in de mapkleur met de best leesbare vinkkleur; een donkerdere rand houdt hem herkenbaar bij lichte kleuren
     <span class="dcheck-in" style={{ width: d.check, height: d.check, background: done ? (fill ?? 'var(--acc)') : canCheck ? 'var(--surface)' : 'var(--bg)',
-      boxShadow: `inset 0 0 0 2px ${done ? (fill ? `color-mix(in srgb, ${fill} 55%, #2B2620)` : 'var(--acc)') : 'var(--line)'}` }}>
+      boxShadow: `inset 0 0 0 2px ${done ? (fill ? `color-mix(in srgb, ${fill} 55%, #2B2620)` : 'var(--acc)') : 'var(--check-empty)'}` }}>
       {done && <SvgPaths paths={CHECK} size={d.tick} color={fill ? cellInk(fill) : 'var(--on)'} stroke={2.6} />}
       {spark < 1 && <Sparkle size={d.check} s={spark} />}
     </span>

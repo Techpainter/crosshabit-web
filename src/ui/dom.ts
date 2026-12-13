@@ -29,7 +29,32 @@ export function startViewport(): void {
 /** Naar boven (bijv. bij een bewerkpagina of na een reset). */
 export function scrollToTop(smooth: boolean = false): void { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }) }
 /** Scrol het hoofdscherm [dy] pixels (positief = omlaag). */
-export function scrollByPx(dy: number, smooth: boolean = true): void { window.scrollBy({ top: dy, behavior: smooth ? 'smooth' : 'auto' }) }
+/**
+ * 14 dec (1.1): rustig schuiven in 230 ms met ease-out (de duur van de browser-smooth-scroll verschilt per browser).
+ * Een nieuwe beweging of een eigen scroll (aanraken, wiel, toets) stopt de lopende; bij "minder beweging" springt hij meteen.
+ */
+export const SCROLL_MS = 230
+let scrollAnim = 0
+let scrollStop: (() => void) | null = null
+export function scrollByPx(dy: number, smooth: boolean = true): void {
+  if (scrollAnim) cancelAnimationFrame(scrollAnim); scrollAnim = 0; scrollStop?.()
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!smooth || reduce || typeof requestAnimationFrame !== 'function') { window.scrollBy({ top: dy, behavior: 'auto' }); return }
+  const from = window.scrollY; const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  const to = Math.min(max, Math.max(0, from + dy)); if (Math.abs(to - from) < 1) return
+  const start = performance.now()
+  const stop = () => { if (scrollAnim) cancelAnimationFrame(scrollAnim); scrollAnim = 0; off() }
+  const evs = ['wheel', 'touchstart', 'keydown'] as const
+  const off = () => { evs.forEach(e => window.removeEventListener(e, stop)); if (scrollStop === stop) scrollStop = null }
+  evs.forEach(e => window.addEventListener(e, stop, { passive: true }))
+  scrollStop = stop
+  const step = (t: number) => {
+    const k = Math.min(1, (t - start) / SCROLL_MS); const e = 1 - Math.pow(1 - k, 3)
+    window.scrollTo(0, from + (to - from) * e)
+    if (k < 1) scrollAnim = requestAnimationFrame(step); else { scrollAnim = 0; off() }
+  }
+  scrollAnim = requestAnimationFrame(step)
+}
 
 /** 5.9: hoogte van de veilige zone bovenin (statusbalk, cameragat), gemeten met een onzichtbaar element. */
 let safeTopPx: number | null = null

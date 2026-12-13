@@ -15,7 +15,7 @@ export interface Pal {
 /** 5.5: Hindeloopen blauw, de centrale accentkleur. */
 export const HINDELOOPEN = '#7895AC'
 export const LightPal: Pal = {
-  bg: '#F3EDE2', surface: '#FFFCF6', ink: '#2A241C', muted: '#6B6152', line: '#E2D8C6',
+  bg: '#F3EDE2', surface: '#FFFCF5', ink: '#2B2620', muted: '#4A443C', line: '#E2D8C6',
   acc: HINDELOOPEN, on: '#FFFFFF', add: '#2F7D47', onAdd: '#FFFFFF', remove: '#B03F37', onRemove: '#FFFFFF',
   accPressed: '#55738A', disabledBg: '#E2D8C6', disabledFg: '#5E5446', chipBg: 'rgba(120, 149, 172, 0.15)', chipText: '#4F6B80', dateBg: '#E8E0D2',
   confetti: [HINDELOOPEN, '#F2B134', '#E4572E', '#7BC47F', '#6C8CFF'], dark: false,
@@ -23,12 +23,13 @@ export const LightPal: Pal = {
   todayCell: '#D3C6B1', accBtn: '#55738A', onBtn: '#FFFFFF', green: '#2E7B46', addPlus: '#6A6052',
 }
 export const DarkPal: Pal = {
-  bg: '#1B1814', surface: '#25211B', ink: '#EFE8DC', muted: '#A99E8D', line: '#3A3329',
-  acc: HINDELOOPEN, on: '#1B1814', add: '#5FC07C', onAdd: '#1B1814', remove: '#E07A70', onRemove: '#1B1814',
-  accPressed: '#55738A', disabledBg: '#3A3329', disabledFg: '#C9BFAE', chipBg: 'rgba(120, 149, 172, 0.15)', chipText: '#8FA9BD', dateBg: '#2C2721',
+  // 14 dec (7.2): neutraal grijsblauw in plaats van bruin
+  bg: '#16191D', surface: '#23272D', ink: '#EEF1F4', muted: '#AEB6C0', line: '#3A3F47',
+  acc: HINDELOOPEN, on: '#16191D', add: '#5FC07C', onAdd: '#16191D', remove: '#E07A70', onRemove: '#16191D',
+  accPressed: '#55738A', disabledBg: '#3A3F47', disabledFg: '#C3CAD3', chipBg: 'rgba(120, 149, 172, 0.15)', chipText: '#8FA9BD', dateBg: '#333840',
   confetti: [HINDELOOPEN, '#F2B134', '#E4572E', '#7BC47F', '#8CA4FF'], dark: true,
-  tabText: '#D2C8B7', tabDivider: '#4A4237', menuBg: '#2A251F', menuLine: 'rgba(239, 232, 220, 0.12)', selTint: '#3A352E', softText: '#9C9283',
-  todayCell: '#4D4539', accBtn: '#55738A', onBtn: '#FFFFFF', green: '#2E7B46', addPlus: '#FFFFFF',
+  tabText: '#D5DBE2', tabDivider: '#454B54', menuBg: '#2A2E35', menuLine: 'rgba(238, 241, 244, 0.12)', selTint: '#363B43', softText: '#9AA3AD',
+  todayCell: '#4A515B', accBtn: '#55738A', onBtn: '#FFFFFF', green: '#2E7B46', addPlus: '#FFFFFF',
 }
 
 type RGB = [number, number, number]

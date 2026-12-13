@@ -56,7 +56,7 @@ function Arrow({ open, style }: { open: boolean; style?: JSX.CSSProperties }) {
  * Rustig uitklappen zonder na te veren (expandVertically 220 ms + fadeIn); inklappen iets sneller. Dicht = niet in de DOM.
  * 5.9 (1.3): ook gebruikt door Personen en de mappen in Habits, zodat in- en uitklappen overal hetzelfde aanvoelt.
  */
-export function Expand({ open, children }: { open: boolean; children?: ComponentChildren }) {
+export function Expand({ open, children, ms }: { open: boolean; children?: ComponentChildren; /** 14 dec: vaste duur (open en dicht gelijk) */ ms?: number }) {
   const [mounted, setMounted] = useState(open); const [on, setOn] = useState(open)
   // na het uitklappen niets meer afknippen (slepen, vegen en schaduwen mogen buiten de rand)
   const [settled, setSettled] = useState(open)
@@ -64,18 +64,18 @@ export function Expand({ open, children }: { open: boolean; children?: Component
     if (open) {
       setMounted(true)
       let r2 = 0; const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setOn(true)) })
-      const t = setTimeout(() => setSettled(true), reducedMotion() ? 0 : 360)
+      const t = setTimeout(() => setSettled(true), reducedMotion() ? 0 : (ms ?? 340) + 20)
       return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t) }
     }
     setSettled(false); setOn(false)
-    const t = setTimeout(() => setMounted(false), reducedMotion() ? 0 : 340)
+    const t = setTimeout(() => setMounted(false), reducedMotion() ? 0 : (ms ?? 320) + 20)
     return () => clearTimeout(t)
   }, [open])
   if (!mounted) return null
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: on ? '1fr' : '0fr', opacity: on ? 1 : 0,
       // U14 (11 dec): rustiger in- en uitklappen (zachte versnelling en vertraging, inhoud vervaagt mee)
-      transition: on ? 'grid-template-rows 340ms cubic-bezier(.45, 0, .2, 1), opacity 300ms ease-out' : 'grid-template-rows 300ms cubic-bezier(.45, 0, .2, 1), opacity 220ms ease-in' }}>
+      transition: reducedMotion() ? 'none' : ms ? `grid-template-rows ${ms}ms cubic-bezier(.45, 0, .2, 1), opacity ${ms}ms ease-out` : on ? 'grid-template-rows 340ms cubic-bezier(.45, 0, .2, 1), opacity 300ms ease-out' : 'grid-template-rows 300ms cubic-bezier(.45, 0, .2, 1), opacity 220ms ease-in' }}>
       <div style={{ overflow: on && settled ? 'visible' : 'hidden', minHeight: 0 }}>{children}</div>
     </div>
   )

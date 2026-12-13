@@ -4,7 +4,7 @@
  * handmatig slepen, vegen (actief: naam wijzigen; Archief: herstellen of definitief verwijderen met "Ongedaan maken").
  */
 import type { JSX } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { ALL, MONTH_SORTS, NEW_FOLDER } from '../core/model'
 import type { MonthRow } from '../core/model'
@@ -15,7 +15,7 @@ import { firstDayOfWeek, formatPercent } from '../core/monthstats'
 import { monthMatches } from '../core/search'
 import { FilterButton, FilterChip, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect, safeTop, reducedMotion } from '../ui'
 import type { DragHandle } from '../ui'
-import { ArchiveHeader, FoldAllButton, MonthCard, MonthKeep, MonthPurging, MonthRename, NavBtn, monthTitle, weekHeads } from './month-card'
+import { ArchiveHeader, Expand, FoldAllButton, MonthCard, MonthKeep, MonthPurging, MonthRename, NavBtn, monthTitle, weekHeads } from './month-card'
 
 /** 5.6.1: herstellen uit het Archief: de habit staat weer in Habits, met zijn geschiedenis en laatste instellingen. */
 function restoreFromArchive(id: string): void {
@@ -58,7 +58,16 @@ export function MonthScreen() {
   const [searchClosed, setSearchClosed] = useState<string[]>([])
   useEffect(() => { if (q === '') setSearchClosed([]) }, [q === ''])
   const seenFilter = useRef(filterKey)
-  useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; toTop() } }, [filterKey])
+  // 14 dec (4.2): een mapknop bij "Mappen" laat de pagina staan (geen sprong omhoog)
+  const skipTop = useRef(false)
+  // de getikte mapknop blijft onder je vinger staan, ook als de filterregel onder het zoekveld verschijnt of verdwijnt
+  const anchor = useRef<{ el: Element; top: number } | null>(null)
+  useLayoutEffect(() => {
+    const a = anchor.current; if (!a) return; anchor.current = null
+    if (!a.el.isConnected) return
+    const dy = a.el.getBoundingClientRect().top - a.top; if (Math.abs(dy) > .5) scrollByPx(dy, false)
+  }, [filterKey])
+  useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; if (skipTop.current) skipTop.current = false; else toTop() } }, [filterKey])
 
   const [renaming, setRenaming] = useState<string | null>(null); const [renameText, setRenameText] = useState('')
   // briefing 10: habits zonder afvinkingen zijn verborgen; "Tonen" geldt tot je de tab verlaat (alleen componentstaat)
@@ -167,10 +176,10 @@ export function MonthScreen() {
     <>
       {top}
       {/* 13 dec: één samenvattingsregel onder de zoekbalk, zonder uitleg over het percentage */}
-      <p class="month-summary" data-testid="maand-uitleg">
+      <p class="month-summary onbg" data-testid="maand-uitleg">
         {off === 0 ? tr('month_total_so_far', trn('n_times', total), trn('n_days', upto)) : tr('month_total', trn('n_times', total), trn('n_days', upto))}
       </p>
-      <MonthLegend first={first} />
+      <MonthLegend first={first} onFolder={el => { skipTop.current = true; anchor.current = { el, top: el.getBoundingClientRect().top } }} />
       {q === '' && live.length > 0 && visible.length === 0 && <div data-testid="maand-leeg"><Muted text={tr('month_empty_state')} size={15} style={{ padding: '8px 4px' }} /></div>}
       {q !== '' && rows.length === 0 && goneRows.length === 0 && <Muted text={tr('no_habit_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       {/* 5.5: bij "Handmatig" (en niet zoekend) lang indrukken en slepen om de volgorde te veranderen; die volgorde blijft bewaard */}
@@ -197,38 +206,49 @@ export function MonthScreen() {
 }
 
 /**
- * 13 dec: legenda boven de kaarten. Bovenaan de mappen die deze maand voorkomen (tik = filter op die map), daaronder de drie vormen in grijs:
- * de legenda verklaart de vorm, de kleur komt van de map.
+ * 14 dec (4.3): geen kaart meer achter "Mappen". Kopje en mapknoppen staan direct op de achtergrond (knoppen halfdoorzichtig in de mapkleur,
+ * horizontaal scrollen bij veel mappen). De legenda zit achter een ⓘ en klapt open als kaart onder de knoppen.
  */
-function MonthLegend({ first }: { first: string }) {
+function MonthLegend({ first, onFolder }: { first: string; onFolder: (el: Element) => void }) {
   const db = AppStore.db; const f = Ui.habitFilter()
+  const [info, setInfo] = useState(false)
   const ids: string[] = []
   for (const r of db.month(first, ALL, MonthKeep.value)) { if (r.archived) continue; const h = db.habit(r.habitId); const id = h?.folderId ?? NEW_FOLDER; if (!ids.includes(id)) ids.push(id) }
   const folders = db.folders.filter(x => ids.includes(x.id))
   return (
     <div class="mlegend" data-testid="maand-legenda">
+      <div class="mlegend-head">
+        {folders.length > 0 && <div class="mlegend-label onbg" id="maand-mappen">{tr('filter_folders')}</div>}
+        <button type="button" class="mlegend-info onbg" aria-expanded={info} aria-controls="maand-uitleg-paneel" aria-label={tr('month_legend_info')}
+          data-testid="maand-info" onClick={() => setInfo(v => !v)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M9 8v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /><circle cx="9" cy="5.4" r="1.05" fill="currentColor" /></svg>
+        </button>
+      </div>
       {folders.length > 0 && (
-        <>
-          <div class="mlegend-label" id="maand-mappen">{tr('filter_folders')}</div>
-          <div class="mlegend-chips" role="group" aria-labelledby="maand-mappen">
-            {folders.map(x => {
-              const on = f.folders.includes(x.id); const name = x.name(db.lang)
-              return (
-                <button key={x.id} type="button" class="fchip" aria-pressed={on} data-testid={'maand-map-' + x.id} aria-label={tr('month_filter_folder_0', name)}
-                  style={{ '--fdot': x.color ? '#' + x.color.replace('#', '') : 'var(--acc-btn)' } as unknown as JSX.CSSProperties}
-                  onClick={() => Ui.toggleHabitFilter('folder', x.id)}><span class="fdot" aria-hidden="true" />{name}</button>
-              )
-            })}
-          </div>
-          <div class="mlegend-sep" aria-hidden="true" />
-        </>
+        <div class="mlegend-chips" role="group" aria-labelledby="maand-mappen">
+          {folders.map(x => {
+            const on = f.folders.includes(x.id); const name = x.name(db.lang)
+            return (
+              <button key={x.id} type="button" class="fchip glass" aria-pressed={on} data-testid={'maand-map-' + x.id} aria-label={tr('month_filter_folder_0', name)}
+                style={{ '--fdot': x.color ? '#' + x.color.replace('#', '') : 'var(--acc-btn)' } as unknown as JSX.CSSProperties}
+                onClick={e => { onFolder(e.currentTarget as Element); Ui.toggleHabitFilter('folder', x.id) }}><span class="fdot" aria-hidden="true" />{name}</button>
+            )
+          })}
+        </div>
       )}
-      <ul class="mlegend-status">
-        <li><span class="lg on" aria-hidden="true" />{tr('month_legend_done')}</li>
-        <li><span class="lg missed" aria-hidden="true" />{tr('month_legend_missed')}</li>
-        <li><span class="lg upcoming" aria-hidden="true" />{tr('month_legend_upcoming')}</li>
-      </ul>
-      <div class="mlegend-note"><SvgPaths paths={CHECK} size={14} color="var(--muted)" stroke={2.2} />{tr('month_legend_note')}</div>
+      <div id="maand-uitleg-paneel">
+        <Expand open={info} ms={230}>
+          <div class="mlegend-panel" data-testid="maand-legenda-paneel">
+            <ul class="mlegend-status">
+              <li><span class="lg on" aria-hidden="true" />{tr('month_legend_done')}</li>
+              <li><span class="lg missed" aria-hidden="true" />{tr('month_legend_missed')}</li>
+              <li><span class="lg upcoming" aria-hidden="true" />{tr('month_legend_upcoming')}</li>
+            </ul>
+            <div class="mlegend-note"><SvgPaths paths={CHECK} size={14} color="var(--muted)" stroke={2.2} />{tr('month_legend_note')}</div>
+          </div>
+        </Expand>
+      </div>
     </div>
   )
 }

@@ -9,14 +9,14 @@ import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
 import { Btn, SwitchLine, SwipeCard, LanguageDropdown, EmojiButton, TextField, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
-  SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback, usePal } from '../ui'
+  SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback } from '../ui'
 import { WEB_VERSION, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
 import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
 import { today } from '../core/dates'
-import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct, famousImages } from '../core/backgrounds'
+import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct } from '../core/backgrounds'
 import { Photos, photoVersion } from '../core/photos'
-import { APP_BG, cardVars, useBgSource, useSlot } from '../ui/bglayer'
+import { APP_BG } from '../ui/bglayer'
 import { BgEditor, emptyDraft, saveDraft } from './bg-editor'
 import { DEFAULT_CATEGORY_ICON } from '../core/model'
 import { CLEAN_CHOICES, DEFAULT_CHOICE, cleanStats, runCleanup, type CleanChoice, type CleanKind } from '../core/cleanup'
@@ -34,7 +34,7 @@ export function SettingsScreen() {
           <LanguageDropdown row current={AppStore.db.lang} onPick={l => { AppStore.db.setLang(l); Ui.commit() }} />
         </SCard>
       </Group>
-      <Group title={tr('settings_group_appearance')} testId="groep-weergave"><AppearanceCard /><TransparencyCard /></Group>
+      <Group title={tr('settings_group_appearance')} testId="groep-weergave"><AppearanceCard /></Group>
       <Group title={tr('settings_group_day')} testId="groep-dag">
         {/* U4 (11 dec): Dag is één kaart; Dagplanning, Lettertype en Geluid staan erin zonder scheiding */}
         <div class="scard scard-merged">
@@ -49,6 +49,8 @@ export function SettingsScreen() {
         <PauseCard />
         <CalendarCard />
       </Group>
+      {/* 14 dec (6.1): Transparantie & achtergrond staat onder Meldingen, zonder voorbeeld */}
+      <Group title={tr('bg_card_title')} testId="groep-achtergrond"><TransparencyCard /></Group>
       <Group title={tr('settings_group_data')} testId="groep-gegevens">
         <DataCard />
         <PersonsCard />
@@ -102,27 +104,15 @@ function AppearanceCard() {
 
 /**
  * 11 dec: "Transparantie & achtergrond". Twee losse schuifjes (kaarten en balkjes 0-60 %, achtergrondafbeelding 0-100 %, stappen van 5),
- * meteen toegepast en bewaard, met een klein voorbeeld en "Herstel standaardwaarden". Alleen de vlakken worden doorzichtig, nooit tekst.
+ * meteen toegepast en bewaard, met "Herstel standaardwaarden" (14 dec: zonder voorbeeld). Alleen de vlakken worden doorzichtig, nooit tekst.
  */
 function TransparencyCard() {
-  const s = AppStore.db.settings; const p = usePal(); const slot = useSlot()
+  const s = AppStore.db.settings
   const set = (k: 'bgCards' | 'bgImage', v: number) => { AppStore.dbRaw.settings[k] = v; Ui.commit() }
-  const sample = famousImages('franklin')?.[slot]
-  // het voorbeeld toont de achtergrond die nu actief is, anders een vast voorbeeldbeeld
-  const src = useBgSource() ?? sample?.p ?? sample?.t ?? null
-  const day = tr('today'); const dayCap = day.charAt(0).toUpperCase() + day.slice(1)
   return (
-    <SCard title={tr('bg_card_title')} text={tr('bg_card_sub')} testId="transparantie">
+    <SCard text={tr('bg_card_sub')} testId="transparantie">
       <PctSlider id="bg-cards" label={tr('bg_cards_label')} desc={tr('bg_cards_desc')} value={s.bgCards} max={BG_CARDS_MAX} onValue={v => set('bgCards', v)} />
       <PctSlider id="bg-image" label={tr('bg_image_label')} desc={tr('bg_image_desc')} value={s.bgImage} max={100} onValue={v => set('bgImage', v)} />
-      <div class="bgprev" role="img" aria-label={tr('bg_preview')} data-testid="transparantie-voorbeeld" style={{ background: p.bg }}>
-        {src != null && <img src={src} alt="" style={{ opacity: s.bgImage / 100 }} />}
-        <div class="bgprev-in" style={cardVars(p, s.bgCards)}>
-          <div class="bgprev-bar"><span>{dayCap}</span></div>
-          <div class="bgprev-card"><span class="bgprev-dot" />{tr('bg_sample_habit')}<span class="bgprev-time">07:00</span></div>
-          <div class="bgprev-card"><span class="bgprev-dot" />{tr('bg_sample_habit2')}<span class="bgprev-time">18:00</span></div>
-        </div>
-      </div>
       <p class="scard-text" style={{ margin: '8px 0 12px' }}>{tr('bg_when_note')}</p>
       {/* 14 dec (6.3): eigen achtergrondafbeelding met een staand (telefoon) en liggend (computer) kader */}
       <AppBgRow />

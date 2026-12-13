@@ -107,7 +107,7 @@ function maxQuoteHeight(lang: string, width: number): number {
 }
 function epochDay(): number { const [y, m, d] = parseKey(today()); return Math.floor(Date.UTC(y, m - 1, d) / 86400000) }
 
-/** Quote van de dag, alleen als hij via de quoteknop aan staat (klapt open met een veereffect). Een tik toont een andere quote. */
+/** Quote van de dag, alleen als hij via de quoteknop aan staat (klapt open en dicht met dezelfde overgang, zonder na te veren). Een tik toont een andere quote. */
 function QuoteBox() {
   const lang = AppStore.db.lang; const on = AppStore.db.settings.quotes
   const all = Quotes.all()
@@ -126,6 +126,14 @@ function QuoteBox() {
   const ref = useRef<HTMLDivElement>(null); const [h, setH] = useState<number | null>(null)
   const [mounted, setMounted] = useState(on)
   useEffect(() => { if (on) setMounted(true) }, [on])
+  // 14 dec (5): pas een frame na het plaatsen openen, zodat openen dezelfde overgang krijgt als sluiten (spiegelbeeld)
+  const [vis, setVis] = useState(on)
+  useEffect(() => {
+    if (!on) { setVis(false); return }
+    if (!mounted) return
+    let r2 = 0; const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setVis(true)) })
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
+  }, [on, mounted])
   useLayoutEffect(() => {
     if (!mounted || !ref.current) return
     const upd = () => { const w = ref.current?.clientWidth ?? 0; if (w > 0) setH(maxQuoteHeight(lang, w)) }
@@ -135,7 +143,7 @@ function QuoteBox() {
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]
   return (
-    <div class={'quote-wrap' + (on ? ' open' : '')} aria-hidden={!on}
+    <div class={'quote-wrap' + (on && vis ? ' open' : '')} aria-hidden={!on}
       onTransitionEnd={e => { if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows' && !on) setMounted(false) }}>
       <div>
         <div ref={ref}>

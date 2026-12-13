@@ -105,7 +105,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
         toggled={toggled} taskToggled={(t, d) => { DoneMove.moved(date + '|task:' + t.id, d); Ui.commit() }} showTasks={date >= now} readOnly={trying != null} />
       </div>
       {/* 5.5: de uitleg staat er alleen tijdens de eerste 5 keer dat de app wordt geopend */}
-      {AppStore.introThisOpening && <Muted text={tr('tap_a_header_to_fold_or')} size={11} style={{ paddingTop: 6 }} />}
+      {AppStore.introThisOpening && <Muted text={tr('tap_a_header_to_fold_or')} size={11} class="onbg" style={{ paddingTop: 6 }} />}
     </div>
   )
 }

@@ -70,7 +70,7 @@ export function cardVars(p: Pal, pct: number): JSX.CSSProperties {
   const a = Math.max(0, Math.min(1, 1 - pct / 100))
   return {
     '--surface': alpha(p.surface, a), '--date-bg': alpha(p.dateBg, a), '--bar-bg': alpha(p.bg, a),
-    '--seg-bg': alpha(p.dark ? '#2C2721' : '#F8F3EA', a),
+    '--seg-bg': alpha(p.dark ? '#333840' : '#F8F3EA', a),
   } as unknown as JSX.CSSProperties
 }
 
