@@ -12,8 +12,9 @@ import type { Slot, Task } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
+import { PersonaBar } from '../ui/persona'
 import {
-  Body, CLOCK_PLUS, TheaterIcon, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
+  Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   pastel, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
@@ -63,17 +64,9 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
   const trying = date === now ? db.overridePerson(now) : null
   return (
     <div>
-      {/* D: vaste statusregel zolang je vandaag als iemand anders leeft; "Mijn schema" brengt je meteen terug */}
+      {/* 13 dec: balk "Leef vandaag als" met de knop "Mezelf" (terug naar je eigen schema) */}
       <div role="status" aria-live="polite">
-        {trying && (
-          <div class="ov-bar ov-in" data-testid="leef-als-balk">
-            <TheaterIcon size={20} />
-            <span class="ov-bar-text">{tr('ov_on_0', trying.name(db.lang))}</span>
-            <button type="button" class="ov-bar-btn" data-testid="mijn-schema" onClick={() => {
-              AppStore.dbRaw.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off'))
-            }}>{tr('ov_my_schedule') + ' ↩'}</button>
-          </div>
-        )}
+        <PersonaBar person={trying} lang={db.lang} onMe={() => { AppStore.dbRaw.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off')) }} />
       </div>
       {/* briefing 7: regel boven de voortgangsbalk als er vandaag habits van een gepauzeerde categorie verborgen zijn */}
       {pausedInfo && (

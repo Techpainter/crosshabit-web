@@ -12,7 +12,7 @@ import { I18n, LANG_KEYS, trl } from './i18n'
 import { OLD_GOALS, OLD_PEOPLE_1226 } from './oldgoals'
 import { ALL_DAYS, HM_RE, addDaysKey, toMin, hmFromMin, validHm, weekday as weekdayOf, zonedEpoch, localZone, today as todayKey } from './dates'
 import {
-  STD_CATEGORIES, STD_HABITS, STD_PEOPLE, STD_FOLDERS, PERSON_REC, OLD_ICONS_54, STD_SORT_KEYS,
+  STD_CATEGORIES, STD_HABITS, STD_PEOPLE, STD_FOLDERS, PERSON_REC, OLD_ICONS_54, STD_SORT_KEYS, STD_SHORT_NAMES,
   stdHabit, stdPerson, StdPerson,
 } from './content'
 import { HabitLinks } from './links'
@@ -275,6 +275,18 @@ export class Person {
   sortKey(lang: string): string {
     if (this.customName == null) { const k = this.std?.key; if (k != null && k in STD_SORT_KEYS) return STD_SORT_KEYS[k] }
     return surnameKey(this.name(lang))
+  }
+  /**
+   * 13 dec (2.1): naam in de persoonsmodus. Bekende personen: de achternaam; eigen personen: de voornaam (het eerste woord).
+   * Hangt af van het soort persoon, niet van hoe de naam is ingevoerd.
+   */
+  shortName(lang: string): string {
+    const full = this.name(lang).trim()
+    if (this.key != null) {
+      if (this.customName == null && this.key in STD_SHORT_NAMES) return STD_SHORT_NAMES[this.key]
+      return surnameKey(full).split(/\s+/)[0] || full
+    }
+    return full.split(/\s+/)[0] || full
   }
   about(lang: string): string { return this.customAbout ?? this.std?.about.of(lang) ?? '' }
   /** Leeg = smiley met plus (nog geen icoon gekozen). */

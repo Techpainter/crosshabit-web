@@ -35,9 +35,12 @@ export const PHOTO_QUALITY = 0.8
 export function famousImages(key: string | null | undefined): (BgImage | null)[] | null { return key != null ? FAMOUS_BG[key] ?? null : null }
 
 /** Variant voor dit scherm: liggend en breder dan 900 px = tablet, anders telefoon (met de andere als terugval). */
-export function pickVariant(img: BgImage | null, width: number, height: number): string | null {
+export function pickVariant(img: BgImage | null, width: number, height: number, dpr: number = 1): string | null {
   if (img == null) return null
-  return width > 900 && width > height ? img.t ?? img.p : img.p ?? img.t
+  if (width > 900 && width > height) return img.t ?? img.p
+  // 13 dec (10): hoog scherm (meer dan 2424 beeldpunten hoog): de hoge staande foto (1440 breed)
+  if (img.p != null && height * dpr > 2424) return img.p.replace(/-1080\.webp$/, '-1440.webp')
+  return img.p ?? img.t
 }
 
 /** Procent naar een veilige stap tussen [lo] en [hi]. */

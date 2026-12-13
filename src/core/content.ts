@@ -510,6 +510,13 @@ export const STD_SORT_KEYS: Record<string, string> = {
   "babbage": "Babbage Charles",
 }
 
+/** 13 dec (2.1): weergavenaam van de bekende personen in de persoonsmodus (achternaam zoals je hem uitspreekt). */
+export const STD_SHORT_NAMES: Record<string, string> = {
+  "franklin": "Franklin", "darwin": "Darwin", "kant": "Kant", "murakami": "Murakami", "beethoven": "Beethoven", "vangogh": "Van Gogh",
+  "monet": "Monet", "davinci": "Da Vinci", "einstein": "Einstein", "gandhi": "Gandhi", "tesla": "Tesla", "armstrong": "Armstrong",
+  "dahl": "Dahl", "dali": "Dalí", "kafka": "Kafka", "babbage": "Babbage",
+}
+
 function keys(prefix: string, from: number, to: number): string[] {
   const out: string[] = []
   for (let i = from; i <= to; i++) out.push(prefix + String(i).padStart(2, '0'))

@@ -15,6 +15,7 @@ import type { Person } from '../core/model'
 import { alpha, reducedMotion } from './theme'
 
 export const BG_FADE_MS = 2500
+export const BG_OUT_MS = 450
 
 /** "HH:mm" nu (lokale tijd). */
 function nowHm(): string { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
@@ -45,7 +46,7 @@ function useScreen(): [number, number] {
 export function personBg(p: Person | null, slot: number, w: number, h: number): string | null {
   if (p == null) return null
   const fam = famousImages(p.key)
-  if (fam != null) return pickVariant(fam[slot] ?? null, w, h)
+  if (fam != null) return pickVariant(fam[slot] ?? null, w, h, window.devicePixelRatio || 1)
   return Photos.url(p.id)
 }
 
@@ -78,7 +79,8 @@ export function BgLayer({ src }: { src: string | null }) {
     const fast = reducedMotion()
     if (src == null) {
       setLayers(l => l.map(x => ({ ...x, shown: false })))
-      later(() => setLayers(l => l.filter(x => x.shown)), fast ? 0 : BG_FADE_MS + 50)
+      // 13 dec (3.4): bij uitzetten vervaagt de achtergrond meteen en snel; pas daarna gaat de laag weg
+      later(() => setLayers(l => l.filter(x => x.shown)), fast ? 0 : BG_OUT_MS + 50)
       return
     }
     const id = ++seq; const img = new Image()
@@ -95,7 +97,7 @@ export function BgLayer({ src }: { src: string | null }) {
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
   if (!any) return null
   return (
-    <div class="app-bg" aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
+    <div class={'app-bg' + (src == null ? ' out' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
       {layers.map(x => <img key={x.id} src={x.src} alt="" class={x.shown ? 'on' : undefined} />)}
     </div>
   )
