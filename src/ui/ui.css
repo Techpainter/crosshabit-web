@@ -631,6 +631,16 @@ html.has-bg body { background: transparent; }
 
 /* H (11 dec): rij Achtergrond bij het bewerken van een eigen persoon */
 .bgrow { margin-top: 10px; }
+/* 13 dec (2.4): avatar 64 rond, bijsnijden in een cirkel van 240 */
+.avthumb { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line); background: var(--bg); padding: 0;
+  display: flex; align-items: center; justify-content: center; }
+.avthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avcrop { position: relative; width: 240px; height: 240px; margin: 4px auto 10px; border-radius: 50%; overflow: hidden; background: var(--bg); touch-action: none; cursor: grab;
+  box-shadow: 0 0 0 1px var(--line); }
+.avcrop:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.avcrop img { position: absolute; left: 50%; top: 50%; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.avzoom { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.avzoom input { flex: 1 1 auto; accent-color: var(--acc-btn); height: 32px; }
 .bgrow-label { color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .bgthumb { flex: 0 0 auto; width: 40px; height: 88px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: center; }
 .bgthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }

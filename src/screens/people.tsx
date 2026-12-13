@@ -25,6 +25,8 @@ import { LibraryToggle } from './people-library'
 import { openEditHabit } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
 import { PersonAddBar, justAddedToPerson } from './person-add'
+import { AvatarCircle, AvatarRow, type PendingPhoto } from './avatar'
+import { avatarKey, personAvatar } from '../ui/persona'
 
 export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
@@ -66,7 +68,7 @@ export function PeopleScreen() {
             const d = AppStore.dbRaw; const name = person.name(d.lang); const removed = d.deletePerson(person.id); if (removed == null) return; Ui.commit()
             // H: de eigen achtergrondfoto gaat mee, maar pas als Ongedaan maken voorbij is
             void Ui.toast(tr('0_deleted_2', name), tr('undo')).then(undo => {
-              if (undo) { AppStore.dbRaw.undoDeletePerson(removed); Ui.commit() } else if (AppStore.dbRaw.person(person.id) == null) void Photos.remove(person.id)
+              if (undo) { AppStore.dbRaw.undoDeletePerson(removed); Ui.commit() } else if (AppStore.dbRaw.person(person.id) == null) { void Photos.remove(person.id); void Photos.remove(avatarKey(person.id)) }
             })
           }} />
         </div>
@@ -190,18 +192,28 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   // H (11 dec): eigen achtergrondfoto (alleen eigen personen); pas bij Bevestigen opgeslagen. null = ongewijzigd, blob null = verwijderen
   const [bg, setBg] = useState<{ blob: Blob | null; url: string | null } | null>(null)
   const dropBg = () => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(null) }
-  useEffect(() => { if (!isEditing) dropBg() }, [isEditing])
+  // 13 dec (2.4): avatar, net zo: pas bij Bevestigen bewaard
+  const [av, setAv] = useState<PendingPhoto | null>(null)
+  const dropAv = () => { if (av?.url) URL.revokeObjectURL(av.url); setAv(null) }
+  useEffect(() => { if (!isEditing) { dropBg(); dropAv() } }, [isEditing])
   const own = person.key == null
+  const avatarUrl = own ? personAvatar(person) : null
   return (
     <div data-testid="persoon-kaart" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', overflow: 'hidden' }}>
       {isEditing
         ? (
           <div style={{ padding: 12 }}>
-            <NameRoleEditor initName={name} initRole={about} onCancel={() => { dropBg(); onEditDone() }}
-              extra={own ? <BgRow person={person} pending={bg} setPending={v => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(v) }} /> : undefined}
+            <NameRoleEditor initName={name} initRole={about} onCancel={() => { dropBg(); dropAv(); onEditDone() }}
+              extra={own ? (
+                <>
+                  <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
+                  <BgRow person={person} pending={bg} setPending={v => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(v) }} />
+                </>
+              ) : undefined}
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
                 if (bg != null) { if (bg.blob) void Photos.put(person.id, bg.blob); else void Photos.remove(person.id) }
+                if (av != null) { if (av.blob) void Photos.put(avatarKey(person.id), av.blob); else void Photos.remove(avatarKey(person.id)) }
                 onEditDone()
               }} />
           </div>
@@ -213,8 +225,11 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
             <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} data-testid="persoon-kop" onClick={onToggle}
               class="row" style={{ width: '100%', background: 'var(--surface)', padding: '8px 6px', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', ...handle?.style }}>
               <span onClick={e => e.stopPropagation()} class={trying ? 'ov-ring' : undefined} style={{ display: 'flex', flex: '0 0 auto', borderRadius: '50%' }}>
-                <EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={40} clearable
-                  onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} />
+                {/* 13 dec (2.4): een eigen persoon met avatar toont die in plaats van het icoon */}
+                {own && avatarUrl != null
+                  ? <AvatarCircle url={avatarUrl} name={name} size={40} />
+                  : <EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={40} clearable
+                    onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} />}
               </span>
               <div class="grow row" role="button" tabIndex={0} aria-expanded={isOpen}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle() } }}>
@@ -278,7 +293,7 @@ function BgRow({ person, pending, setPending }: { person: Person; pending: { blo
       <div class="bgrow-label">{tr('person_background_row')}</div>
       <div class="row" style={{ alignItems: 'flex-start', gap: 12 }}>
         <button type="button" class="bgthumb" aria-label={tr('person_background_thumb_description_0', name)} onClick={pick} data-testid="achtergrond-miniatuur">
-          {url != null ? <img src={url} alt="" /> : <span class="bgthumb-none">{tr('person_background_status_none')}</span>}
+          {url != null ? <img src={url} alt="" /> : <span class="bgthumb-none">{tr('person_background_thumb_none')}</span>}
         </button>
         <div class="grow" style={{ minWidth: 0 }}>
           <div class="bgrow-status" data-testid="achtergrond-status">{busy ? '…' : url != null ? tr('person_background_status_own') : tr('person_background_status_none')}</div>
