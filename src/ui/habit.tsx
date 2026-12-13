@@ -50,7 +50,8 @@ export function HabitRow({ h, handle, bg, onEdit, onDelete, showPlan = true, sub
               style={{ color: 'var(--muted)', fontSize: 12, lineHeight: '20px', minWidth: 0, whiteSpace: 'pre-wrap' }}>{line}</span>}
             {/* Vandaag-lijst: de dagen-regel (0,75rem); tikken opent het bewerkscherm */}
             {planLine != null && (
-              <button type="button" class="daysline" data-testid="dagen-regel" onClick={e => { e.stopPropagation(); planLine.onClick() }}
+              // 13 dec (11): staat er al tekst voor, dan een spatie ertussen (anders plakte "Alleen vandaag" eraan vast)
+              <button type="button" class="daysline" data-testid="dagen-regel" style={line != null && line !== '' ? { marginLeft: 6 } : undefined} onClick={e => { e.stopPropagation(); planLine.onClick() }}
                 onPointerDown={e => e.stopPropagation()} aria-label={`${planLine.text}. ${tr('edit')}: ${name}`}>{planLine.text}</button>
             )}
           </div>

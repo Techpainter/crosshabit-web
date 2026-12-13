@@ -740,11 +740,11 @@ export class Db {
     return false
   }
   /** Regels van Dag (één per tijdstip) in twee habitblokken; de volgorde van de blokken staat in settings.blocks. */
-  todayParts(date: string, filter: string = ALL): TodayParts {
+  todayParts(date: string, filter: FilterArg = ALL): TodayParts {
     // D: probeer-modus: alle habits van de persoon, ongeacht weekdag; zonder tijd = ongepland
     const op = this.overridePerson(date)
     if (op != null) {
-      const hs = this.personHabits(op).filter(h => filter === ALL || h.categoryId === filter)
+      const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId))
       const slots = hs.flatMap(h => (h.times.length ? h.times : [null]).map(t => new Slot(h, t)))
       return new TodayParts(slots.filter(s => s.time == null), sortedBy(slots.filter(s => s.time != null), s => s.time ?? ''))
     }
@@ -765,10 +765,10 @@ export class Db {
     return new TodayParts(base.filter(s => s.time == null),
       sortedBy([...base.filter(s => s.time != null), ...carried], s => this.dayTime(s.dateOn(date), s.habit.id, s.time) ?? ''))
   }
-  todaySlots(date: string, filter: string = ALL): Slot[] { return this.todayParts(date, filter).all }
+  todaySlots(date: string, filter: FilterArg = ALL): Slot[] { return this.todayParts(date, filter).all }
   /** Geplande habits op deze dag in de eigen volgorde. */
-  private planned(date: string, filter: string): Habit[] {
-    return this.habits.filter(h => (filter === ALL || h.categoryId === filter) && !this.isPausedHabit(h) &&
+  private planned(date: string, filter: FilterArg): Habit[] {
+    return this.habits.filter(h => catPass(filter, h.categoryId) && folderPass(filter, h.folderId) && !this.isPausedHabit(h) &&
       (this.scheduledOn(h, date) || this.hasCheckOn(h.id, date)))
   }
   /** Vaste weekplanning: actief, met dagen, en op of na de startdag. */
@@ -966,7 +966,7 @@ export class Db {
   /** Tijdstip toevoegen vanuit Dag (klokje met plus). */
   addTime(id: string, time: string): void { const h = this.habit(id); if (h) h.times = normTimes([...h.times, time]) }
   /** [gedaan, totaal] van de regels op deze dag. */
-  progress(date: string, filter: string = ALL): [number, number] {
+  progress(date: string, filter: FilterArg = ALL): [number, number] {
     const l = this.todaySlots(date, filter)
     return [l.filter(s => this.isChecked(s.habit.id, s.dateOn(date), s.time)).length, l.length]
   }
@@ -1257,7 +1257,9 @@ export class Db {
   }
   addFolder(name: string): Folder | null {
     if (name.trim() === '' || this.folderNameTaken(name)) return null
-    const f = new Folder(newId('f'), name.trim()); this.folders.push(f); return f
+    // 13 dec (8): een nieuwe map staat direct onder "Ongesorteerd" (de volgorde van de andere mappen blijft gelijk)
+    const f = new Folder(newId('f'), name.trim()); const sys = this.folders.findIndex(x => x.system)
+    insertAt(this.folders, sys + 1, f); return f
   }
   renameFolder(id: string, name: string): boolean {
     const f = this.folder(id); if (!f || f.system || name.trim() === '' || this.folderNameTaken(name, id)) return false

@@ -8,7 +8,7 @@ import type { JSX, VNode } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { ALL, TodayParts, doneKeyHabit } from '../core/model'
-import type { Slot, Task } from '../core/model'
+import type { Db, Habit, Slot, Task } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
@@ -25,7 +25,7 @@ import { TasksSection, reopenTaskNow } from './tasks'
 
 export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
   useTodayCss()
-  const db = AppStore.db; const rt = AppStore.rt; const now = today(); const date = Ui.selDate(); const filter = Ui.filter('today')
+  const db = AppStore.db; const rt = AppStore.rt; const now = today(); const date = Ui.selDate(); const filter = Ui.habitFilter()
   void Ui.clock
   const past = date < now, future = date > now
   // taak intussen gearchiveerd of weg: bewerkveld dicht
@@ -663,6 +663,11 @@ function alphaHex(hex: string, a: number): string {
 
 /* ---------------- één habitregel ---------------- */
 
+/** 13 dec (6): accentkleur van de map van [h] ("#RRGGBB"), of null (geen map of een map zonder kleur). */
+export function folderFill(db: Db, h: Habit): string | null {
+  const c = db.folder(h.folderId)?.color; return c ? '#' + c.replace('#', '') : null
+}
+
 function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, readOnly = false }: { slot: Slot; screenDate: string; canCheck: boolean; framed: boolean; iconSlot: boolean; onToggled: (nowDone: boolean) => void; readOnly?: boolean }) {
   const db = AppStore.db; const p = usePal()
   const date = slot.dateOn(screenDate)          // 5.6: een regel van gisteren na middernacht hoort bij gisteren
@@ -698,6 +703,7 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
   }
   return (
     <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={pastel(db.habitColor(h), p)} icon={h.icon} iconSlot={iconSlot}
+      fill={folderFill(db, h)}
       state={current ? tr('due_now') : null} onToggle={() => AppStore.dbRaw.toggleCheck(h.id, date, time)} onToggled={onToggled} middle={middle} />
   )
 }

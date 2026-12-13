@@ -203,7 +203,7 @@ export function TheaterIcon({ size = 18, color = 'currentColor' }: { size?: numb
 export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls) {
   const db = AppStore.db
   // E (11 dec): in Habits en Maand één chip per gekozen categorie of map (✕ haalt alleen die weg)
-  if (tabKey === 'insp' || tabKey === 'month') {
+  if (tabKey === 'insp' || tabKey === 'month' || tabKey === 'today') {
     const hf = Ui.habitFilter()
     const chips = [
       ...hf.cats.map(id => { const cat = db.category(id); return cat ? { kind: 'cat' as const, id, text: cat.icon + ' ' + cat.name(db.lang) } : null }),
@@ -421,7 +421,8 @@ export function BottomSheet({ onClose, locked = false, label, testId, children, 
   return (
     <Portal>
       <div class="sheet-scrim" onClick={e => { if (e.target === e.currentTarget) close() }}>
-        <div class={cx('sheet', c)} role="dialog" aria-modal="true" aria-label={label} data-testid={testId} style={{ bottom }}>
+        {/* 13 dec (9): nooit hoger dan het zichtbare deel boven het toetsenbord; een binnenste .sheet-scroll scrolt dan zelf */}
+        <div class={cx('sheet', c)} role="dialog" aria-modal="true" aria-label={label} data-testid={testId} style={{ bottom, maxHeight: Math.max(240, Math.round(vv.height) - 8) }}>
           <div class="sheet-grip" aria-hidden="true" />
           {children}
         </div>

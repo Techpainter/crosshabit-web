@@ -235,7 +235,7 @@ export function CategoryDropdown({ value, includeAll, includeNone = false, label
 export function FilterButton({ tabKey }: { tabKey: string }) {
   const db = AppStore.db; const ref = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false); const [fit, setFit] = useState<MenuFit | null>(null)
-  const multi = tabKey === 'insp' || tabKey === 'month'
+  const multi = tabKey === 'insp' || tabKey === 'month' || tabKey === 'today'      // 13 dec (7.1): Dag gebruikt dezelfde keuze (categorieën en mappen)
   const filter = Ui.filter(tabKey)
   const items: Choice[] = db.categories.map(c => ({ id: c.id, label: c.icon + '  ' + c.name(db.lang) }))
   const count = multi ? Ui.habitFilterCount() : 0

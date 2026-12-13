@@ -3,6 +3,7 @@
  * met een handgetekende pennenstreep, links eventueel een icoon(vak), rechts het vinkrondje. Afvinken: streep (300 ms), subtiele
  * sparkle, trilling en pengeluid. Maten volgen DayTokens (Compact/Groot) en het lettertype (Handgeschreven/Standaard).
  */
+import { cellInk } from './month-card'
 import type { ComponentChildren, JSX, Ref } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore } from '../state'
@@ -105,6 +106,8 @@ function strikePaths(lines: LineBox[], f: number): string[] {
 export interface CheckCardProps {
   name: string; done: boolean; canCheck: boolean; style: CardStyle
   bold?: boolean; state?: string | null; tint?: string | null; icon?: string | null; iconSlot?: boolean
+  /** 13 dec (6): kleur van het afvinkrondje als hij gedaan is: de accentkleur van de map ("#RRGGBB"), anders de gewone accentkleur. */
+  fill?: string | null
   /** Maakt de naam tikbaar (taak bewerken); [nameLabel] = wat de tik doet. */
   onNameClick?: (e?: MouseEvent) => void; nameLabel?: string
   /** null = alleen tonen (Archief). Geeft de nieuwe stand terug. */
@@ -115,7 +118,7 @@ export interface CheckCardProps {
 
 export function CheckCard(pr: CheckCardProps) {
   useTodayCss()
-  const { name, done, canCheck, style, bold = false, state = null, tint = null, icon = null, iconSlot = false, onNameClick, nameLabel, onToggle, onToggled, middle } = pr
+  const { name, done, canCheck, style, bold = false, state = null, tint = null, icon = null, iconSlot = false, fill = null, onNameClick, nameLabel, onToggle, onToggled, middle } = pr
   const s = AppStore.db.settings
   const d = DayTokens.of(s.dayView)
   const task = style === 'task' || style === 'archived'
@@ -161,9 +164,10 @@ export function CheckCard(pr: CheckCardProps) {
   )
   const st = (done ? tr('done_2') : tr('not_done')) + (state ? ', ' + state : '')
   const checkIn = (
-    <span class="dcheck-in" style={{ width: d.check, height: d.check, background: done ? 'var(--acc)' : canCheck ? 'var(--surface)' : 'var(--bg)',
-      boxShadow: `inset 0 0 0 2px ${done ? 'var(--acc)' : 'var(--line)'}` }}>
-      {done && <SvgPaths paths={CHECK} size={d.tick} color="var(--on)" stroke={2.6} />}
+    // 13 dec (6): gedaan = gevuld in de mapkleur met de best leesbare vinkkleur; een donkerdere rand houdt hem herkenbaar bij lichte kleuren
+    <span class="dcheck-in" style={{ width: d.check, height: d.check, background: done ? (fill ?? 'var(--acc)') : canCheck ? 'var(--surface)' : 'var(--bg)',
+      boxShadow: `inset 0 0 0 2px ${done ? (fill ? `color-mix(in srgb, ${fill} 55%, #2B2620)` : 'var(--acc)') : 'var(--line)'}` }}>
+      {done && <SvgPaths paths={CHECK} size={d.tick} color={fill ? cellInk(fill) : 'var(--on)'} stroke={2.6} />}
       {spark < 1 && <Sparkle size={d.check} s={spark} />}
     </span>
   )

@@ -42,7 +42,6 @@ export function SettingsScreen() {
           <SoundCard />
         </div>
       </Group>
-      <Group title={tr('settings_group_habits')} testId="groep-habits"><CategoriesCard /></Group>
       <Group title={tr('settings_group_notifications')} testId="groep-meldingen">
         <PauseCard />
         <CalendarCard />
@@ -51,8 +50,10 @@ export function SettingsScreen() {
         <DataCard />
         <PersonsCard />
         <CleanupCard />
+        {/* 13 dec (9): Categorieën staat onder Opruimen */}
+        <CategoriesCard />
       </Group>
-      <Group title={tr('settings_group_reset')} danger testId="groep-herstellen">
+      <Group title={tr('settings_group_reset')} testId="groep-herstellen">
         <DefaultContentCard />
         <StartOverCard />
       </Group>
@@ -477,7 +478,7 @@ function CleanupSheet({ kind, onClose }: { kind: CleanKind; onClose: () => void 
 function StartOverCard() {
   const [ask, setAsk] = useState(false)
   return (
-    <SCard title={tr('start_over')} text={tr('reset_explain')} danger testId="opnieuw-beginnen">
+    <SCard title={tr('start_over')} text={tr('reset_explain')} testId="opnieuw-beginnen">
       <Btn text={tr('reset_to_default')} testId="reset-knop" class="full danger-fill" onClick={() => setAsk(true)} />
       {ask && <ResetSheet onClose={() => setAsk(false)} />}
     </SCard>
@@ -496,23 +497,28 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
   }
   return (
     <BottomSheet onClose={onClose} label={tr('reset_title')} testId="reset-vraag">
-      <h2 class="sheet-title danger">{tr('reset_title')}</h2>
-      <p class="sheet-sub" style={{ marginBottom: 6 }}>{tr('reset_intro')}</p>
-      <ul class="sheet-list">
-        <li>{tr('reset_list_1')}</li><li>{tr('reset_list_2')}</li><li>{tr('reset_list_3')}</li><li>{tr('reset_list_4')}</li>
-      </ul>
-      <label class="sheet-label" for="reset-in">{tr('reset_type_label')}</label>
-      <div class="sheet-field" data-testid="reset-invoer">
-        <input id="reset-in" value={typed} placeholder="RESET" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false} enterkeyhint="done"
-          ref={el => { if (el && !el.dataset.f) { el.dataset.f = '1'; setTimeout(() => el.focus(), 30) } }}
-          onInput={e => setTyped((e.currentTarget as HTMLInputElement).value)}
-          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+      {/* 13 dec (9): compacter; de titel staat bovenaan en het invoerveld met "Reset app" onderaan, ook als het toetsenbord open is */}
+      <h2 class="sheet-title compact">{tr('reset_title')}</h2>
+      <div class="sheet-scroll">
+        <p class="sheet-sub compact">{tr('reset_intro')}</p>
+        <ul class="sheet-list compact">
+          <li>{tr('reset_list_1')}</li><li>{tr('reset_list_2')}</li><li>{tr('reset_list_3')}</li><li>{tr('reset_list_4')}</li>
+        </ul>
+        <p class="sheet-warn" style={{ minHeight: 0, margin: '0 0 8px' }}>{tr('reset_warn')}</p>
+        <button type="button" class="btn" data-testid="reset-exporteren" onClick={() => { onClose(); startExport('download') }}>{tr('export_first')}</button>
       </div>
-      <p class="sheet-warn" style={{ minHeight: 0 }}>{tr('reset_warn')}</p>
-      <button type="button" class="btn" data-testid="reset-exporteren" onClick={() => { onClose(); startExport('download') }}>{tr('export_first')}</button>
-      <div class="sheet-row2" style={{ marginTop: 8 }}>
-        <button type="button" class="btn" onClick={onClose}>{tr('cancel_short')}</button>
-        <button type="button" class="btn danger-fill" disabled={!ok} data-testid="reset-ja" onClick={go}>{tr('reset_button')}</button>
+      <div class="sheet-foot">
+        <label class="sheet-label" for="reset-in">{tr('reset_type_label')}</label>
+        <div class="sheet-field" data-testid="reset-invoer" style={{ height: 48, marginBottom: 8 }}>
+          <input id="reset-in" value={typed} placeholder="RESET" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false} enterkeyhint="done"
+            ref={el => { if (el && !el.dataset.f) { el.dataset.f = '1'; setTimeout(() => el.focus({ preventScroll: true }), 30) } }}
+            onInput={e => setTyped((e.currentTarget as HTMLInputElement).value)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+        </div>
+        <div class="sheet-row2">
+          <button type="button" class="btn" onClick={onClose}>{tr('cancel_short')}</button>
+          <button type="button" class="btn danger-fill" disabled={!ok} data-testid="reset-ja" onClick={go}>{tr('reset_button')}</button>
+        </div>
       </div>
     </BottomSheet>
   )

@@ -426,6 +426,11 @@ svg { display: block; }
 .sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; flex: 0 0 auto; }
 .sheet-title { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: 0; margin: 0 0 6px; }
 .sheet-title.danger { color: var(--remove); }
+.sheet-title.compact { font-size: 20px; line-height: 26px; margin-bottom: 4px; flex: 0 0 auto; }
+.sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-foot { flex: 0 0 auto; padding-top: 10px; }
+.sheet-sub.compact { font-size: 14px; line-height: 19px; margin-bottom: 4px; }
+.sheet-list.compact { font-size: 14px; line-height: 19px; margin-bottom: 8px; }
 .sheet-sub { color: var(--muted); font-size: 15px; line-height: 21px; margin: 0 0 14px; }
 .sheet-label { display: block; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 20px; margin: 0 0 6px; }
 .sheet-field { position: relative; height: 54px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center;
@@ -669,3 +674,13 @@ html.has-bg body { background: transparent; }
 .lockedbg-grid img { width: 24px; height: 44px; object-fit: cover; display: block; border-radius: 3px; }
 .lockedbg-text { font-size: 12px; color: var(--muted); }
 .lockedbg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+[data-testid="groep-herstellen"] .sgroup-title { color: var(--ink); }   /* 13 dec (10): kopje Herstellen zwart in plaats van rood */
+/* 13 dec (10): invulvelden in de donkere modus lichter dan de kaart, met een duidelijkere rand (tekst 11:1, hint 5,2:1, rand 3,1:1) */
+:root[data-theme="dark"] { --field-bg: #322C24; --field-line: #857661; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --field-bg: #322C24; --field-line: #857661; } }
+:root[data-theme="dark"] .tf, :root[data-theme="dark"] .sheet-field { background: var(--field-bg); }
+:root[data-theme="dark"] .tf:not(.focus) fieldset, :root[data-theme="dark"] .sheet-field:not(.focus) { border-color: var(--field-line); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .tf, :root:not([data-theme]) .sheet-field { background: var(--field-bg); }
+  :root:not([data-theme]) .tf:not(.focus) fieldset, :root:not([data-theme]) .sheet-field:not(.focus) { border-color: var(--field-line); }
+}
