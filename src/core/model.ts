@@ -476,6 +476,8 @@ export class Db {
    * Tijdelijke vinkjes staan alleen in [DayOverride.done] en komen nooit in checks, Maand of statistieken.
    */
   dayOverride: DayOverride | null = null
+  /** 14 dec (wisselknop): de laatst actieve persoon; blijft bewaard, ook na "Mezelf" en na middernacht. Weg als de persoon weg is. */
+  lastPersonId: string | null = null
 
   folder(id: string | null | undefined): Folder | undefined { return this.folders.find(f => f.id === id) }
   get lang(): string { return this.settings.lang }
@@ -712,6 +714,10 @@ export class Db {
     const o = this.dayOverride; if (o == null || o.personId == null || o.date !== date) return null
     const p = this.person(o.personId); return p != null && this.personHabits(p).length > 0 ? p : null
   }
+  /** 14 dec: de persoon voor de wisselknop in Dag (bestaat nog en heeft habits), of null. */
+  lastPerson(): Person | null {
+    const p = this.person(this.lastPersonId); return p != null && this.personHabits(p).length > 0 ? p : null
+  }
   personHabits(p: Person): Habit[] { return p.habitIds.map(id => this.habit(id)).filter((h): h is Habit => h != null) }
   /** Vinkje-sleutel: de habit-id; bij meer tijdstippen per tijdstip ("id@07:00"). */
   private overrideKey(habitId: string, time: string | null | undefined): string {
@@ -720,7 +726,7 @@ export class Db {
   /** Probeer [personId] vandaag. Geeft de vorige stand terug (voor Ongedaan maken). */
   startOverride(personId: string, today: string): DayOverride | null {
     const prev = this.copyOverride()
-    const o = this.dayOverride
+    const o = this.dayOverride; this.lastPersonId = personId
     this.dayOverride = o != null && o.date === today ? { date: today, personId, done: o.done } : { date: today, personId, done: {} }
     return prev
   }
@@ -1457,6 +1463,7 @@ export class Db {
     const i = this.persons.findIndex(p => p.id === id); if (i < 0) return null
     const k = this.persons[i].key; if (k != null) this.settings.removedPeople.add(k)     // 5.4: een standaardpersoon blijft weg
     if (this.dayOverride?.personId === id) this.dayOverride = null                         // D: probeer-modus stil wissen
+    if (this.lastPersonId === id) this.lastPersonId = null                                  // 14 dec: de wisselknop verdwijnt
     return new RemovedPerson(i, this.persons.splice(i, 1)[0])                              // habits blijven bestaan
   }
   undoDeletePerson(r: RemovedPerson): void {

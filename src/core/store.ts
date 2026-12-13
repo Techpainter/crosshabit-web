@@ -133,6 +133,7 @@ export const Json = {
       // briefing 11: volgorde in Gedaan per dag (alleen als er een is)
       ...(d.doneOrder.size > 0 ? { doneOrder: Object.fromEntries([...d.doneOrder].map(([k, v]) => [k, [...v]])) } : {}),
       // D (11 dec): probeer-modus van vandaag (één waarde)
+      ...(d.lastPersonId != null ? { lastPerson: d.lastPersonId } : {}),
       ...(d.dayOverride != null ? { dayOverride: { date: d.dayOverride.date, personId: d.dayOverride.personId, done: d.dayOverride.done } } : {}),
     }
   },
@@ -256,6 +257,8 @@ export const Json = {
         d.dayOverride = { date, personId: (pid as string | null), done: clean }
       }
     }
+    // 14 dec: laatst actieve persoon (alleen als die nog bestaat)
+    const lp = optString(o, 'lastPerson'); if (lp != null && d.person(lp) != null) d.lastPersonId = lp
     // habits met een persoon als bron worden koppelingen (oude exports)
     d.habits.forEach(h => { if (h.source.startsWith('person:')) { const p = d.person(h.source.substring('person:'.length)); if (p && !p.habitIds.includes(h.id)) p.habitIds.push(h.id) } })
     return d

@@ -73,7 +73,7 @@ export function Expand({ open, children }: { open: boolean; children?: Component
   }, [open])
   if (!mounted) return null
   return (
-    <div style={{ display: 'grid', gridTemplateRows: on ? '1fr' : '0fr', opacity: on ? 1 : 0,
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: on ? '1fr' : '0fr', opacity: on ? 1 : 0,
       // U14 (11 dec): rustiger in- en uitklappen (zachte versnelling en vertraging, inhoud vervaagt mee)
       transition: on ? 'grid-template-rows 340ms cubic-bezier(.45, 0, .2, 1), opacity 300ms ease-out' : 'grid-template-rows 300ms cubic-bezier(.45, 0, .2, 1), opacity 220ms ease-in' }}>
       <div style={{ overflow: on && settled ? 'visible' : 'hidden', minHeight: 0 }}>{children}</div>

@@ -13,9 +13,12 @@ import { Photos } from '../core/photos'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
 import { alpha, reducedMotion } from './theme'
+import { OvClock } from './persona'
 
 export const BG_FADE_MS = 2500
-export const BG_OUT_MS = 450
+export const BG_OUT_MS = 800
+/** 14 dec (9.1): bij het wisselen tussen Leef-als en eigen dag vervaagt de achtergrond in 800 ms (anders, bij een nieuw dagdeel, in 2,5 s). */
+export const BG_SWITCH_MS = 800
 
 /** "HH:mm" nu (lokale tijd). */
 function nowHm(): string { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
@@ -72,11 +75,13 @@ let seq = 0
 /** De vaste laag achter alles. [src] null = vervaagt weg. */
 export function BgLayer({ src }: { src: string | null }) {
   const [layers, setLayers] = useState<Layer[]>([])
+  const [switching, setSwitching] = useState(false)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => {
     const later = (f: () => void, ms: number) => { timers.current.push(setTimeout(f, ms)) }
     const fast = reducedMotion()
+    const sw = OvClock.busy(); setSwitching(sw)
     if (src == null) {
       setLayers(l => l.map(x => ({ ...x, shown: false })))
       // 13 dec (3.4): bij uitzetten vervaagt de achtergrond meteen en snel; pas daarna gaat de laag weg
@@ -87,7 +92,7 @@ export function BgLayer({ src }: { src: string | null }) {
     img.onload = () => {
       setLayers(l => [...l.filter(x => x.shown).slice(-1), { id, src, shown: fast }])
       if (!fast) requestAnimationFrame(() => requestAnimationFrame(() => setLayers(l => l.map(x => (x.id === id ? { ...x, shown: true } : x)))))
-      later(() => setLayers(l => l.filter(x => x.id >= id)), fast ? 0 : BG_FADE_MS + 50)          // daarna alleen de nieuwe (of nog nieuwere)
+      later(() => setLayers(l => l.filter(x => x.id >= id)), fast ? 0 : (sw ? BG_SWITCH_MS : BG_FADE_MS) + 50)          // daarna alleen de nieuwe (of nog nieuwere)
     }
     img.src = src
   }, [src])
@@ -97,7 +102,7 @@ export function BgLayer({ src }: { src: string | null }) {
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
   if (!any) return null
   return (
-    <div class={'app-bg' + (src == null ? ' out' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
+    <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' switch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
       {layers.map(x => <img key={x.id} src={x.src} alt="" class={x.shown ? 'on' : undefined} />)}
     </div>
   )

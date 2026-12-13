@@ -1,21 +1,27 @@
 /**
- * 13 dec: balk "Leef vandaag als" bovenaan Dag. Vaste maten (balk 64, avatar 80 op 16 van links, tekst vanaf 104, knop rechts), zodat er
- * niets verspringt. Bij het wisselen van persoon vervagen alleen avatar en naam (300 ms, twee gestapelde lagen); bij "Mezelf" vervaagt de
- * hele balk (300 ms) en wordt hij pas daarna weggehaald. De avatar komt uit het persoonsrecord (geen kopie), dus een nieuwe avatar staat
- * er na Bevestigen meteen.
+ * 14 dec: balk "Leef vandaag als" bovenaan Dag en de wisselknop.
+ * - Persoon actief: links de avatar (dezelfde als op de persoonskaart, binnen de balk), "Leef vandaag als" met daaronder de volledige naam,
+ *   rechts de knop "Mezelf".
+ * - Eigen dag, maar er was eerder een persoon actief: alleen de knop "Leef als [naam]" rechts (zelfde knopstijl). Te lange naam: alleen de achternaam.
+ * - Nog nooit een persoon actief: niets.
+ * Wisselen: de tekst vervaagt (150 ms), de balk klapt in of uit (250 ms), de achtergrond vervaagt (800 ms) en de groepen in Dag komen na elkaar
+ * in beeld. Tijdens de overgang (ongeveer 1 seconde) staan de knoppen uit, zodat dubbel tikken niets doet. Alleen opacity en transform bewegen,
+ * de hoogte van de balk gaat via een vaste overgang. Bij "Verminder beweging" alleen een korte fade.
  */
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { Photos, photoVersion } from '../core/photos'
 import { reducedMotion } from './theme'
 
-export const PERSONA_FADE_MS = 300
+/** Duur van de hele wissel (tekst, achtergrond, habits). */
+export const OV_SWITCH_MS = 1000
+export const PERSONA_FADE_MS = 150
 
 /** Sleutel van de avatar van een persoon in de fotoopslag. */
 export const avatarKey = (personId: string): string => 'avatar:' + personId
 
-/** De avatar van [p] (eigen foto), of null. Bekende personen hebben nog geen avatarbestanden. */
+/** De avatar van [p] (eigen foto), of null. */
 export function personAvatar(p: Person): string | null {
   void photoVersion.value
   return Photos.url(avatarKey(p.id))
@@ -29,50 +35,80 @@ export function initials(name: string): string {
   return (w[0][0] + w[w.length - 1][0]).toUpperCase()
 }
 
-interface Face { key: string; name: string; full: string; avatar: string | null; leaving: boolean; fresh: boolean }
+/** Eén avatar voor overal (kaart en balk): eigen foto, anders het icoon, anders de initialen; altijd binnen de cirkel. */
+export function PersonAvatar({ person, lang, size }: { person: Person; lang: string; size: number }) {
+  const url = personAvatar(person); const emoji = person.emoji()
+  return (
+    <span class="pavatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden="true">
+      {url != null ? <img src={url} alt="" /> : emoji !== '' ? <span class="pavatar-emoji">{emoji}</span> : <span class="pavatar-ini" style={{ fontSize: Math.round(size * 0.36) }}>{initials(person.name(lang))}</span>}
+    </span>
+  )
+}
 
-export function PersonaBar({ person, lang, onMe }: { person: Person | null; lang: string; onMe: () => void }) {
-  const face = (p: Person, fresh: boolean): Face => ({ key: p.id, name: p.shortName(lang), full: p.name(lang), avatar: personAvatar(p), leaving: false, fresh })
-  const [faces, setFaces] = useState<Face[]>(() => (person ? [face(person, false)] : []))
-  const [out, setOut] = useState(false)
-  const gen = useRef(0)
+/** Naam op de knop "Leef als …": de volledige naam, of alleen de achternaam als die te lang is. */
+export function backName(p: Person, lang: string): string {
+  const full = p.name(lang); return full.length > 18 ? p.shortName(lang) : full
+}
+
+/** Wanneer de laatste wissel begon (voor de achtergrondlaag en de lijst in Dag). */
+export const OvClock = { at: 0, busy(): boolean { return Date.now() - OvClock.at < OV_SWITCH_MS } }
+
+type Mode = 'bar' | 'pill' | 'none'
+
+export function PersonaBar({ person, last, lang, onMe, onBack }: { person: Person | null; last: Person | null; lang: string; onMe: () => void; onBack: () => void }) {
+  const mode: Mode = person ? 'bar' : last ? 'pill' : 'none'
+  // wat er getoond wordt blijft even staan als het wegvaagt (de inhoud van de vorige stand)
+  const [shown, setShown] = useState<{ mode: Mode; p: Person | null }>({ mode, p: person ?? last })
+  const [busy, setBusy] = useState(false)
+  const inner = useRef<HTMLDivElement>(null); const [h, setH] = useState<number | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const later = (f: () => void) => { timers.current.push(setTimeout(f, reducedMotion() ? 0 : PERSONA_FADE_MS)) }
-  const cur = person ? face(person, true) : null
-  const sig = cur ? `${cur.key}|${cur.name}|${cur.avatar ?? ''}` : ''
+  const key = mode + ':' + (person?.id ?? last?.id ?? '')
+  const first = useRef(true)
   useEffect(() => {
-    if (cur == null) {
-      if (faces.length === 0) return
-      const g = ++gen.current; setOut(true); later(() => { if (g === gen.current) { setFaces([]); setOut(false) } })
-      return
-    }
-    gen.current++; setOut(false)
-    const live = faces.filter(f => !f.leaving); const top = live[live.length - 1]
-    if (top == null) { setFaces([{ ...cur, fresh: faces.length > 0 }]); return }
-    if (top.key === cur.key && top.name === cur.name && top.avatar === cur.avatar) return
-    setFaces(fs => [...fs.filter(f => !f.leaving).map(f => ({ ...f, leaving: true })), cur])
-    later(() => setFaces(fs => fs.filter(f => !f.leaving)))
-  }, [sig])
-  if (faces.length === 0) return null
+    if (first.current) { first.current = false; return }
+    const fast = reducedMotion()
+    setBusy(true); timers.current.forEach(clearTimeout); timers.current = []
+    // eerst vervaagt de oude inhoud (150 ms), dan komt de nieuwe stand
+    timers.current.push(setTimeout(() => setShown({ mode, p: person ?? last }), fast ? 0 : PERSONA_FADE_MS))
+    timers.current.push(setTimeout(() => setBusy(false), fast ? PERSONA_FADE_MS : OV_SWITCH_MS))
+  }, [key])
+  // de hoogte volgt de inhoud (ook als een lange naam over twee regels gaat)
+  useLayoutEffect(() => {
+    const el = inner.current; if (!el) { setH(0); return }
+    const m = () => setH(el.offsetHeight); m()
+    const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect()
+  }, [shown.mode])
+  const fading = shown.mode !== mode || shown.p?.id !== (person ?? last)?.id
+  const p = shown.p
   return (
-    <div class={'persona-wrap' + (out ? ' out' : ' ov-in')} data-testid="leef-als-balk" inert={out}>
-      <div class="persona-bar">
-        {faces.map(f => (
-          <div key={f.key + (f.avatar ?? '')} class={'persona-swap' + (f.leaving ? ' leave' : f.fresh ? ' enter' : '')} aria-hidden={f.leaving ? 'true' : undefined}>
-            {f.avatar != null
-              ? <img class="persona-avatar" src={f.avatar} alt="" />
-              : <span class="persona-avatar persona-initials" aria-hidden="true">{initials(f.full)}</span>}
-            <div class={'persona-text' + (f.name.length > 14 ? ' long' : '')} data-testid="leef-als-tekst" title={f.full}>
-              {tr('ov_bar_line1')}<br />{f.name}
-            </div>
-          </div>
-        ))}
-        <button type="button" class="persona-btn" data-testid="mezelf" aria-label={tr('ov_me_description')} onClick={onMe}>
-          {tr('ov_me')}
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-      </div>
+    <div class="persona-wrap" style={{ height: shown.mode === 'none' ? 0 : h ?? undefined }} data-testid="leef-als-zone">
+      {shown.mode !== 'none' && p != null && (
+        <div ref={inner} class={'persona-in' + (fading ? ' fading' : ' shown')} key={shown.mode + p.id}>
+          {shown.mode === 'bar'
+            ? (
+              <div class="persona-bar" data-testid="leef-als-balk">
+                <PersonAvatar person={p} lang={lang} size={48} />
+                <div class="persona-text" data-testid="leef-als-tekst">
+                  <span class="persona-l1">{tr('ov_bar_line1')}</span>
+                  <span class="persona-name">{p.name(lang)}</span>
+                </div>
+                <button type="button" class="persona-btn" data-testid="mezelf" aria-label={tr('ov_me_description')} disabled={busy || fading} onClick={onMe}>
+                  {tr('ov_me')}
+                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            )
+            : (
+              <div class="persona-pillrow">
+                <button type="button" class="persona-btn" data-testid="leef-als-terug" aria-label={tr('ov_back_description_0', p.name(lang))} disabled={busy || fading} onClick={onBack}>
+                  {tr('ov_back_0', backName(p, lang))}
+                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            )}
+        </div>
+      )}
     </div>
   )
 }

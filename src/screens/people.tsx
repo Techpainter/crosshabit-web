@@ -25,8 +25,9 @@ import { LibraryToggle } from './people-library'
 import { openEditHabit } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
 import { PersonAddBar, justAddedToPerson } from './person-add'
-import { AvatarCircle, AvatarRow, type PendingPhoto } from './avatar'
-import { avatarKey, personAvatar } from '../ui/persona'
+import { AvatarRow, type PendingPhoto } from './avatar'
+import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
+import { useSlot } from '../ui/bglayer'
 
 export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
@@ -192,19 +193,25 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   const dropAv = () => { if (av?.url) URL.revokeObjectURL(av.url); setAv(null) }
   useEffect(() => { if (!isEditing) { dropBg(); dropAv() } }, [isEditing])
   const own = person.key == null
-  const avatarUrl = own ? personAvatar(person) : null
   return (
     <div data-testid="persoon-kaart" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', overflow: 'hidden' }}>
       {isEditing
         ? (
           <div style={{ padding: 12 }}>
             <NameRoleEditor initName={name} initRole={about} onCancel={() => { dropBg(); dropAv(); onEditDone() }}
-              extra={own ? (
+              extra={(
                 <>
-                  <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
-                  <BgRow person={person} pending={bg} setPending={v => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(v) }} />
+                  {/* 14 dec: het icoon kies je bij het bewerken (een tik op de avatar in de kop klapt nu de kaart uit) */}
+                  <div class="row" style={{ gap: 10, marginTop: 10 }} data-testid="persoon-icoon-rij">
+                    <EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={40} clearable
+                      onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} />
+                    <span class="bgrow-label" style={{ margin: 0 }}>{tr('person_icon_row')}</span>
+                  </div>
+                  {own && <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
+}
+                  {own && <BgRow person={person} pending={bg} setPending={v => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(v) }} />}
                 </>
-              ) : undefined}
+              )}
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
                 if (bg != null) { if (bg.blob) void Photos.put(person.id, bg.blob); else void Photos.remove(person.id) }
@@ -219,32 +226,31 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
             {/* de hele kop is aan te tikken; de schermlezer krijgt de knop (met uitgeklapt/ingeklapt) op naam en rol, los van de icoonknop */}
             <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} data-testid="persoon-kop" onClick={onToggle}
               class="row" style={{ width: '100%', background: 'var(--surface)', padding: '8px 6px', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', ...handle?.style }}>
-              <span onClick={e => e.stopPropagation()} class={trying ? 'ov-ring' : undefined} style={{ display: 'flex', flex: '0 0 auto', borderRadius: '50%' }}>
-                {/* 13 dec (2.4): een eigen persoon met avatar toont die in plaats van het icoon */}
-                {own && avatarUrl != null
-                  ? <AvatarCircle url={avatarUrl} name={name} size={40} />
-                  : <EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={40} clearable
-                    onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} />}
+              {/* 14 dec (2.7): een tik op de avatar klapt de kaart uit of in, net als de rest van de kop */}
+              <span class={trying ? 'ov-ring' : undefined} style={{ display: 'flex', flex: '0 0 auto', borderRadius: '50%' }} data-testid="persoon-avatar">
+                <PersonAvatar person={person} lang={db.lang} size={40} />
               </span>
-              <div class="grow row" role="button" tabIndex={0} aria-expanded={isOpen}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle() } }}>
-                <div class="grow" style={{ paddingLeft: 6 }}>
-                  <Body text={name} size={17} weight={700} />
-                  {about !== '' && <Muted text={about} size={13} />}
-                </div>
-                {/* ▴/▾ (16sp in Roboto is een klein driehoekje; het weblettertype tekent hem groter, dus kleiner gezet) */}
-                <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 11, lineHeight: '16px', paddingRight: 4, flex: '0 0 auto' }}>{isOpen ? '▴' : '▾'}</span>
+              <div class="grow" style={{ paddingLeft: 10, minWidth: 0 }}>
+                <Body text={name} size={17} weight={700} />
+                {about !== '' && <Muted text={about} size={13} />}
               </div>
-              {/* 13 dec (3.2): theatericoon rechts in de kop zet de persoonsmodus aan of uit (vaste ruimte, de kop verspringt niet) */}
-              <TheaterToggle person={person} on={trying} canTry={habits.length > 0} />
+              {/* rolmodellen 8.2: het theatericoon is alleen een status (aan = groen gevuld, uit = grijs omlijnd); bedienen gaat met de schakelaar */}
+              <span class={'ov-status' + (trying ? ' on' : '')} role="img" aria-label={trying ? tr('ov_status_on_0', name) : tr('ov_status_off_0', name)} data-testid="leef-als-status">
+                <TheaterIcon size={18} />
+              </span>
+              <button type="button" class="pchev" aria-expanded={isOpen} aria-label={name} data-testid="persoon-pijl"
+                onClick={e => { e.stopPropagation(); onToggle() }} onPointerDown={e => e.stopPropagation()}>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
             </div>
           </SwipeCard>
         )}
-      {/* 13 dec (3.3): zolang de bekende persoon actief is, klapt onder de kop de rij "Vaste achtergronden" open */}
-      {!isEditing && <Expand open={trying}><ActiveRow person={person} /></Expand>}
       <Expand open={isOpen}>{(
         <>
-          <div style={{ width: '100%', height: 1, background: 'var(--line)' }} />{/* dun lijntje: alleen de kop is horizontaal veegbaar */}
+          {/* rolmodellen 8.2: schakelaar, dan (alleen aan) de vier achtergronden, dan de habits */}
+          <OvSwitchRow person={person} on={trying} canTry={habits.length > 0} />
+          <Expand open={trying}><DayBgRow person={person} /></Expand>
+          <div style={{ width: '100%', height: 1, background: 'var(--line)' }} />
           <div style={{ padding: '8px 12px 12px' }}>
             <Legend text={tr('habits')} />
             <ReorderColumn items={habits} keyOf={h => h.id} onMove={(from, to) => { AppStore.dbRaw.movePersonHabit(person.id, from, to); Ui.commit() }}
@@ -312,46 +318,59 @@ function BgRow({ person, pending, setPending }: { person: Person; pending: { blo
 }
 
 /**
- * 13 dec (2.1, 2.3, 3.3): rij onder de kop zolang de persoon actief is: "{naam} modus" en, bij een bekende persoon, de vier dagdeelbeelden met
- * een slotje en "Vaste achtergronden" (tikken opent de instellingen). Zo blijft de kop zelf altijd even hoog.
+ * Rolmodellen 8.2: schakelaar "Leef vandaag als [naam]" in de uitgeklapte kaart, met een korte uitleg. Aan: vandaag het schema van deze persoon
+ * in Dag (een andere actieve persoon gaat uit). Zonder habits staat de schakelaar uit (aria-disabled) met de reden eronder.
  */
-function ActiveRow({ person }: { person: Person }) {
-  const db = AppStore.db; const imgs = famousImages(person.key)
-  const mode = <span class="ov-mode" data-testid="persoon-modus" title={tr('ov_mode_0', person.name(db.lang))}>{tr('ov_mode_0', person.shortName(db.lang))}</span>
-  if (imgs == null) return <div class="row lockedbg" style={{ cursor: 'default' }}>{mode}</div>
+function OvSwitchRow({ person, on, canTry }: { person: Person; on: boolean; canTry: boolean }) {
+  const name = person.name(AppStore.db.lang)
+  const flip = () => {
+    const d = AppStore.dbRaw
+    if (on) { OvClock.at = Date.now(); d.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off')); return }
+    if (!canTry) return
+    OvClock.at = Date.now(); const prev = d.startOverride(person.id, today()); Ui.commit()
+    void Ui.toast(tr('ov_toast_on_0', person.shortName(d.lang)), tr('undo')).then(undo => { if (undo) { AppStore.dbRaw.restoreOverride(prev); Ui.commit() } })
+  }
+  const sub = !canTry ? tr('ov_switch_no_habits_0', name) : on ? tr('ov_switch_on_0', name) : tr('ov_switch_off_0', name)
   return (
-    <button type="button" class="row lockedbg" data-testid="vaste-achtergrond" aria-label={tr('ov_mode_0', person.shortName(db.lang)) + '. ' + tr('bg_open_settings')}
-      onClick={() => { Ui.goto = 'transparantie' }}>
-      <span class="lockedbg-grid" role="img" aria-label={tr('person_background_thumb_description_0', person.name(db.lang))}>
-        {imgs.map((im, i) => <img key={i} src={im?.p ?? im?.t ?? ''} alt="" loading="lazy" />)}
+    <button type="button" role="switch" class="ovswitch" aria-checked={on} aria-disabled={!canTry ? 'true' : undefined} data-testid="leef-als" onClick={flip}>
+      <span class="grow" style={{ minWidth: 0 }}>
+        <span class="ovswitch-t" style={{ display: 'block' }}>{tr('ov_on_0', name)}</span>
+        <span class="ovswitch-s" style={{ display: 'block' }}>{sub}</span>
       </span>
-      <span class="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
-        <span class="row" style={{ gap: 6 }}><SvgPaths paths={LOCK} size={14} color="var(--muted)" /><span class="lockedbg-text">{tr('person_background_locked')}</span></span>
-        {mode}
-      </span>
+      <span class={'switch' + (on ? ' on' : '')} aria-hidden="true" />
     </button>
   )
 }
 
+/** De vier achtergronden van deze persoon (ochtend, middag, avond, nacht) of null als er geen zijn. */
+export function personDayBgs(person: Person): (string | null)[] | null {
+  const fam = famousImages(person.key)
+  if (fam != null) return fam.map(im => im?.p ?? im?.t ?? null)
+  const own = Photos.url(person.id)
+  return own != null ? [own, own, own, own] : null
+}
+
 /**
- * 13 dec (3.2): theatericoon in de kop van elke persoon-kaart. Tikken: vandaag het schema van deze persoon in Dag (een andere actieve persoon
- * gaat uit); nog eens tikken: terug naar je eigen schema. Actief = ingekleurd. Altijd dezelfde ruimte (44 x 44).
+ * Rolmodellen 8.2: de vier vakjes onder de schakelaar (alleen als hij aan staat en er achtergronden zijn). Het huidige dagdeel heeft "· nu" en een
+ * groene ring. Bekende personen: "Vergrendeld, wisselt mee met de tijd" met een slotje; eigen personen zonder slotje.
  */
-function TheaterToggle({ person, on, canTry }: { person: Person; on: boolean; canTry: boolean }) {
-  const name = person.name(AppStore.db.lang)
-  const flip = (e: Event) => {
-    e.stopPropagation()
-    const d = AppStore.dbRaw
-    if (on) { d.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off')); return }
-    if (!canTry) { void Ui.toast(tr('ov_no_habits_0', name)); return }
-    const prev = d.startOverride(person.id, today()); Ui.commit()
-    void Ui.toast(tr('ov_toast_on_0', person.shortName(d.lang)), tr('undo')).then(undo => { if (undo) { AppStore.dbRaw.restoreOverride(prev); Ui.commit() } })
-  }
+function DayBgRow({ person }: { person: Person }) {
+  const imgs = personDayBgs(person); const slot = useSlot()
+  if (imgs == null) return null
+  const famous = famousImages(person.key) != null
+  const labels = [tr('daypart_morning'), tr('daypart_afternoon'), tr('daypart_evening'), tr('daypart_night')]
   return (
-    <button type="button" class={'ov-theater' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? tr('ov_off_0', name) : tr('ov_on_0', name)}
-      data-testid="leef-als" onClick={flip} onPointerDown={e => e.stopPropagation()}>
-      <TheaterIcon size={20} />
-    </button>
+    <div class="daybg" data-testid="dagdeel-achtergronden">
+      <div class="daybg-grid">
+        {imgs.map((src, i) => (
+          <div key={i} class={'daybg-tile' + (i === slot ? ' now' : '')}>
+            <div class="daybg-img">{src != null ? <img src={src} alt="" loading="lazy" /> : tr('person_background_thumb_none')}</div>
+            <span class="daybg-lbl">{labels[i] + (i === slot ? ' · ' + tr('daypart_now') : '')}</span>
+          </div>
+        ))}
+      </div>
+      <div class="daybg-note">{famous && <SvgPaths paths={LOCK} size={14} color="var(--muted)" />}{tr(famous ? 'daybg_locked' : 'daybg_dynamic')}</div>
+    </div>
   )
 }
 

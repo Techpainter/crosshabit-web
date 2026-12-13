@@ -12,7 +12,7 @@ import type { Db, Habit, Slot, Task } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
-import { PersonaBar } from '../ui/persona'
+import { OvClock, PersonaBar } from '../ui/persona'
 import {
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   pastel, pickTime, swallowNextClick, usePal, viewportRect,
@@ -66,7 +66,10 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
     <div>
       {/* 13 dec: balk "Leef vandaag als" met de knop "Mezelf" (terug naar je eigen schema) */}
       <div role="status" aria-live="polite">
-        <PersonaBar person={trying} lang={db.lang} onMe={() => { AppStore.dbRaw.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off')) }} />
+        {/* 14 dec (wisselknop): in de eigen dag na eerder een persoon alleen de knop "Leef als [naam]" (zet die persoon weer aan) */}
+        <PersonaBar person={trying} last={date === now ? db.lastPerson() : null} lang={db.lang}
+          onMe={() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride(); Ui.commit() }}
+          onBack={() => { const lp = AppStore.dbRaw.lastPerson(); if (lp == null) return; OvClock.at = Date.now(); AppStore.dbRaw.startOverride(lp.id, now); Ui.commit() }} />
       </div>
       {/* briefing 7: regel boven de voortgangsbalk als er vandaag habits van een gepauzeerde categorie verborgen zijn */}
       {pausedInfo && (

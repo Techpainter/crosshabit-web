@@ -104,7 +104,11 @@ export function PersonAddBar({ person }: { person: Person }) {
   }
 
   const added = (habitId: string | undefined, rowId: string | null, say: string) => {
+    // 14 dec (2.1): de nieuwe habit komt boven het veld; de pagina schuift even ver mee, zodat het veld precies op zijn plek blijft
+    const top0 = input.current?.getBoundingClientRect().top ?? null
+    const keep = () => { const t = input.current?.getBoundingClientRect().top; if (top0 != null && t != null && Math.abs(t - top0) > 0.5) scrollByPx(t - top0, false) }
     Ui.commit(); Feedback.haptic()
+    let n = 0; const frame = () => { keep(); if (++n < 40) requestAnimationFrame(frame) }; frame()
     if (habitId) { justAddedToPerson.value = habitId; setTimeout(() => { if (justAddedToPerson.value === habitId) justAddedToPerson.value = null }, 1300) }
     setLive(say)
     const clear = () => { setOkId(null); setV(''); input.current?.focus() }
