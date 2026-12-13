@@ -13,8 +13,8 @@ import { HabitLinks } from '../core/links'
 import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, DeviceHints, EmojiButton, HabitRow, Legend, Muted, ReorderColumn, SearchField, SortIcon, SvgPaths, SwipeCard,
-  TextField, CHECK, LOCK, TheaterIcon, Dialog, TextBtn, useEscape,
+  Body, Btn, DeviceHints, EmojiButton, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  TextField, LOCK, SEARCH_ICON, TheaterIcon, Dialog, TextBtn, useEscape,
 } from '../ui'
 import { Photos, preparePhoto } from '../core/photos'
 import { PHOTO_H, PHOTO_MAX_MB, PHOTO_QUALITY, PHOTO_W, famousImages } from '../core/backgrounds'
@@ -28,6 +28,9 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { useSlot } from '../ui/bglayer'
+import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
+import { capitalizeFirst } from '../core/personsearch'
+import { SearchAddBar } from './search-add'
 
 export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
@@ -44,20 +47,20 @@ export function PeopleScreen() {
   const reorder = (from: number, to: number) => { if (AppStore.dbRaw.settings.personSort === 'manual' && q === '') { AppStore.dbRaw.movePerson(from, to); Ui.commit() } }
   return (
     <div data-testid="personen">
-      {/* briefing 14: altijd zichtbaar bovenaan, boven de zoekregel */}
-      <NewPersonCard />
-      <div class="row search-sticky" style={{ width: '100%', paddingBottom: 8 }}>
-        <PeopleSearch query={query} onQuery={onQuery} onFocus={setSearchFocused} />
-        {/* 5.8 (punt 15): alle personen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}
-        <FoldAllButton anyOpen={shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id))} enabled={q === ''} testId="personen-alles" onClick={() => {
-          const open = shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id)); shown.forEach(p => Ui.setPersonOpen(p.id, !open))
-        }} />
-        <SortIcon current={db.settings.personSort} onPick={k => db.setPersonSort(k)} />
+      {/* 14 dec (D4): geen formulier "Nieuw rolmodel" meer; toevoegen gaat via het zoekveld met een dropdown */}
+      <div class="search-sticky" style={{ width: '100%', paddingBottom: 8 }}>
+        <RoleModelSearch query={query} onQuery={onQuery} onFocus={setSearchFocused} icons={<>
+          {/* 5.8 (punt 15): alle personen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}
+          <FoldAllButton anyOpen={shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id))} enabled={q === ''} testId="personen-alles" onClick={() => {
+            const open = shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id)); shown.forEach(p => Ui.setPersonOpen(p.id, !open))
+          }} />
+          <SortIcon current={db.settings.personSort} onPick={k => db.setPersonSort(k)} />
+        </>} />
       </div>
       {db.persons.length === 0
         ? null
         : (showHint && <Muted text={tr('tap_a_person_for_the_habits')} size={12} style={{ paddingBottom: 8 }} />)}
-      {q !== '' && shown.length === 0 && <Muted text={tr('no_people_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
+      {q !== '' && shown.length === 0 && !searchFocused && <Muted text={tr('no_people_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       <ReorderColumn items={shown} keyOf={p => p.id} onMove={reorder} render={(person, _dragging, handle) => (
         <div ref={el => { if (el && JustAddedPerson.id === person.id) { JustAddedPerson.id = null; playArrive(el) } }}>
         <PersonCard person={person} isOpen={q !== '' ? !foldedInSearch.has(person.id) : Ui.isPersonOpen(person.id)} isEditing={editing === person.id} handle={q === '' ? handle : undefined}
@@ -91,54 +94,32 @@ export function personNameTaken(name: string, lang: string): boolean {
   return AppStore.db.persons.some(p => p.name(lang).trim().toLocaleLowerCase() === n)
 }
 
+/* ---------------- zoeken en toevoegen ---------------- */
+
 /**
- * Kaart "Nieuw rolmodel" (U11: met microfoon in beide velden): rond icoon (36 px, standaard het persoonicoon) in het veld Naam, daaronder Omschrijving (= de rol) met
- * een groen vinkje. Opslaan met Enter in een van beide velden of het vinkje; naam verplicht en uniek. Daarna leeg, focus terug in Naam.
+ * 14 dec (D4): zoekveld "Zoek of typ een rolmodel". Typen filtert de kaarten eronder en opent een dropdown met treffers uit je eigen
+ * personen en de ingebouwde lijst (naam, alias). "+" voegt toe met rol en jaartallen; de stippellijn voegt de getypte naam toe (rol leeg,
+ * initialen als icoon). Een naam die al in je lijst staat wordt nooit een tweede rolmodel.
  */
-function NewPersonCard() {
+function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; onQuery: (v: string) => void; onFocus: (f: boolean) => void; icons: ComponentChildren }) {
   const db = AppStore.db
-  const [name, setName] = useState(''); const [about, setAbout] = useState(''); const [icon, setIcon] = useState<string | null>(null)
-  const nameRef = useRef<HTMLInputElement>(null)
-  const dup = personNameTaken(name, db.lang)
-  const ok = name.trim() !== '' && !dup
-  // U2 (11 dec): het vinkje is groen zodra er tekst staat; zonder geldige naam zet een tik de focus in Naam
-  const filled = ok || about.trim() !== ''
-  const save = () => {
-    if (!ok) { nameRef.current?.focus(); return }
-    const d = AppStore.dbRaw; const n = name.trim()
-    const pr = d.addPerson(n, []); d.setPersonNameAndRole(pr.id, n, about.trim())
-    d.setPersonEmoji(pr.id, icon ?? DEFAULT_PERSON_ICON)
-    JustAddedPerson.id = pr.id; Ui.commit()
-    Ui.fb = tr('person_add_habits_to_0', n)          // A2 (11 dec): toast onderin
-    setName(''); setAbout(''); setIcon(null); nameRef.current?.focus()
+  const [list, setList] = useState<readonly RoleModel[]>(() => roleModelsLoaded() ?? [])
+  const load = () => { if (list.length === 0) void loadRoleModels().then(setList) }
+  useEffect(() => { if (query.trim() !== '') load() }, [query.trim() !== ''])
+  const own = db.persons.map(p => ({ id: p.id, name: p.name(db.lang), about: p.about(db.lang) }))
+  const res = roleModelHits(list, own, query, db.lang)
+  const added = (p: Person | null) => {
+    if (p == null) return null
+    JustAddedPerson.id = p.id; Ui.commit()
+    const name = p.name(AppStore.dbRaw.lang); void Ui.toast(tr('0_added', name)); return name
   }
   return (
-    <section class="newperson" data-testid="nieuw-rolmodel" aria-labelledby="nieuw-rolmodel-titel">
-      <h2 id="nieuw-rolmodel-titel" class="newperson-title">{tr('person_new_title')}</h2>
-      <TextField value={name} onValue={v => setName(v.slice(0, 60))} max={60} label={tr('person_name_label')} mic={tr('person_name_label')} inputRef={nameRef} capitalize="words"
-        enterKey="done" onEnter={save} testId="nieuw-rolmodel-naam" class="newperson-name"
-        inputAttrs={{ 'aria-invalid': dup ? 'true' : undefined, 'aria-describedby': dup ? 'nieuw-rolmodel-dubbel' : undefined } as JSX.HTMLAttributes<HTMLInputElement>}
-        leading={<EmojiButton emoji={icon ?? DEFAULT_PERSON_ICON} fallback={DEFAULT_PERSON_ICON} description={tr('person_icon_pick_description')} size={36} onPick={e => setIcon(e)} />} />
-      <div id="nieuw-rolmodel-dubbel" class="newperson-err" role="status" aria-live="polite">{dup ? tr('person_name_duplicate') : ''}</div>
-      <TextField value={about} onValue={v => setAbout(v.slice(0, 80))} max={80} label={tr('person_description_label')} mic={tr('person_description_label')} capitalize="sentences" enterKey="done" onEnter={save}
-        testId="nieuw-rolmodel-omschrijving"
-        trailing={<button type="button" class="newperson-save" aria-label={tr('person_save_description')} disabled={!filled} data-testid="nieuw-rolmodel-opslaan"
-          onClick={save}><SvgPaths paths={CHECK} size={26} stroke={2.6} color={filled ? 'var(--green)' : 'var(--disabled-fg)'} /></button>} />
-    </section>
-  )
-}
-
-/* ---------------- zoekbalk ---------------- */
-
-/** Zoekbalk in de kopregel: zelfde stijl als het zoekveld in Habits. 13 dec (7.2): de pagina blijft staan bij openen. */
-function PeopleSearch({ query, onQuery, onFocus }: { query: string; onQuery: (v: string) => void; onFocus: (f: boolean) => void }) {
-  const box = useRef<HTMLDivElement>(null); const input = useRef<HTMLInputElement>(null)
-  return (
-    <div ref={box} class="grow">
-      {/* placeholder op één regel met … (maxLines = 1, Ellipsis) */}
-      <style>{'.people-search input { text-overflow: ellipsis; }'}</style>
-      <SearchField class="people-search" value={query} onValue={onQuery} max={60} placeholder={tr('search_people')} inputRef={input} onFocusChange={onFocus} />
-    </div>
+    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_type_role_model')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
+      hits={res.hits} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words"
+      leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
+      onFocusChange={f => { onFocus(f); if (f) load() }}
+      onAdd={h => { const m = res.hits.find(x => x.id === h.id)?.model; return m ? added(AppStore.dbRaw.addRoleModel(m.n, roleLine(m, AppStore.dbRaw.lang))) : null }}
+      onCreate={t => added(AppStore.dbRaw.addRoleModel(capitalizeFirst(t), ''))} />
   )
 }
 

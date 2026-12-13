@@ -3,6 +3,7 @@ import { Db, Habit, NEW_FOLDER, Person } from './model'
 import { STD_HABITS } from './content'
 import { daysLineParts } from './labels'
 import { habitCandidates } from '../screens/habit-search'
+import { ROLE_MODEL_COUNT, loadRoleModels, roleLine, roleModelHits, type RoleModel } from './rolemodels'
 import { Json } from './store'
 
 function setup() {
@@ -69,5 +70,41 @@ describe('D3: habits toevoegen via de zoekrij', () => {
     expect(daysLineParts(h, d, date, 'nl')).toEqual({ text: '09:00 · Ma · Wo', extra: null })
     d.setInToday(h.id, true, date)
     expect(daysLineParts(h, d, date, 'nl')?.extra).toBe('+ vandaag')
+  })
+})
+
+describe('D4: rolmodellen via het zoekveld', () => {
+  const list: RoleModel[] = [
+    { n: 'Anne Frank', b: 1929, d: 1945, c: 'lit', nl: true, a: ['Frank'], r: { nl: 'Dagboekschrijfster', en: 'Diarist', de: 'Tagebuchautorin', fr: 'Diariste', es: 'Diarista' } },
+    { n: 'Johan Cruijff', b: 1947, d: 2016, c: 'sport', nl: true, a: ['Cruyff'], r: { nl: 'Voetballer', en: 'Footballer', de: 'Fußballer', fr: 'Footballeur', es: 'Futbolista' } },
+    { n: 'Jane Goodall', b: 1934, d: null, c: 'sci', a: ['Goodall'], r: { nl: 'Primatoloog', en: 'Primatologist', de: 'Primatologin', fr: 'Primatologue', es: 'Primatóloga' } },
+  ]
+  it('rol met jaartallen, ook voor levenden', () => {
+    expect(roleLine(list[0], 'nl')).toBe('Dagboekschrijfster, 1929–1945')
+    expect(roleLine(list[2], 'en')).toBe('Primatologist, born 1934')
+  })
+  it('zoekt op woordbegin en alias, eigen personen eerst, geen dubbele', () => {
+    expect(roleModelHits(list, [], 'cruyff', 'nl').hits.map(h => h.name)).toEqual(['Johan Cruijff'])
+    expect(roleModelHits(list, [], 'frank', 'nl').hits.map(h => h.name)).toEqual(['Anne Frank'])
+    const own = [{ id: 'x', name: 'Anne Frank', about: '' }]
+    const r = roleModelHits(list, own, 'anne', 'nl')
+    expect(r.hits).toHaveLength(1); expect(r.hits[0].inList).toBe(true); expect(r.exact).toBe(false)
+    expect(roleModelHits(list, own, 'ANNE FRANK', 'nl').exact).toBe(true)
+    expect(roleModelHits(list, [], 'jane goodall', 'nl').exact).toBe(true)
+  })
+  it('addRoleModel: onderaan, geen dubbele, standaardpersoon komt terug met habits', () => {
+    const d = Db.seeded()
+    const p = d.addRoleModel('Oma Riek', '')!
+    expect(d.persons[d.persons.length - 1]).toBe(p); expect(p.about('nl')).toBe(''); expect(p.customEmoji).toBe('')
+    expect(d.addRoleModel('oma riek', '')).toBeNull()
+    const kant = d.persons.find(x => x.key === 'kant')!; d.deletePerson(kant.id)
+    const back = d.addRoleModel('Immanuel Kant', 'Filosoof, 1724–1804')!
+    expect(back.key).toBe('kant'); expect(back.habitIds.length).toBeGreaterThan(0)
+  })
+  it('de ingebouwde lijst heeft 500 personen met een rol in vijf talen en een alias', async () => {
+    const all = await loadRoleModels()
+    expect(all).toHaveLength(ROLE_MODEL_COUNT)
+    for (const m of all) { expect(m.a.length).toBeGreaterThan(0); for (const l of ['nl', 'en', 'de', 'fr', 'es']) expect(m.r[l]).toBeTruthy() }
+    expect(all.filter(m => m.nl).length).toBeGreaterThanOrEqual(75)
   })
 })

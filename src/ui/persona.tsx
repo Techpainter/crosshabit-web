@@ -39,7 +39,7 @@ export function initials(name: string): string {
 export function PersonAvatar({ person, lang, size }: { person: Person; lang: string; size: number }) {
   const url = personAvatar(person); const emoji = person.emoji()
   return (
-    <span class="pavatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden="true">
+    <span class={'pavatar' + (url == null && emoji === '' ? ' ini' : '')} style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden="true">
       {url != null ? <img src={url} alt="" /> : emoji !== '' ? <span class="pavatar-emoji">{emoji}</span> : <span class="pavatar-ini" style={{ fontSize: Math.round(size * 0.36) }}>{initials(person.name(lang))}</span>}
     </span>
   )

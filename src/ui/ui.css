@@ -589,13 +589,6 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 /* briefing 17 (4): samenvatting en formule van Maand op één regel van 12 px */
 .month-summary { margin: 0 0 6px; padding: 0 2px; font-size: .75rem; line-height: 16px; color: var(--muted); }
 /* briefing 14: kaart "Nieuw rolmodel" bovenaan Inspiratie */
-.newperson { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 10px; }
-.newperson-title { margin: 0 0 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
-.newperson .tf-lead { padding-left: 0; }
-.newperson-err { min-height: 18px; padding: 2px 4px 4px; font-size: .75rem; line-height: 16px; color: var(--remove); }
-.newperson-save { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; flex: 0 0 auto; }
-.newperson-save:disabled { cursor: default; }
-.newperson-save:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 /* Vandaag-lijst: de dagen-regel onder de habitnaam (0,75rem, gedempte tekst), tikken opent het bewerkscherm */
 .daysline { display: block; min-width: 0; flex: 1 1 auto; padding: 2px 0; margin: 0; font: inherit; font-size: .75rem; line-height: 16px; color: var(--muted); text-align: left; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
 .daysline:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
@@ -743,9 +736,10 @@ html.has-bg body { background: transparent; }
 :root { --grip: #A39E92; --inlist: #5F7F98; }
 :root[data-theme="dark"] { --grip: #8E8A80; --inlist: #9DB4C6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --grip: #8E8A80; --inlist: #9DB4C6; } }
-.habitsearch { flex: 1 1 auto; min-width: 0; }
-.habits-toolbar > .iconcol.narrow { min-width: 36px; width: 36px; height: 44px; padding: 0; }
-.habits-toolbar > :not(.tf) { margin-top: 6px; }
+.searchadd { flex: 1 1 auto; min-width: 0; }
+.suggest-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.searchadd-row > .iconcol.narrow { min-width: 36px; width: 36px; height: 44px; padding: 0; }
+.searchadd-row > :not(.tf) { margin-top: 6px; }
 [data-testid=habits-zoekveld] input::placeholder { font-size: 14.5px; }
 .suggest-row { cursor: pointer; }
 .suggest-row[aria-disabled="true"] { cursor: default; }
@@ -774,3 +768,19 @@ html.has-bg body { background: transparent; }
 .fold-arrow svg { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
 .fold-arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .fold-arrow svg { transition: none; } }
+
+/* 14 dec (D4): zoekveld rolmodellen (lichte modus volgens de briefing; donker via de themavariabelen) */
+:root { --rm-focus: #6F8FA3; --rm-drop: #FFFDF8; --rm-drop-line: #DDD5C4; --rm-dash: #D8CFBD; --rm-ink: #2B2A27; --rm-sub: #6B665B; --ini-bg: #E9E1D2; --ini-ink: #4A4438; }
+:root[data-theme="dark"] { --rm-focus: #8FAABD; --rm-drop: var(--surface); --rm-drop-line: var(--line); --rm-dash: #4A505A; --rm-ink: var(--ink); --rm-sub: var(--muted); --ini-bg: #3A3F47; --ini-ink: #E1E5EA; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --rm-focus: #8FAABD; --rm-drop: var(--surface); --rm-drop-line: var(--line); --rm-dash: #4A505A; --rm-ink: var(--ink); --rm-sub: var(--muted); --ini-bg: #3A3F47; --ini-ink: #E1E5EA; } }
+.rolesearch .tf.focus fieldset { border-color: var(--rm-focus); }
+.rolesearch .suggest-box { background: var(--rm-drop); border-color: var(--rm-drop-line); border-radius: 16px; box-shadow: 0 6px 18px rgba(42, 36, 28, .08); }
+.rolesearch .suggest-sub { color: var(--rm-sub); }
+.rolesearch .suggest-plus.ring { width: 44px; height: 44px; }
+.rolesearch .suggest-plus.ring > span { width: 36px; height: 36px; border: 0; }
+.rolesearch .suggest-plus.ring path { stroke: var(--inlist); stroke-width: 2.2; }
+.rolesearch .suggest-plus.ring:active > span { background: color-mix(in srgb, var(--inlist) 14%, transparent); }
+.rolesearch .suggest-add { border-color: var(--rm-dash); color: var(--rm-ink); }
+.rolesearch .suggest-add-plus { color: var(--inlist); }
+.pavatar.ini { background: var(--ini-bg); border-color: transparent; }
+.pavatar.ini .pavatar-ini { color: var(--ini-ink); }

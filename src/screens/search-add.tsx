@@ -1,0 +1,104 @@
+/*
+ * 14 dec (D3/D4): gedeelde zoekrij met dropdown om iets toe te voegen (habits in Habits, rolmodellen in Inspiratie).
+ * Typen opent een listbox onder het veld (over de hele rijbreedte). Per treffer "al in je lijst" (niet klikbaar) of een plus;
+ * onderaan de stippellijn om de getypte tekst toe te voegen. Enter: gemarkeerde rij, anders de eerste toevoegbare treffer, anders
+ * de getypte tekst. Na toevoegen: veld leeg, focus blijft. Escape wist en sluit; tikken buiten de dropdown sluit hem (tekst blijft).
+ */
+import type { ComponentChildren } from 'preact'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { tr } from '../core/i18n'
+import { matchRange } from '../core/personsearch'
+import { Feedback, TextField } from '../ui'
+
+export interface AddHit { id: string; name: string; sub?: string | null; inList: boolean }
+
+function Name({ name, query }: { name: string; query: string }) {
+  const r = matchRange(name, query)
+  if (!r) return <>{name}</>
+  return <>{name.slice(0, r[0])}<b>{name.slice(r[0], r[1])}</b>{name.slice(r[1])}</>
+}
+
+/** [onAdd]/[onCreate] geven de naam terug die is toegevoegd, of null (niets toegevoegd, bijv. een dubbele naam). */
+export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences' }: {
+  query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
+  onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
+  variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words' }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [focused, setFocused] = useState(false)
+  const [mark, setMark] = useState(-1)
+  const [live, setLive] = useState('')
+  const q = query.trim()
+  const open = focused && q !== ''
+  const options = hits.length + (showAdd ? 1 : 0)
+  useEffect(() => { setMark(-1) }, [q])
+  useEffect(() => { if (live === '') return; const t = setTimeout(() => setLive(''), 2500); return () => clearTimeout(t) }, [live])
+
+  const after = (name: string | null) => {
+    if (name == null) { setLive(tr('already_in_list')); input.current?.focus(); return }
+    Feedback.haptic(); setQuery(''); setLive(tr('0_added', name)); input.current?.focus()
+  }
+  const add = (h: AddHit) => { if (h.inList) { setLive(tr('already_in_list')); return } after(onAdd(h)) }
+  const create = () => after(onCreate(q))
+  const onEnter = () => {
+    if (q === '') return
+    if (mark >= 0 && mark < hits.length) { add(hits[mark]); return }
+    if (mark === hits.length && showAdd) { create(); return }
+    const first = hits.find(h => !h.inList)
+    if (first) add(first); else if (showAdd) create(); else { setLive(tr('already_in_list')); input.current?.focus() }
+  }
+  const optId = (i: number) => `${listId}-o${i}`
+
+  return (
+    <div class={'searchadd ' + variant} data-open={open}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && q !== '') { e.preventDefault(); e.stopPropagation(); setQuery('') }
+        else if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && options > 0) {
+          e.preventDefault(); setMark(m => e.key === 'ArrowDown' ? (m + 1) % options : m <= 0 ? options - 1 : m - 1)
+        }
+      }}>
+      {/* een te lange plaatshouder eindigt op "…" */}
+      <style>{`[data-testid=${testId}] input { text-overflow: ellipsis; }`}</style>
+      <div class="row searchadd-row" style={{ alignItems: 'flex-start' }}>
+        <TextField class="grow" value={query} onValue={setQuery} max={60} placeholder={placeholder} ariaLabel={placeholder}
+          leading={leading} inputRef={input} clearable mic={placeholder} enterKey="done" onEnter={onEnter}
+          onFocusChange={f => { setFocused(f); onFocusChange?.(f) }} focusMode="type" bg="var(--surface)" capitalize={capitalize} testId={testId}
+          inputAttrs={{
+            role: 'combobox', 'aria-expanded': open, 'aria-autocomplete': 'list', 'aria-controls': listId,
+            'aria-activedescendant': open && mark >= 0 ? optId(mark) : undefined,
+          } as Record<string, unknown>} />
+        {icons}
+      </div>
+      <div class="suggest" data-open={open}>
+        <div class="inner">
+          <div class="suggest-box" data-testid={listId}>
+            <div role="listbox" id={listId} aria-label={placeholder}>
+              {open && hits.map((h, i) => (
+                <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={h.inList || undefined}
+                  class={'suggest-row' + (i === mark ? ' marked' : '')} style={{ animationDelay: `${i * 40}ms` }} data-testid="treffer"
+                  onPointerDown={e => e.preventDefault()} onClick={() => add(h)}>
+                  <span class="grow" style={{ minWidth: 0 }}>
+                    <span class="suggest-name"><Name name={h.name} query={q} /></span>
+                    {h.sub != null && h.sub !== '' && <span class="suggest-sub">{h.sub}</span>}
+                  </span>
+                  {h.inList
+                    ? <span class="suggest-at inlist"><span class="suggest-at-name">{tr('already_in_list')}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
+                    : <button type="button" class="suggest-plus ring" tabIndex={-1} aria-label={tr('add_0', h.name)} data-testid="treffer-plus"
+                        onClick={e => { e.stopPropagation(); add(h) }}>
+                        <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13M7 1V13" /></svg></span>
+                      </button>}
+                </div>
+              ))}
+            </div>
+            {open && showAdd && (
+              <button type="button" id={optId(hits.length)} class={'suggest-add' + (mark === hits.length ? ' marked' : '')} tabIndex={-1}
+                data-testid="toevoegen-rij" onPointerDown={e => e.preventDefault()} onClick={create}>
+                <span aria-hidden="true" class="suggest-add-plus">+</span><span class="grow">{addRowLabel(q)}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      <div role="status" aria-live="polite" class="sr">{live}</div>
+    </div>
+  )
+}

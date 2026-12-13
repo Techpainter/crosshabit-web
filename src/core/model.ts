@@ -1450,6 +1450,20 @@ export class Db {
     const p = new Person(newId('p'), { customName: name.trim(), customLines: sortedBy(lines.filter(l => l.text.trim() !== ''), l => l.time) })
     insertAt(this.persons, 0, p); return p
   }
+  /**
+   * 14 dec (D4): rolmodel uit het zoekveld in Inspiratie, onderaan de lijst. Bestaat de naam al (hoofdletterongevoelig): null, geen tweede.
+   * Is het een standaardpersoon (ook een eerder verwijderde), dan komt die terug met zijn habits. Anders een eigen persoon met [about]
+   * als rol (mag leeg) en zonder icoon (de kaart toont dan initialen).
+   */
+  addRoleModel(name: string, about: string): Person | null {
+    const n = name.trim(); if (n === '') return null
+    if (this.persons.some(p => p.name(this.lang).trim().toLocaleLowerCase() === n.toLocaleLowerCase())) return null
+    const sp = STD_PEOPLE.find(x => x.name.toLocaleLowerCase() === n.toLocaleLowerCase())
+    if (sp && !this.persons.some(p => p.key === sp.key)) { this.settings.removedPeople.delete(sp.key); return this.addStdPerson(sp) }
+    const p = new Person(newId('p'), { customName: n, customLines: [], customEmoji: '' })
+    const a = about.trim(); if (a !== '') p.customAbout = a
+    this.persons.push(p); return p
+  }
   /** Alleen naam en rol (inline bewerken). Standaardteksten van een bekende persoon blijven vertaalbaar. */
   setPersonNameAndRole(id: string, name: string, about: string): void {
     const p = this.person(id); if (!p) return; if (name.trim() === '') return
