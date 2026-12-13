@@ -10,7 +10,7 @@ import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
 import { Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
-import { daysLine } from '../core/labels'
+import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
 export function deleteWithUndo(id: string): void {
@@ -56,9 +56,12 @@ export function PlanToggle({ h }: { h: Habit }) {
 export const TODAY_TOAST_MS = 5000
 
 /** Vandaag-lijst: de dagen-regel onder de naam; tikken opent het bewerkscherm (daar wijzig je de vaste dagen). */
-export function planLineOf(h: Habit): { text: string; onClick: () => void } | null {
+export function planLineOf(h: Habit, split = false): { text: string; extra?: string | null; onClick: () => void } | null {
+  const onClick = () => openEditHabit(h.id)
+  // 14 dec (D3): [split] = "+ vandaag" apart, voor de lichtgroene pil op de kaart in Habits
+  if (split) { const p = daysLineParts(h, AppStore.db, today(), AppStore.db.lang); return p == null ? null : { text: p.text, extra: p.extra, onClick } }
   const text = daysLine(h, AppStore.db, today(), AppStore.db.lang)
-  return text == null ? null : { text, onClick: () => openEditHabit(h.id) }
+  return text == null ? null : { text, onClick }
 }
 
 /** Habit-kaart zonder gebaren (bijv. in lijsten elders): de gedeelde habitrij met de ronde knop. */

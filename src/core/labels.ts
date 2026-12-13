@@ -27,13 +27,22 @@ export function planLabel(h: Habit, lang: string): string {
  * dag vandaag "Ma · Wo · Vr + vandaag", alleen eenmalig "Alleen vandaag". Niet gepland en niet vandaag: null (geen regel).
  */
 export function daysLine(h: Habit, db: Db, date: string, lang: string): string | null {
+  const p = daysLineParts(h, db, date, lang); if (p == null) return null
+  return p.extra != null ? (p.text === '' ? p.extra : `${p.text} ${p.extra}`) : p.text
+}
+/**
+ * 14 dec (D3): dezelfde regel in delen: [text] ("09:00 · Ma · Di", of "21:00 · Alleen vandaag") en [extra] ("+ vandaag") apart,
+ * zodat de kaart in Habits "+ vandaag" in een eigen lichtgroene pil kan zetten.
+ */
+export function daysLineParts(h: Habit, db: Db, date: string, lang: string): { text: string; extra: string | null } | null {
   const weekly = h.active && h.days.size > 0
   const extra = h.onceDates.includes(date) && !db.weeklyOn(h, date)
-  if (!weekly) return extra ? trl(lang, 'habit_planned_once') : null
+  const times = h.times.join(', ')
+  if (!weekly) return extra ? { text: [times, trl(lang, 'habit_planned_once')].filter(x => x !== '').join(' · '), extra: null } : null
   const d = [...h.days].sort((a, b) => a - b)
   const days = d.length === 7 ? trl(lang, 'habit_planned_every_day') : d.map(x => dayLetters(lang)[x - 1]).join(' · ')
-  const line = [h.times.join(', '), days].filter((x): x is string => x != null && x !== '').join(' · ')
-  return extra && d.length < 7 ? `${line} ${trl(lang, 'habit_planned_extra_today')}` : line
+  const line = [times, days].filter((x): x is string => x != null && x !== '').join(' · ')
+  return { text: line, extra: extra && d.length < 7 ? trl(lang, 'habit_planned_extra_today') : null }
 }
 
 /** Briefing 2: samenvatting onder de dagchips in het bewerkscherm ("Niet gepland, alleen in je bibliotheek", "Ma, Wo, Vr om 08:00"). */

@@ -14,11 +14,13 @@ export type DragHandle = Pick<JSX.HTMLAttributes<HTMLElement>, 'onPointerDown' |
 
 const EDGE = 72
 
-export function ReorderColumn<T>({ items, keyOf, onMove, onDragAt, onDropAt, render, class: c, style, gap = 0 }: {
+export function ReorderColumn<T>({ items, keyOf, onMove, onDragAt, onDropAt, render, class: c, style, gap = 0, handleOnly = false }: {
   items: readonly T[]; keyOf: (t: T) => string; onMove: (from: number, to: number) => void
   onDragAt?: (key: string, y: number) => void; onDropAt?: (key: string, y: number) => boolean | void
   render: (item: T, dragging: boolean, handle: DragHandle) => VNode | null
-  class?: string; style?: JSX.CSSProperties; gap?: number }) {
+  class?: string; style?: JSX.CSSProperties; gap?: number
+  /** 14 dec (D3): [handle] staat op een apart handvat: slepen start meteen bij bewegen (ook met een vinger), zonder lang indrukken. */
+  handleOnly?: boolean }) {
   const [dragKey, setDragKey] = useState<string | null>(null)
   const outers = useRef(new Map<string, HTMLDivElement>()); const inners = useRef(new Map<string, HTMLDivElement>())
   const d = useRef({ key: null as string | null, grab: 0, y: 0, wait: false, edge: 0, raf: 0, pointer: -1 })
@@ -95,11 +97,12 @@ export function ReorderColumn<T>({ items, keyOf, onMove, onDragAt, onDropAt, ren
   /** Lang indrukken op het handvat van [k]. */
   const handleFor = (k: string): DragHandle => ({
     'data-drag': k,
-    style: { WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none' } as JSX.CSSProperties,
+    style: { WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none', ...(handleOnly ? { touchAction: 'none', cursor: 'grab' } : {}) } as JSX.CSSProperties,
     onContextMenu: (e: Event) => e.preventDefault(),
     onDragStart: (e: Event) => e.preventDefault(),          // G: geen native slepen (afbeeldingen, links), anders volgt pointercancel
     onPointerDown: (e: PointerEvent) => {
       if (e.button > 0 || d.current.key) return
+      if (handleOnly) e.stopPropagation()                                        // het handvat: geen veeggebaar op de kaart eronder
       if (e.pointerType === 'mouse') e.preventDefault()                         // geen tekstselectie met de muis
       const sx = e.clientX, sy = e.clientY, id = e.pointerId; let lastY = sy
       const cancel = () => { clearTimeout(t); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', cancel); window.removeEventListener('pointercancel', cancel) }
@@ -108,7 +111,7 @@ export function ReorderColumn<T>({ items, keyOf, onMove, onDragAt, onDropAt, ren
         if (ev.pointerId !== id) return; lastY = ev.clientY
         const dx = ev.clientX - sx, dy = ev.clientY - sy
         if (Math.hypot(dx, dy) <= SLOP || Gesture.swiping) { if (Gesture.swiping) cancel(); return }
-        if (e.pointerType === 'mouse' && Math.abs(dy) > Math.abs(dx)) start(); else cancel()
+        if (handleOnly || (e.pointerType === 'mouse' && Math.abs(dy) > Math.abs(dx))) start(); else cancel()
       }
       const t = setTimeout(() => start(), LONG_PRESS_MS)
       const start = () => {

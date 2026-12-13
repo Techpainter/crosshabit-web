@@ -231,7 +231,7 @@ function MonthTimesMenu({ h, date, anchor, onKeep, onDismiss }: { h: Habit; date
  * 5.6: één klein icoon naast de zoekbalk, zonder menu. Staat er een kalender open: twee chevrons naar elkaar toe (alles inklappen);
  * alles dicht: twee chevrons van elkaar af (alles uitklappen). Tijdens zoeken gedempt en zonder functie.
  */
-export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles' }: { anyOpen: boolean; enabled: boolean; onClick: () => void; testId?: string }) {
+export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles', width = 44 }: { anyOpen: boolean; enabled: boolean; onClick: () => void; testId?: string; width?: number }) {
   const label = anyOpen ? tr('collapse_all') : tr('expand_all')
   // d = 1: bovenste chevron punt naar beneden, onderste naar boven (naar elkaar toe); d = -1 andersom. Veert zacht mee.
   const d = anyOpen ? 1 : -1; const w = 22, hh = 22, a = hh * 0.11
@@ -242,7 +242,7 @@ export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles
   return (
     <button type="button" aria-label={label} aria-disabled={enabled ? undefined : 'true'} data-testid={testId}
       onClick={() => { if (enabled) onClick() }}
-      style={{ width: 44, height: 44, borderRadius: '50%', flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.35, cursor: enabled ? 'pointer' : 'default' }}>
+      style={{ width, height: 44, borderRadius: width === 44 ? '50%' : 10, flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.35, cursor: enabled ? 'pointer' : 'default' }}>
       <svg width={w} height={hh} viewBox={`0 0 ${w} ${hh}`} fill="none" stroke="var(--ink)" stroke-width={2.2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>
         {chev(hh * 0.22, d)}{chev(hh * 0.78, -d)}
       </svg>

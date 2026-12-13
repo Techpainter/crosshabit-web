@@ -12,8 +12,7 @@ import { tr } from '../core/i18n'
 import { planLabel, planSummary } from '../core/labels'
 import { SUGGESTION_LIMIT, norm, wordStartAt } from '../core/personsearch'
 import { Emoji } from '../core/emoji'
-import { FACE_HIGH } from './icons'
-import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SvgPaths, WeekdayPicker } from './basics'
+import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, WeekdayPicker } from './basics'
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
 import { CategoryDropdown } from './menus'
@@ -22,47 +21,103 @@ import { habitBg } from './theme'
 import { pickTime } from './dom'
 import { webText } from './webtext'
 
+/** Welk handvat is met het toetsenbord opgepakt (blijft staan als de rij door verplaatsen opnieuw wordt getekend). */
+let gripHeld: string | null = null
+let moving = false
+
+/**
+ * 14 dec (D3): handvat van zes stippen (12 × 18) in een sleepvlak van 36 × 44. Alleen dit vlak sleept ([handle] uit ReorderColumn met
+ * handleOnly). Toetsenbord: Spatie pakt op of zet neer, pijltjes omhoog en omlaag verplaatsen ([onKey]), Escape zet neer.
+ */
+export function Grip({ handle, onKey, label }: { handle: DragHandle; onKey?: (dir: -1 | 1) => void; label?: string }) {
+  const id = handle['data-drag'] ?? ''
+  const [held, setHeldState] = useState(() => gripHeld === id && id !== '')
+  const setHeld = (f: boolean | ((x: boolean) => boolean)) => setHeldState(x => { const v = typeof f === 'function' ? f(x) : f; gripHeld = v ? id : gripHeld === id ? null : gripHeld; return v })
+  const ref = useRef<HTMLSpanElement>(null)
+  // na verplaatsen naar een andere map staat het handvat op een nieuwe plek: daar de focus en de opgepakte stand terugzetten
+  useEffect(() => { if (gripHeld === id && id !== '') ref.current?.focus() }, [])
+  return (
+    <span {...(handle as JSX.HTMLAttributes<HTMLSpanElement>)} ref={ref} role="button" tabIndex={0} class={'grip' + (held ? ' held' : '')} aria-label={label ?? tr('move')} aria-pressed={held}
+      data-testid="handvat" style={handle.style} onClick={e => e.stopPropagation()} onBlur={() => { if (moving || !ref.current?.isConnected) return; setHeld(false) }}
+      onKeyDown={e => {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setHeld(x => !x) }
+        else if (held && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          e.preventDefault(); e.stopPropagation(); moving = true; onKey?.(e.key === 'ArrowUp' ? -1 : 1); setTimeout(() => { moving = false }, 300)
+        }
+        else if (held && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setHeld(false) }
+      }}>
+      <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true">
+        {[3, 9].map(x => [3, 9, 15].map(y => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
+      </svg>
+    </span>
+  )
+}
+
 /**
  * Habitrij: naam, Doel (klein eronder) en planning ("08:00 · ma wo vr"). Met [onEdit]/[onDelete]: veeg rechts = bewerken,
  * veeg links = knop "Verwijderen". [handle] = lang indrukken om te slepen (ReorderColumn). [inDay]: "· In dag" als hij in de planning staat.
+ * 14 dec (D3, tab Habits): met [grip] een handvat links (alleen dat sleept), met [onIcon] een icoonknop tussen handvat en tekst
+ * (de icoonregel eronder vervalt), titel 15/600, Doel 13 en de planning op één regel met "+ vandaag" in een lichtgroene pil.
  */
-export function HabitRow({ h, handle, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, trailing, class: c, style }: {
-  h: Habit; handle?: DragHandle; bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
-  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; onClick: () => void } | null; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties }) {
+export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, trailing, class: c, style }: {
+  h: Habit; handle?: DragHandle; grip?: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onIcon?: (e: string | null) => void
+  bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
+  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties }) {
   const db = AppStore.db; const name = h.name(db.lang); const fill = bg ?? habitBg(h)
+  const tab = grip != null || onIcon != null
   const plain = subline ?? (showPlan ? planLabel(h, db.lang) : null)
   // 5.6.2: "· In dag" achter tijd en dagen; afbreken alleen na een middenpunt (harde spaties binnen een onderdeel)
   const dayTag = inDay && h.active ? tr('in_day') : null
-  const line = dayTag == null ? plain : [...(plain ? plain.split(' · ') : []), dayTag].map(x => x.replace(/ /g, ' ')).join(' · ')
-  const small = (showPlan || planLine !== undefined) && h.icon ? h.icon : null
+  const line = dayTag == null ? plain : [...(plain ? plain.split(' · ') : []), dayTag].map(x => x.replace(/ /g, '\u00a0')).join(' · ')
+  const small = !tab && (showPlan || planLine !== undefined) && h.icon ? h.icon : null
+  const rowHandle = grip == null ? handle : undefined
   const content = (
-    <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class="habitrow" style={{ background: fill,
-      border: h.active ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...handle?.style }}>
-      <div class="grow">
-        <Body text={name} size={16} weight={600} style={{ overflowWrap: 'anywhere' }} />
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow' + (tab ? ' tab' : '')} style={{ background: fill,
+      border: h.active ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...rowHandle?.style }}>
+      {grip != null && <Grip handle={grip.handle} onKey={grip.onKey} />}
+      {onIcon != null && <RowIcon emoji={h.icon} name={name} onPick={onIcon} />}
+      <div class="grow" style={{ minWidth: 0 }}>
+        <Body text={name} size={tab ? 15 : 16} weight={600} style={{ overflowWrap: 'anywhere', lineHeight: tab ? '20px' : undefined }} />
         {/* punt F: naam en doel altijd volledig (geen afkappen); lange teksten lopen door op meer regels */}
-        {h.goal != null && h.goal.trim() !== '' && <div data-testid="habit-doel" style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px', padding: '3px 0', overflowWrap: 'anywhere' }}>{h.goal}</div>}
+        {h.goal != null && h.goal.trim() !== '' && <div data-testid="habit-doel" style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px', padding: tab ? '1px 0 0' : '3px 0', overflowWrap: 'anywhere' }}>{h.goal}</div>}
         {/* U1 (11 dec): het icoontje staat links onderin, op dezelfde regel als de dagen en tijden */}
         {((line != null && line !== '') || small != null || planLine != null) && (
-          <div class="row" style={{ paddingTop: 2, alignItems: 'center' }}>
+          <div class="row" style={{ paddingTop: tab ? 0 : 2, alignItems: 'center' }}>
             {small != null && <span aria-hidden="true" data-testid="habit-icoontje" style={{ fontSize: 16, lineHeight: '20px', paddingRight: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>{Emoji.show(small, '')}</span>}
             {line != null && line !== '' && <span data-testid={dayTag != null ? 'habit-infoline' : undefined}
               style={{ color: 'var(--muted)', fontSize: 12, lineHeight: '20px', minWidth: 0, whiteSpace: 'pre-wrap' }}>{line}</span>}
             {/* Vandaag-lijst: de dagen-regel (0,75rem); tikken opent het bewerkscherm */}
             {planLine != null && (
               // 13 dec (11): staat er al tekst voor, dan een spatie ertussen (anders plakte "Alleen vandaag" eraan vast)
-              <button type="button" class="daysline" data-testid="dagen-regel" style={line != null && line !== '' ? { marginLeft: 6 } : undefined} onClick={e => { e.stopPropagation(); planLine.onClick() }}
-                onPointerDown={e => e.stopPropagation()} aria-label={`${planLine.text}. ${tr('edit')}: ${name}`}>{planLine.text}</button>
+              <button type="button" class={'daysline' + (tab ? ' one' : '')} data-testid="dagen-regel" style={line != null && line !== '' ? { marginLeft: 6 } : undefined} onClick={e => { e.stopPropagation(); planLine.onClick() }}
+                onPointerDown={e => e.stopPropagation()} aria-label={`${planLine.text}${planLine.extra ? ' ' + planLine.extra : ''}. ${tr('edit')}: ${name}`}>
+                {planLine.text}{planLine.extra != null && <span class="today-pill" data-testid="vandaag-pil">{planLine.extra}</span>}
+              </button>
             )}
           </div>
         )}
       </div>
-      <span style={{ width: 8, flex: '0 0 auto' }} />
+      <span style={{ width: tab ? 4 : 8, flex: '0 0 auto' }} />
       {trailing}
     </div>
   )
   if (onEdit != null || onDelete != null) return <SwipeCard onEdit={onEdit ?? (() => {})} onDelete={onDelete ?? (() => {})} deleteLabel={deleteLabel ?? tr('delete_0', name)} class={c} style={style}>{content}</SwipeCard>
   return <div class={c} style={style}>{content}</div>
+}
+
+/** 14 dec (D3): icoonknop op de habitkaart (44 × 44, icoon in een cirkel van 32). Eén tik opent de icoonkiezer; kiezen = meteen bewaren. */
+function RowIcon({ emoji, name, onPick }: { emoji: string | null; name: string; onPick: (e: string | null) => void }) {
+  const [open, setOpen] = useState(false)
+  const empty = emoji == null || emoji === ''
+  return (
+    <>
+      <button type="button" class="rowicon" data-testid="habit-icoonknop" aria-label={empty ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)}
+        onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setOpen(true) }}>
+        <span class="rowicon-disc">{empty ? <SmileyPlus size={22} /> : Emoji.show(emoji, '')}</span>
+      </button>
+      {open && <EmojiSheet clearable={!empty} onDismiss={() => setOpen(false)} onPick={e => { onPick(e); setOpen(false) }} />}
+    </>
+  )
 }
 
 /** Invulveld om een bestaande habit uit Habits te kiezen (geen dubbel exemplaar); resultaten onder het veld. */
@@ -140,8 +195,9 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
         <div class="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 8 }}>
           <Legend text={tr('weekdays')} />
-          <button type="button" class="btn small" data-testid="dagen-alles-uit" disabled={noDays} style={{ minHeight: 48 }}
-            onClick={() => { setDays(new Set()); setTimes([]) }}>{tr('habit_days_all_off')}</button>
+          {/* 14 dec (3.2): na "Alles uit" wordt de knop "Alles aan" (alle dagen weer aan) */}
+          <button type="button" class="btn small" data-testid="dagen-alles-uit" style={{ minHeight: 48 }}
+            onClick={() => { if (noDays) setDays(new Set(ALL_DAYS)); else { setDays(new Set()); setTimes([]) } }}>{tr(noDays ? 'habit_days_all_on' : 'habit_days_all_off')}</button>
         </div>
         <WeekdayPicker days={days} onChange={d => { setDays(d); if (d.size === 0) setTimes([]) }} />
         <div role="status" aria-live="polite" data-testid="plan-samenvatting" style={{ color: 'var(--muted)', fontSize: 14, paddingTop: 6 }}>{planSummary(days, times, AppStore.db.lang)}</div>
@@ -160,16 +216,6 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
 /* ---------------- icoonkiezer ---------------- */
 
 /** Smiley met een klein groen plusje rechtsonder: "icoon toevoegen". */
-export function SmileyPlus({ size }: { size: number }) {
-  const s = size * 0.46
-  return (
-    <span style={{ position: 'relative', width: size, height: size, display: 'block' }}>
-      <SvgPaths paths={FACE_HIGH} size={size} color="var(--muted)" />
-      <span style={{ position: 'absolute', right: 0, bottom: 0, width: s, height: s, borderRadius: '50%', background: 'var(--green)', color: '#fff',
-        fontSize: size * 0.36, lineHeight: `${s}px`, fontWeight: 700, textAlign: 'center', letterSpacing: 0 }}>+</span>
-    </span>
-  )
-}
 
 /** Rond icoon (tikvlak minstens 48) dat de icoonkiezer opent. [clearable]: zonder icoon de smiley met plusje, en "Geen icoon" in de kiezer. */
 export function EmojiButton({ emoji, fallback, description, size = 44, onPick, clearable = false, plusWhenEmpty = clearable }: { emoji: string | null; fallback: string; description: string; size?: number; onPick: (e: string | null) => void; clearable?: boolean; plusWhenEmpty?: boolean }) {

@@ -11,7 +11,7 @@ import { LANGS, pickableLangs, tr } from '../core/i18n'
 import { sortLabel } from '../core/labels'
 import { pastelName } from '../core/colors'
 import { CHECK, CHEVRON_DOWN, FILTER, FOLDER, SEARCH_ICON, SORT } from './icons'
-import { Muted, Portal, SvgPaths } from './basics'
+import { Muted, Portal, SmileyPlus, SvgPaths } from './basics'
 import { pastel, usePal } from './theme'
 import { scrollByPx, swallowNextClick, viewportRect } from './dom'
 import { MENU_GAP, MENU_MARGIN, MENU_MIN, MENU_ROW, MenuDebug, choiceNeed, menuFit } from './menufit'
@@ -237,7 +237,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   const [open, setOpen] = useState(false); const [fit, setFit] = useState<MenuFit | null>(null)
   const multi = tabKey === 'insp' || tabKey === 'month' || tabKey === 'today'      // 13 dec (7.1): Dag gebruikt dezelfde keuze (categorieën en mappen)
   const filter = Ui.filter(tabKey)
-  const items: Choice[] = db.categories.map(c => ({ id: c.id, label: c.icon + '  ' + c.name(db.lang) }))
+  const items: Choice[] = db.categories.map(c => ({ id: c.id, label: (c.icon ? c.icon + '  ' : '') + c.name(db.lang) }))
   const count = multi ? Ui.habitFilterCount() : 0
   const on = multi ? count > 0 : filter !== ALL
   const rows = multi ? db.categories.length + db.folders.length + 2 : items.length
@@ -245,7 +245,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   return (
     <span style={{ display: 'inline-block', flex: '0 0 auto', position: 'relative' }}>
       <button ref={ref} type="button" class="iconbtn" aria-haspopup={multi ? 'menu' : 'listbox'} aria-expanded={open} aria-label={tr('filter')} aria-description={desc}
-        data-testid={'filter-' + tabKey} onClick={() => { setFit(fitFor(ref.current, multi ? Math.min(MENU_ROW * rows + 2 * 28 + (rows > 12 ? MENU_ROW + 8 : 0), 400) : choiceNeed(rows))); setOpen(true) }}>
+        data-testid={'filter-' + tabKey} onClick={() => { setFit(fitFor(ref.current, multi ? Math.min(44 * rows + 2 * 28 + MENU_ROW + 8, 440) : choiceNeed(rows))); setOpen(true) }}>
         <SvgPaths paths={FILTER} size={22} color={on ? 'var(--acc)' : 'var(--muted)'} stroke={on ? 2.4 : 1.8} />
       </button>
       {count > 0 && <span class="filter-badge" aria-hidden="true" data-testid="filter-teller">{count}</span>}
@@ -267,7 +267,7 @@ function MenuHeading({ text }: { text: string }) {
 function CheckRow({ label, lead, checked, onClick, testId }: { label: string; lead?: ComponentChildren; checked: boolean; onClick: () => void; testId?: string }) {
   return (
     <button type="button" role="menuitemcheckbox" aria-checked={checked} class="menurow" data-testid={testId}
-      style={{ background: checked ? 'var(--sel-tint)' : undefined }} onClick={onClick}>
+      style={{ background: checked ? 'var(--sel-tint)' : undefined, minHeight: 44 }} onClick={onClick}>
       {lead}
       <span class="menurow-label" style={{ color: 'var(--ink)' }}>{label}</span>
       <span style={{ paddingLeft: 10, width: 30, flex: '0 0 auto', display: 'flex', justifyContent: 'flex-end' }}>
@@ -286,7 +286,7 @@ function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | 
   const db = AppStore.db; const p = usePal()
   const [query, setQuery] = useState(''); const [closing, close] = useClosing()
   const f = Ui.habitFilter()
-  const searchable = db.categories.length + db.folders.length > 10; const q = query.trim().toLowerCase()
+  const searchable = true; const q = query.trim().toLowerCase()   // 14 dec (8.7): het zoekveld staat er altijd
   const hit = (label: string) => !searchable || q === '' || label.toLowerCase().includes(q)
   const cats = db.categories.filter(c => hit(c.name(db.lang)))
   const folders = db.folders.filter(x => hit(x.name(db.lang)))
@@ -300,7 +300,7 @@ function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | 
       <div class="menu-scroll">
         {cats.length > 0 && <MenuHeading text={tr('categories')} />}
         {cats.map(c => <CheckRow key={c.id} label={c.name(db.lang)} checked={f.cats.includes(c.id)} onClick={() => Ui.toggleHabitFilter('cat', c.id)}
-          lead={<span aria-hidden="true" style={{ width: 26, flex: '0 0 auto' }}>{c.icon}</span>} />)}
+          lead={<span aria-hidden="true" style={{ width: 26, flex: '0 0 auto', display: 'flex', alignItems: 'center' }}>{c.emoji ? c.icon : <SmileyPlus size={20} />}</span>} />)}
         {cats.length > 0 && folders.length > 0 && <MenuDivider />}
         {folders.length > 0 && <MenuHeading text={tr('filter_folders')} />}
         {folders.map(x => <CheckRow key={x.id} label={x.name(db.lang)} checked={f.folders.includes(x.id)} onClick={() => Ui.toggleHabitFilter('folder', x.id)}
@@ -316,15 +316,15 @@ function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | 
  * 5.1: sorteren als icoon (lijntjes van aflopende lengte) met een aanraakvlak van 44. Een klein stipje rechtsboven zolang de keuze
  * niet de standaard is. Het menu opent direct onder het icoon, rechts uitgelijnd. Na een keuze: bewaren (commit).
  */
-export function SortIcon({ current, iconSize = 24, options = SORTS, def = 'new', onPick, caption }: { current: string; iconSize?: number; options?: readonly string[]; def?: string; onPick: (k: string) => void; caption?: string }) {
+export function SortIcon({ current, iconSize = 24, options = SORTS, def = 'new', onPick, caption, width = 44 }: { current: string; iconSize?: number; options?: readonly string[]; def?: string; onPick: (k: string) => void; caption?: string; width?: number }) {
   const ref = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false); const [fit, setFit] = useState<MenuFit | null>(null)
-  const inset = (44 - iconSize) / 2
+  const inset = (width - iconSize) / 2
   return (
     <span style={{ display: 'inline-block', flex: '0 0 auto' }}>
       <button ref={ref} type="button" aria-haspopup="menu" aria-label={tr('sort') + sortLabel(current)}
         title={caption}
-        style={{ width: 44, height: 44, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={{ width, height: 44, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         onClick={() => { setFit(fitFor(ref.current, MENU_ROW * options.length, MENU_MIN, false)); setOpen(true) }}>
         <span style={{ position: 'relative', display: 'block', width: iconSize, height: iconSize }}>
           <SvgPaths paths={SORT} size={iconSize} color="var(--ink)" />

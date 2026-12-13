@@ -11,6 +11,7 @@ import { ALL } from '../core/model'
 import { tr } from '../core/i18n'
 import { dayLetters } from '../core/dates'
 import { pickTime, lockScroll } from './dom'
+import { FACE_HIGH } from './icons'
 
 type Style = JSX.CSSProperties
 type Cls = { class?: string; style?: Style }
@@ -206,7 +207,7 @@ export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls
   if (tabKey === 'insp' || tabKey === 'month' || tabKey === 'today') {
     const hf = Ui.habitFilter()
     const chips = [
-      ...hf.cats.map(id => { const cat = db.category(id); return cat ? { kind: 'cat' as const, id, text: cat.icon + ' ' + cat.name(db.lang) } : null }),
+      ...hf.cats.map(id => { const cat = db.category(id); return cat ? { kind: 'cat' as const, id, text: (cat.icon ? cat.icon + ' ' : '') + cat.name(db.lang) } : null }),
       ...hf.folders.map(id => { const fo = db.folder(id); return fo ? { kind: 'folder' as const, id, text: '📁 ' + fo.name(db.lang) } : null }),
     ].filter((x): x is { kind: 'cat' | 'folder'; id: string; text: string } => x != null)
     if (chips.length === 0) return null
@@ -227,14 +228,14 @@ export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls
   const name = cat.name(db.lang)
   return (
     <button type="button" class={cx('filterchip', c)} style={style} aria-label={tr('clear_filter_0', name)} onClick={() => Ui.setFilter(tabKey, ALL)}>
-      <span class="ellipsis">{cat.icon + ' ' + name}</span><span style={{ fontWeight: 700 }}>&nbsp;&nbsp;✕</span>
+      <span class="ellipsis">{(cat.icon ? cat.icon + ' ' : '') + name}</span><span style={{ fontWeight: 700 }}>&nbsp;&nbsp;✕</span>
     </button>
   )
 }
 /** Categorie als kleine, niet-tikbare chip (12sp). */
 export function CategoryChip({ categoryId }: { categoryId: string | null }) {
   const db = AppStore.db; const c = db.category(categoryId); if (!c) return null
-  return <span class="catchip">{c.icon + ' ' + c.name(db.lang)}</span>
+  return <span class="catchip">{(c.icon ? c.icon + ' ' : '') + c.name(db.lang)}</span>
 }
 
 /** Geen klikanimaties: in de webapp staat dat al centraal uit (CSS); dit is alleen een doorgeefluik. */
@@ -470,5 +471,17 @@ export function PillGroup<T extends string>({ value, options, onPick, label, tes
         )
       })}
     </div>
+  )
+}
+
+/** Smiley met een groen plusje: "nog geen icoon" (14 dec, 1.2: overal in plaats van het zaadje). */
+export function SmileyPlus({ size }: { size: number }) {
+  const s = size * 0.46
+  return (
+    <span style={{ position: 'relative', width: size, height: size, display: 'block' }}>
+      <SvgPaths paths={FACE_HIGH} size={size} color="var(--muted)" />
+      <span style={{ position: 'absolute', right: 0, bottom: 0, width: s, height: s, borderRadius: '50%', background: 'var(--green)', color: '#fff',
+        fontSize: size * 0.36, lineHeight: `${s}px`, fontWeight: 700, textAlign: 'center', letterSpacing: 0 }}>+</span>
+    </span>
   )
 }

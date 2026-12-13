@@ -738,3 +738,39 @@ html.has-bg body { background: transparent; }
 /* 14 dec (Dag 5): knop "Taak toevoegen" in de kop van Taken: plusje met label, standaardlettertype */
 .addtask { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 0; background: none; color: var(--acc); font: 600 14px/18px var(--font); cursor: pointer; border-radius: 10px; }
 .addtask:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 14 dec (D3): tab Habits, zoekrij met dropdown, handvatten, mapkop en compacte habitkaart */
+:root { --grip: #A39E92; --inlist: #5F7F98; }
+:root[data-theme="dark"] { --grip: #8E8A80; --inlist: #9DB4C6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --grip: #8E8A80; --inlist: #9DB4C6; } }
+.habitsearch { flex: 1 1 auto; min-width: 0; }
+.habits-toolbar > .iconcol.narrow { min-width: 36px; width: 36px; height: 44px; padding: 0; }
+.habits-toolbar > :not(.tf) { margin-top: 6px; }
+[data-testid=habits-zoekveld] input::placeholder { font-size: 14.5px; }
+.suggest-row { cursor: pointer; }
+.suggest-row[aria-disabled="true"] { cursor: default; }
+.suggest-row.marked, .suggest-add.marked { background: var(--sel-tint); }
+.suggest-at.inlist, .suggest-at.inlist .suggest-check { color: var(--inlist); }
+.suggest-plus.ring { display: flex; align-items: center; justify-content: center; }
+.suggest-plus.ring > span { width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--add); display: flex; align-items: center; justify-content: center; }
+.suggest-plus.ring path { stroke: var(--add); stroke-width: 2; stroke-linecap: round; fill: none; }
+.suggest-plus.ring:active { background: transparent; }
+.suggest-plus.ring:active > span { background: color-mix(in srgb, var(--add) 12%, transparent); }
+.grip { width: 36px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--grip); border-radius: 8px; }
+.grip svg circle { fill: currentColor; }
+.grip:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.grip.held { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); }
+.grip-space { width: 36px; flex: 0 0 auto; }
+.habitrow.tab { padding: 4px 6px 4px 0; min-height: 52px; }
+.rowicon { width: 44px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; margin-right: 4px; background: none; border: 0; border-radius: 50%; }
+.rowicon-disc { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; letter-spacing: 0; }
+.rowicon:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.daysline.one { font-size: 12px; line-height: 18px; padding: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.today-pill { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; line-height: 16px;
+  background: color-mix(in srgb, var(--ov-green) 20%, transparent); color: var(--ink); }
+.folderhead { width: 100%; min-height: 48px; display: flex; align-items: center; border-radius: 12px; box-sizing: border-box; cursor: pointer; text-align: left; }
+.fold-arrow { width: 44px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; border-radius: 50%; }
+.fold-arrow svg { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+.fold-arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .fold-arrow svg { transition: none; } }

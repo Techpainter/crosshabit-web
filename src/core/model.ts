@@ -149,7 +149,8 @@ export class Category {
     this.id = id; this.key = key; this.customName = customName; this.emoji = emoji
   }
   /** B11 (11 dec): zonder eigen keuze is het icoon het zaadplantje. */
-  get icon(): string { return this.emoji != null && this.emoji !== '' ? this.emoji : DEFAULT_CATEGORY_ICON }
+  /** 14 dec (1.2): zonder emoji leeg; de UI toont dan de smiley met plusje (geen zaadje meer). */
+  get icon(): string { return this.emoji != null && this.emoji !== '' ? this.emoji : '' }
   /** Standaardcategorieën wisselen mee met de taal; een zelf gekozen naam blijft in elke taal. */
   name(lang: string): string { return this.customName ?? STD_CATEGORIES.find(c => c[0] === this.key)?.[1].of(lang) ?? '?' }
 }
@@ -1298,6 +1299,21 @@ export class Db {
     const u = this.userFolders(); if (from < 0 || from >= u.length || to < 0 || to >= u.length) return
     const f = u[from]; removeItem(this.folders, f); const target = u[to]
     const ti = this.folders.indexOf(target); insertAt(this.folders, to > from ? ti + 1 : ti, f)
+  }
+  /**
+   * 14 dec (D3): habit uit de zoekrij in Habits. Een eigen habit (hoofdletterongevoelig) wordt geen tweede keer gemaakt: dan null.
+   * Met [stdKey] een habit uit de ingebouwde bibliotheek (met icoon en Doel). Nieuwe habits komen onderaan in "Ongesorteerd", niet gepland.
+   */
+  addToLibrary(name: string, stdKey: string | null = null): Habit | null {
+    const sh = stdKey != null ? stdHabit(stdKey) : undefined
+    const n = sh ? sh.name.of(this.lang) : name.trim()
+    if (n === '' || this.library().some(h => eqIgnoreCase(h.name(this.lang).trim(), n))) return null
+    if (!sh) return this.createHabit(n, null, new Set(), null)
+    const id = this.habit(Db.stdHabitId(sh.key)) == null ? Db.stdHabitId(sh.key) : newId()
+    const h = new Habit(id, { key: sh.key, categoryId: this.categories.find(c => c.key === sh.categoryKey)?.id ?? null, source: 'standard', inLibrary: true,
+      goal: sh.hint.of(this.lang), folderId: NEW_FOLDER, icon: sh.emoji, active: false, days: new Set(), created: Date.now() })
+    this.habits.push(h); this.settings.removedHabits.delete(sh.key)
+    return h
   }
   /** Nieuwe habit vanuit Habits: bovenaan in "Ongesorteerd" (nieuwste bovenaan). */
   createInInspiration(name: string, time: string | null, days: ReadonlySet<number>, categoryId: string | null): Habit {

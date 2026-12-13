@@ -14,12 +14,13 @@ import type { Folder, Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import {
-  AddBar, Btn, FilterButton, FilterChip, FOLDER, FOLDER_PLUS, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Btn, FilterChip, FOLDER, FOLDER_PLUS, Grip, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, DeviceHints, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { PlanToggle, deleteWithUndo, openEditHabit, planLineOf } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
+import { HabitSearchBar } from './habit-search'
 
 export { PlanToggle, LibraryCard, deleteWithUndo, openEditHabit, EditHabitLayer } from './habits-edit'
 
@@ -89,11 +90,14 @@ export function InspoScreen() {
     if (showFolder(unsorted.id)) sections.push(<FolderSection key={unsorted.id} f={unsorted} habits={db.sortHabits(db.folderHabits(NEW_FOLDER, filter))} expanded={unsorted.expanded}
       onToggle={() => { unsorted.expanded = !unsorted.expanded; Ui.commit() }} searchLabel={null} filter={filter} ctx={ctx}
       renaming={false} setRenaming={() => {}} />)
-    sections.push(<ReorderColumn key="mappen" items={mine} keyOf={f => f.id} onMove={(from, to) => {
-      const all = db.userFolders(); db.moveFolder(all.indexOf(mine[from]), all.indexOf(mine[to])); Ui.commit() }}
+    const moveFolder = (from: number, to: number) => {
+      if (to < 0 || to >= mine.length) return
+      const all = db.userFolders(); db.moveFolder(all.indexOf(mine[from]), all.indexOf(mine[to])); Ui.commit() }
+    sections.push(<ReorderColumn key="mappen" items={mine} keyOf={f => f.id} handleOnly onMove={moveFolder}
       render={(f, _d, handle) => (
         <FolderSection f={f} habits={db.sortHabits(db.folderHabits(f.id, filter))} expanded={f.expanded} onToggle={() => { f.expanded = !f.expanded; Ui.commit() }}
-          searchLabel={null} filter={filter} ctx={ctx} handle={handle} renaming={renaming === f.id} setRenaming={on => setRenaming(on ? f.id : null)} />
+          searchLabel={null} filter={filter} ctx={ctx} handle={handle} onKeyMove={dir => { const i = mine.indexOf(f); moveFolder(i, i + dir) }}
+          renaming={renaming === f.id} setRenaming={on => setRenaming(on ? f.id : null)} />
       )} />)
   } else {
     // zoeken: mappen met een treffer bovenaan en open, de rest ingeklapt; volgorde bevroren tijdens slepen
@@ -115,13 +119,7 @@ export function InspoScreen() {
 
   return (
     <div data-testid="habits-scherm">
-      {/* punt 1/9: invoerbalk in plaats van de kaart met venster; Enter of de groene plus voegt toe, het veld blijft open */}
-      <AddBar placeholder={webText('new_habit')} buttonLabel={webText('add_new_habit_to_habits')} done={webText('added_to_habits')} testId="habit-invoer"
-        onAdd={name => {
-          const d = AppStore.dbRaw
-          if (d.findByName(name) != null) return tr('0_already_exists', name)
-          d.createInInspiration(name, null, new Set(), null); Ui.commit(); return true          // bovenaan "Ongesorteerd"; briefing 2: zonder dagen (Niet gepland)
-        }} />
+      {/* 14 dec (D3): geen losse invoer "Nieuwe habit" meer; zoeken en toevoegen gaan via één veld met een dropdown */}
       <InspoToolbar query={query} setQuery={setQuery} onNewFolder={() => setAddingFolder(true)} />
       {addingFolder && <NewFolderRow onDone={id => { setAddingFolder(false); if (id) setJustAdded(id) }} />}
       {q === '' && showHint && <Muted text={tr('press_hold_and_drag_onto_a')} size={11} style={{ paddingLeft: 4, paddingBottom: 8 }} />}
@@ -132,28 +130,26 @@ export function InspoScreen() {
   )
 }
 
-/** Vaste rij: zoekbalk (filter links), sorteericoon en "Nieuwe map". Eronder een chip zolang er een filter actief is. */
+/** Vaste rij: zoek- en invoerveld (filter links), uitklap-, sorteer- en mapicoon (tikvlak 36 × 44). Eronder een chip zolang er een filter actief is. */
 function InspoToolbar({ query, setQuery, onNewFolder }: { query: string; setQuery: (v: string) => void; onNewFolder: () => void }) {
   const db = AppStore.db
   return (
     <>
-      {/* een te lange plaatshouder eindigt op "…" (zoals in de app) */}
-      <style>{'[data-testid=habits-zoekveld] input { text-overflow: ellipsis; }'}</style>
-      <div class="row search-sticky" style={{ paddingBottom: 8 }}>
-        {/* filter links, tekst in het midden, microfoon rechts (met ✕ ervoor zolang er een zoekterm staat) */}
-        <TextField class="grow" value={query} onValue={setQuery} max={60} placeholder={tr('search_your_habits')} leading={<FilterButton tabKey="insp" />}
-          clearable mic={tr('search_your_habits')} enterKey="search" focusMode="type" bg="var(--surface)" capitalize="sentences" testId="habits-zoekveld" />
+      <div class="search-sticky" style={{ paddingBottom: 8 }}>
+        {/* filter links, tekst in het midden, microfoon rechts (met ✕ ervoor zolang er een zoekterm staat); typen opent de dropdown over de hele breedte */}
+        <HabitSearchBar query={query} setQuery={setQuery} icons={<>
         {/* 5.1: sorteericoon tussen zoekbalk en "Nieuwe map" (zelfde lijnstijl, grootte en kleur) */}
         {/* alleen het icoon; op de computer een tooltip */}
         {/* 5.8 (punt 15): alle mappen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}
-        <FoldAllButton anyOpen={db.folders.every(f => f.expanded)} enabled={query.trim() === ''} testId="habits-alles" onClick={() => {
+        <FoldAllButton anyOpen={db.folders.every(f => f.expanded)} enabled={query.trim() === ''} testId="habits-alles" width={36} onClick={() => {
           // B5 (11 dec): staat er één map dicht, dan klapt één klik alles uit; pas als alles open is klapt hij alles in
           const open = AppStore.dbRaw.folders.every(f => f.expanded); AppStore.dbRaw.folders.forEach(f => { f.expanded = !open }); Ui.commit()
         }} />
-        <SortIcon current={db.settings.sort} iconSize={24} onPick={k => db.setHabitSort(k)} caption={webText('sort_caption')} />
-        <button type="button" class="iconcol" aria-label={tr('new_folder')} title={webText('new_folder_short')} onClick={onNewFolder} data-testid="nieuwe-map">
+        <SortIcon current={db.settings.sort} iconSize={24} width={36} onPick={k => db.setHabitSort(k)} caption={webText('sort_caption')} />
+        <button type="button" class="iconcol narrow" aria-label={tr('new_folder')} title={webText('new_folder_short')} onClick={onNewFolder} data-testid="nieuwe-map">
           <SvgPaths paths={FOLDER_PLUS} size={24} color="var(--ink)" />
         </button>
+      </>} />
       </div>
       <FilterChip tabKey="insp" />
     </>
@@ -179,9 +175,12 @@ function NewFolderRow({ onDone }: { onDone: (id: string | null) => void }) {
   )
 }
 
-/** Kop van een map: tint en rand zolang er een habit boven hangt. */
-function SectionHeader({ title, count, expanded, highlighted, handle, description, color, fixed, onToggle }: {
-  title: string; count: number; expanded: boolean; highlighted: boolean; handle?: DragHandle; description: string; color: string | null; fixed: boolean; onToggle: () => void }) {
+/**
+ * Kop van een map: tint en rand zolang er een habit boven hangt. 14 dec (D3): links het handvat (alleen eigen mappen; bij Ongesorteerd
+ * blijft die ruimte leeg), dan het pijltje (16 px, tikvlak 44, draait 90 graden bij openen), mapicoon, naam en aantal. Tik op de kop klapt ook.
+ */
+function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove, description, color, fixed, onToggle }: {
+  title: string; count: number; expanded: boolean; highlighted: boolean; handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; description: string; color: string | null; fixed: boolean; onToggle: () => void }) {
   const p = usePal()
   const base = pastel(color, p) ?? p.surface
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
@@ -190,25 +189,30 @@ function SectionHeader({ title, count, expanded, highlighted, handle, descriptio
   const border = fixed && !highlighted ? '1px solid transparent' : highlighted ? '2px solid var(--acc)' : '1px solid var(--line)'
   // 4.9.1: bij "Ongesorteerd" zijn pijltje en mapicoon half doorzichtig; naam, aantal en habits niet
   const dim = fixed && !highlighted ? .5 : 1
+  const tint = highlighted ? 'var(--acc)' : 'var(--muted)'
   return (
-    <button type="button" {...(handle as unknown as JSX.HTMLAttributes<HTMLButtonElement>)} aria-label={description} aria-expanded={expanded} onClick={onToggle}
-      data-testid="map-kop"
-      style={{ width: '100%', display: 'flex', alignItems: 'center', borderRadius: 12, background: bg, border, padding: highlighted ? '9px 10px' : '10px 11px',
-        textAlign: 'left', boxSizing: 'border-box', ...handle?.style }}>
-      <span aria-hidden="true" style={{ width: 18, flex: '0 0 auto', color: highlighted ? 'var(--acc)' : 'var(--muted)', fontSize: 14, opacity: dim }}>{expanded ? '▾' : '▸'}</span>
-      <span style={{ opacity: dim, display: 'flex' }}><SvgPaths paths={FOLDER} size={20} color={highlighted ? 'var(--acc)' : 'var(--muted)'} /></span>
+    <div class="folderhead" data-testid="map-kop" onClick={onToggle}
+      style={{ background: bg, border, padding: highlighted ? '1px 10px 1px 0' : '2px 11px 2px 1px' }}>
+      {handle != null ? <Grip handle={handle} onKey={onKeyMove} /> : <span class="grip-space" aria-hidden="true" />}
+      <button type="button" class="fold-arrow" aria-expanded={expanded} aria-label={description} data-testid="map-pijl"
+        onClick={e => { e.stopPropagation(); onToggle() }} style={{ opacity: dim }}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: expanded ? 'rotate(90deg)' : undefined }}>
+          <path d="M6 3l5 5-5 5" fill="none" stroke={tint} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <span style={{ opacity: dim, display: 'flex' }}><SvgPaths paths={FOLDER} size={20} color={tint} /></span>
       <span class="grow ellipsis" style={{ color: highlighted ? 'var(--acc)' : 'var(--ink)', fontSize: 16, lineHeight: '24px', fontWeight: 700, paddingLeft: 8,
         opacity: count === 0 ? .5 : 1 }}>{title}</span>
       {/* gedimd met 0, maar je kunt erin slepen */}
       <Muted text={String(count)} size={13} style={{ opacity: count === 0 ? .6 : 1, flex: '0 0 auto', paddingLeft: 8, lineHeight: '24px' }} />
-    </button>
+    </div>
   )
 }
 
 /** Uitklapbare map. Veeg rechts op de naam = hernoemen (en kleur), links = knop "Verwijderen". De hele map (ook ingeklapt) is een sleepdoel. */
-function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx, handle, renaming, setRenaming }: {
+function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx, handle, onKeyMove, renaming, setRenaming }: {
   f: Folder; habits: Habit[]; expanded: boolean; onToggle: () => void; searchLabel: string | null; filter: HabitFilter; ctx: DragCtx
-  handle?: DragHandle; renaming: boolean; setRenaming: (on: boolean) => void }) {
+  handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; renaming: boolean; setRenaming: (on: boolean) => void }) {
   const db = AppStore.db
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -217,8 +221,8 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx
   }, [f.id])
   useEffect(() => { if (ctx.justAdded === f.id && box.current) { bringIntoView(box.current); ctx.clearJustAdded() } }, [ctx.justAdded])
   const name = f.name(db.lang)
-  const header = <SectionHeader title={name} count={habits.length} expanded={expanded} highlighted={ctx.hover === f.id} handle={handle}
-    description={tr('folder_0_2', name)} color={f.color} fixed={f.system} onToggle={onToggle} />
+  const header = <SectionHeader title={name} count={habits.length} expanded={expanded} highlighted={ctx.hover === f.id} handle={handle} onKeyMove={onKeyMove}
+    description={tr('folder_toggle_0', name)} color={f.color} fixed={f.system} onToggle={onToggle} />
   return (
     <div ref={box} data-folder={f.id} style={{ paddingBottom: 8 }}>
       {renaming ? <RenameRow f={f} onDone={() => setRenaming(false)} />
@@ -263,12 +267,21 @@ function HabitList({ habits, searchLabel, ctx }: { habits: Habit[]; searchLabel:
   const db = AppStore.db
   const manual = db.settings.sort === 'manual' && searchLabel == null
   const ids = habits.map(h => h.id)
+  /** 14 dec (D3): toetsenbord op het handvat. Bij "Handmatig" binnen de map; aan de rand (of bij een andere sortering) naar de map ervoor of erna. */
+  const keyMove = (h: Habit, dir: -1 | 1) => {
+    const d = AppStore.dbRaw; const i = ids.indexOf(h.id)
+    if (manual && i + dir >= 0 && i + dir < ids.length) { d.moveWithin(ids, i, i + dir); Ui.commit(); return }
+    const order = d.folders.map(f => f.id); const at = order.indexOf(h.folderId ?? NEW_FOLDER); const to = order[at + dir]
+    if (to == null) return
+    d.setHabitFolder(h.id, to); Ui.commit(); Ui.fb = tr('moved_to_0', d.folder(to)?.name(d.lang) ?? '')
+  }
   return (
-    <ReorderColumn items={habits} keyOf={h => h.id} onMove={(from, to) => { if (manual) { AppStore.dbRaw.moveWithin(ids, from, to); Ui.commit() } }}
+    <ReorderColumn items={habits} keyOf={h => h.id} handleOnly onMove={(from, to) => { if (manual) { AppStore.dbRaw.moveWithin(ids, from, to); Ui.commit() } }}
       onDragAt={ctx.dragAt} onDropAt={ctx.dropAt}
       render={(h, _d, handle) => (
-        <HabitRow h={h} handle={handle} style={{ marginBottom: 6 }} onEdit={() => ctx.onEdit(h.id)} onDelete={() => deleteWithUndo(h.id)}
-          subline={searchLabel != null ? `📁 ${searchLabel}` : null} showPlan={false} planLine={planLineOf(h)} trailing={<PlanToggle h={h} />} />
+        <HabitRow h={h} grip={{ handle, onKey: dir => keyMove(h, dir) }} onIcon={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit() }}
+          style={{ marginBottom: 6 }} onEdit={() => ctx.onEdit(h.id)} onDelete={() => deleteWithUndo(h.id)}
+          subline={searchLabel != null ? `📁 ${searchLabel}` : null} showPlan={false} planLine={planLineOf(h, true)} trailing={<PlanToggle h={h} />} />
       )} />
   )
 }
