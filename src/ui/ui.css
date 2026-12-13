@@ -784,3 +784,39 @@ html.has-bg body { background: transparent; }
 .rolesearch .suggest-add-plus { color: var(--inlist); }
 .pavatar.ini { background: var(--ini-bg); border-color: transparent; }
 .pavatar.ini .pavatar-ini { color: var(--ini-ink); }
+
+/* 14 dec (D5): bijsnijden en de vier achtergrondvakjes */
+.croplayer .layer-inner { max-width: 960px; }
+.crop-head { padding: calc(8px + var(--safe-top)) 12px 8px; gap: 8px; border-bottom: 1px solid var(--line); }
+.crop-title { font-size: 17px; font-weight: 700; color: var(--ink); text-align: center; }
+.crop-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px calc(16px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.crop-tabs { display: flex; align-self: center; padding: 3px; border-radius: 12px; background: var(--sel-tint); gap: 2px; }
+.crop-tabs .seg-btn { min-height: 40px; min-width: 120px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; }
+.crop-tabs .seg-btn.on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.crop-note, .crop-warn { font-size: 14px; line-height: 20px; padding: 8px 12px; border-radius: 10px; background: var(--sel-tint); color: var(--ink); }
+.crop-warn { color: var(--remove); background: color-mix(in srgb, var(--remove) 10%, transparent); }
+.crop-stage { position: relative; width: 100%; height: min(56vh, 520px); flex: 0 0 auto; overflow: hidden; border-radius: 12px; background: #1E1E1E;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.crop-stage img { position: absolute; max-width: none; pointer-events: none; }
+.crop-frame { position: absolute; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); pointer-events: none; }
+.crop-tools { gap: 8px; align-items: center; }
+.crop-zoom { display: flex; align-items: center; min-height: 48px; }
+.crop-zoom input { width: 100%; accent-color: var(--acc); }
+.crop-preview-row { gap: 12px; align-items: center; }
+.crop-preview { flex: 0 0 auto; border-radius: 6px; border: 1px solid var(--line); background-color: #1E1E1E; }
+.crop-hint { color: var(--muted); font-size: 13px; line-height: 18px; }
+.bged { padding: 6px 0 2px; }
+.bged-label { font-weight: 600; font-size: 14px; color: var(--ink); padding-bottom: 6px; }
+.bged-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bged-tile { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0; border: 0; background: none; font: inherit; text-align: center; cursor: pointer; }
+.bged-img { position: relative; width: 100%; aspect-ratio: 9 / 20; border-radius: 8px; border: 1px dashed var(--line); background: var(--bg); background-size: cover; background-position: center;
+  display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; overflow: hidden; box-sizing: border-box; }
+.bged-img.full { border-style: solid; }
+.bged-tile.drop .bged-img { outline: 2px solid var(--acc); }
+.bged-tile:focus-visible .bged-img { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bged-lbl { font-size: 12px; color: var(--ink); }
+.bged-links { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 6px; }
+.bged-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.bged-hint { color: var(--muted); font-size: 12px; line-height: 17px; }

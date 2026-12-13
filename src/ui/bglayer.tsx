@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
 import { famousImages, pickVariant, slotAt } from '../core/backgrounds'
-import { Photos } from '../core/photos'
+import { ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
 import { alpha, reducedMotion } from './theme'
@@ -45,19 +45,24 @@ function useScreen(): [number, number] {
   return s
 }
 
-/** Beeld voor deze persoon nu (bekend: dagdeel; eigen: foto), of null. */
+/** Beeld voor deze persoon nu (bekend: dagdeel; eigen: de uitsnede van dit moment voor dit scherm), of null. */
 export function personBg(p: Person | null, slot: number, w: number, h: number): string | null {
   if (p == null) return null
   const fam = famousImages(p.key)
   if (fam != null) return pickVariant(fam[slot] ?? null, w, h, window.devicePixelRatio || 1)
-  return Photos.url(p.id)
+  return ownBg(p.id, slot, w, h, p.id)
 }
+/** 14 dec (D5, 6.3): eigenaar van de app-achtergrond uit Instellingen (één foto, staand en liggend kader). */
+export const APP_BG = 'app'
 
-/** De bron van de achtergrond nu (of null als er geen is). */
+/**
+ * De bron van de achtergrond nu (of null als er geen is). Volgorde: persoon die je vandaag bent (met beeld voor dit moment),
+ * dan de app-achtergrond uit Instellingen, anders geen.
+ */
 export function useBgSource(): string | null {
   const db = AppStore.db; void Ui.clock
   const slot = useSlot(); const [w, h] = useScreen()
-  return personBg(db.overridePerson(today()), slot, w, h)
+  return personBg(db.overridePerson(today()), slot, w, h) ?? ownBg(APP_BG, 0, w, h)
 }
 
 /** Kaarten en balkjes met [pct] % doorzichtigheid (alleen de vlakken, nooit de inhoud). */

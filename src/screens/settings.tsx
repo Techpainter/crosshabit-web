@@ -15,8 +15,9 @@ import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
 import { today } from '../core/dates'
 import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct, famousImages } from '../core/backgrounds'
-import { Photos } from '../core/photos'
-import { cardVars, useBgSource, useSlot } from '../ui/bglayer'
+import { Photos, photoVersion } from '../core/photos'
+import { APP_BG, cardVars, useBgSource, useSlot } from '../ui/bglayer'
+import { BgEditor, emptyDraft, saveDraft } from './bg-editor'
 import { DEFAULT_CATEGORY_ICON } from '../core/model'
 import { CLEAN_CHOICES, DEFAULT_CHOICE, cleanStats, runCleanup, type CleanChoice, type CleanKind } from '../core/cleanup'
 import { applyImport, ownCounts, planImport, type PersonsFile } from '../core/persons-share'
@@ -123,11 +124,20 @@ function TransparencyCard() {
         </div>
       </div>
       <p class="scard-text" style={{ margin: '8px 0 12px' }}>{tr('bg_when_note')}</p>
+      {/* 14 dec (6.3): eigen achtergrondafbeelding met een staand (telefoon) en liggend (computer) kader */}
+      <AppBgRow />
       <Btn text={tr('bg_reset')} class="full" testId="transparantie-herstel" onClick={() => {
         const d = AppStore.dbRaw.settings; d.bgCards = BG_DEFAULTS.cards; d.bgImage = BG_DEFAULTS.image; Ui.commit()
       }} />
     </SCard>
   )
+}
+
+/** 14 dec (6.3): de app-achtergrond; meteen bewaard. Zonder foto (of persoon met beeld) geen achtergrond. */
+function AppBgRow() {
+  void photoVersion.value
+  return <BgEditor owner={APP_BG} draft={emptyDraft(APP_BG, null)} onChange={d => void saveDraft(APP_BG, d, null)} labels={[tr('bg_app_label')]}
+    title={tr('bg_app_title')} hint={tr('bg_hint_app')} testId="app-achtergrond" allLink={false} />
 }
 
 /** Schuifje in stappen van 5 % met het percentage ernaast. */

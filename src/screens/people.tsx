@@ -14,10 +14,10 @@ import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, DeviceHints, EmojiButton, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, LOCK, SEARCH_ICON, TheaterIcon, Dialog, TextBtn, useEscape,
+  TextField, LOCK, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
-import { Photos, preparePhoto } from '../core/photos'
-import { PHOTO_H, PHOTO_MAX_MB, PHOTO_QUALITY, PHOTO_W, famousImages } from '../core/backgrounds'
+import { Photos } from '../core/photos'
+import { famousImages } from '../core/backgrounds'
 import { today } from '../core/dates'
 import { playArrive } from './today'
 import type { DragHandle } from '../ui'
@@ -31,6 +31,8 @@ import { useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
+import { BgEditor, dropDraft, emptyDraft, saveDraft, type BgDraft } from './bg-editor'
+import { MOMENTS, PHONE_RATIO, bgSetOf, removeBgSet, renderedCrop } from '../core/personbg'
 
 export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
@@ -72,7 +74,7 @@ export function PeopleScreen() {
             const d = AppStore.dbRaw; const name = person.name(d.lang); const removed = d.deletePerson(person.id); if (removed == null) return; Ui.commit()
             // H: de eigen achtergrondfoto gaat mee, maar pas als Ongedaan maken voorbij is
             void Ui.toast(tr('0_deleted_2', name), tr('undo')).then(undo => {
-              if (undo) { AppStore.dbRaw.undoDeletePerson(removed); Ui.commit() } else if (AppStore.dbRaw.person(person.id) == null) { void Photos.remove(person.id); void Photos.remove(avatarKey(person.id)) }
+              if (undo) { AppStore.dbRaw.undoDeletePerson(removed); Ui.commit() } else if (AppStore.dbRaw.person(person.id) == null) { void removeBgSet(person.id, person.id); void Photos.remove(avatarKey(person.id)) }
             })
           }} />
         </div>
@@ -167,8 +169,9 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   // D (11 dec): deze persoon wordt vandaag uitgeprobeerd (altijd de echte vandaag)
   const trying = db.overridePerson(today())?.id === person.id
   // H (11 dec): eigen achtergrondfoto (alleen eigen personen); pas bij Bevestigen opgeslagen. null = ongewijzigd, blob null = verwijderen
-  const [bg, setBg] = useState<{ blob: Blob | null; url: string | null } | null>(null)
-  const dropBg = () => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(null) }
+  // 14 dec (D5): vier achtergronden met eigen uitsnede, als concept tot Bevestigen
+  const [bg, setBg] = useState<BgDraft | null>(null)
+  const dropBg = () => { dropDraft(bg); setBg(null) }
   // 13 dec (2.4): avatar, net zo: pas bij Bevestigen bewaard
   const [av, setAv] = useState<PendingPhoto | null>(null)
   const dropAv = () => { if (av?.url) URL.revokeObjectURL(av.url); setAv(null) }
@@ -190,12 +193,14 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                   </div>
                   {own && <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
 }
-                  {own && <BgRow person={person} pending={bg} setPending={v => { if (bg?.url) URL.revokeObjectURL(bg.url); setBg(v) }} />}
+                  {own && <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
+                    labels={[tr('daypart_morning'), tr('daypart_afternoon'), tr('daypart_evening'), tr('daypart_night')]}
+                    title={tr('person_background_row')} hint={tr('bg_hint_person')} />}
                 </>
               )}
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
-                if (bg != null) { if (bg.blob) void Photos.put(person.id, bg.blob); else void Photos.remove(person.id) }
+                if (bg != null) { void saveDraft(person.id, bg, person.id); setBg(null) }
                 if (av != null) { if (av.blob) void Photos.put(avatarKey(person.id), av.blob); else void Photos.remove(avatarKey(person.id)) }
                 onEditDone()
               }} />
@@ -258,45 +263,6 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
  * H (11 dec): rij "Achtergrond" bij het bewerken van een eigen persoon: miniatuur 40 x 88 (9:20), status, aanbeveling en knoppen.
  * Tik op de miniatuur = kiezen. Verwijderen vraagt om bevestiging. Niets wordt bewaard tot Bevestigen.
  */
-function BgRow({ person, pending, setPending }: { person: Person; pending: { blob: Blob | null; url: string | null } | null; setPending: (v: { blob: Blob | null; url: string | null }) => void }) {
-  const name = person.name(AppStore.db.lang)
-  const url = pending != null ? pending.url : Photos.url(person.id)
-  const file = useRef<HTMLInputElement>(null); const [ask, setAsk] = useState(false); const [busy, setBusy] = useState(false)
-  const pick = () => file.current?.click()
-  const chosen = async (f: File | undefined) => {
-    if (!f) return
-    if (f.size > PHOTO_MAX_MB * 1024 * 1024) { void Ui.toast(tr('person_background_too_big_0', String(PHOTO_MAX_MB))); return }
-    setBusy(true); const blob = await preparePhoto(f, PHOTO_W, PHOTO_H, PHOTO_QUALITY); setBusy(false)
-    if (!blob) { void Ui.toast(tr('person_background_unreadable')); return }
-    setPending({ blob, url: URL.createObjectURL(blob) })
-  }
-  return (
-    <div class="bgrow" data-testid="achtergrond-rij">
-      <div class="bgrow-label">{tr('person_background_row')}</div>
-      <div class="row" style={{ alignItems: 'flex-start', gap: 12 }}>
-        <button type="button" class="bgthumb" aria-label={tr('person_background_thumb_description_0', name)} onClick={pick} data-testid="achtergrond-miniatuur">
-          {url != null ? <img src={url} alt="" /> : <span class="bgthumb-none">{tr('person_background_thumb_none')}</span>}
-        </button>
-        <div class="grow" style={{ minWidth: 0 }}>
-          <div class="bgrow-status" data-testid="achtergrond-status">{busy ? '…' : url != null ? tr('person_background_status_own') : tr('person_background_status_none')}</div>
-          <div class="bgrow-hint">{tr('person_background_hint')}</div>
-          <div class="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-            <Btn text={url != null ? tr('person_background_change') : tr('person_background_pick')} onClick={pick} testId="achtergrond-kies" />
-            {url != null && <Btn text={tr('person_background_delete')} onClick={() => setAsk(true)} testId="achtergrond-verwijder" />}
-          </div>
-        </div>
-      </div>
-      <input ref={file} type="file" accept="image/*" hidden data-testid="achtergrond-bestand"
-        onChange={e => { const el = e.currentTarget as HTMLInputElement; void chosen(el.files?.[0]); el.value = '' }} />
-      {ask && (
-        <Dialog onDismiss={() => setAsk(false)} testId="achtergrond-vraag"
-          buttons={<><TextBtn text={tr('cancel')} onClick={() => setAsk(false)} /><TextBtn text={tr('person_background_delete')} onClick={() => { setAsk(false); setPending({ blob: null, url: null }) }} /></>}>
-          {tr('person_background_removed_confirm')}
-        </Dialog>
-      )}
-    </div>
-  )
-}
 
 /**
  * Rolmodellen 8.2: schakelaar "Leef vandaag als [naam]" in de uitgeklapte kaart, met een korte uitleg. Aan: vandaag het schema van deze persoon
@@ -327,8 +293,8 @@ function OvSwitchRow({ person, on, canTry }: { person: Person; on: boolean; canT
 export function personDayBgs(person: Person): (string | null)[] | null {
   const fam = famousImages(person.key)
   if (fam != null) return fam.map(im => im?.p ?? im?.t ?? null)
-  const own = Photos.url(person.id)
-  return own != null ? [own, own, own, own] : null
+  const set = bgSetOf(person.id, person.id); if (set == null) return null
+  return Array.from({ length: MOMENTS }, (_, i) => { const sl = set.slots[i]; return sl == null ? null : renderedCrop(sl.bron, sl.telefoon, PHONE_RATIO, 240) })
 }
 
 /**

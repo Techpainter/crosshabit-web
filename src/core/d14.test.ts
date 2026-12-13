@@ -3,6 +3,8 @@ import { Db, Habit, NEW_FOLDER, Person } from './model'
 import { STD_HABITS } from './content'
 import { daysLineParts } from './labels'
 import { habitCandidates } from '../screens/habit-search'
+import { CENTER, PHONE_RATIO, WIDE_RATIO, bgSetOf, clampCrop, cropPx, frameSize, isWide, slotCrop } from './personbg'
+import { Photos } from './photos'
 import { ROLE_MODEL_COUNT, loadRoleModels, roleLine, roleModelHits, type RoleModel } from './rolemodels'
 import { Json } from './store'
 
@@ -106,5 +108,27 @@ describe('D4: rolmodellen via het zoekveld', () => {
     expect(all).toHaveLength(ROLE_MODEL_COUNT)
     for (const m of all) { expect(m.a.length).toBeGreaterThan(0); for (const l of ['nl', 'en', 'de', 'fr', 'es']) expect(m.r[l]).toBeTruthy() }
     expect(all.filter(m => m.nl).length).toBeGreaterThanOrEqual(75)
+  })
+})
+
+describe('D5: uitsneden', () => {
+  it('kader op zoom 1 is het grootste kader binnen de foto, en blijft binnen de foto', () => {
+    expect(frameSize(2400, 1350, WIDE_RATIO, 1)).toEqual({ fw: 1, fh: 1 })
+    const f = frameSize(2400, 1350, PHONE_RATIO, 1); expect(f.fh).toBe(1); expect(f.fw).toBeCloseTo((0.45 * 1350) / 2400)
+    const c = clampCrop({ x: 0, y: 2, zoom: 9 }, 2400, 1350, PHONE_RATIO)
+    expect(c.zoom).toBe(3); const g = frameSize(2400, 1350, PHONE_RATIO, 3)
+    expect(c.x).toBeCloseTo(g.fw / 2); expect(c.y).toBeCloseTo(1 - g.fh / 2)
+    const px = cropPx(CENTER, 2400, 1350, WIDE_RATIO); expect(px).toEqual({ sx: 0, sy: 0, sw: 2400, sh: 1350 })
+  })
+  it('computer vanaf 768 px en liggend; zonder computerkader het midden', () => {
+    expect(isWide(1280, 800)).toBe(true); expect(isWide(700, 400)).toBe(false); expect(isWide(1024, 1366)).toBe(false)
+    const s = { moment: 0, bron: 'x', telefoon: { x: 0.3, y: 0.5, zoom: 2 }, computer: null }
+    expect(slotCrop(s, true)).toEqual(CENTER); expect(slotCrop(s, false)).toEqual(s.telefoon)
+  })
+  it('een oude eigen foto geldt voor alle vier momenten, zonder computerkader', async () => {
+    await Photos.put('oud1', new Blob(['x'], { type: 'image/jpeg' }))
+    const set = bgSetOf('oud1', 'oud1')!
+    expect(set.slots).toHaveLength(4); expect(set.slots.every(s => s?.bron === 'oud1' && s.computer == null)).toBe(true)
+    expect(bgSetOf('niemand', 'niemand')).toBeNull()
   })
 })

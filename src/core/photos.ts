@@ -7,6 +7,8 @@ import { signal } from '@preact/signals'
 const DB_NAME = 'crosshabit-photos'
 const STORE = 'photos'
 const urls = new Map<string, string>()
+/** 14 dec (D5): bijbehorende gegevens (uitsneden per moment), als gewone objecten in dezelfde opslag. */
+const metas = new Map<string, unknown>()
 /** Telt op bij elke wijziging (voor de UI). */
 export const photoVersion = signal(0)
 
@@ -44,7 +46,7 @@ export const Photos = {
     await new Promise<void>(resolve => {
       try {
         const t = db.transaction(STORE, 'readonly'); const c = t.objectStore(STORE).openCursor()
-        c.onsuccess = () => { const cur = c.result; if (cur) { if (cur.value instanceof Blob) setUrl(String(cur.key), cur.value); cur.continue() } }
+        c.onsuccess = () => { const cur = c.result; if (cur) { if (cur.value instanceof Blob) setUrl(String(cur.key), cur.value); else if (cur.value != null) metas.set(String(cur.key), cur.value); cur.continue() } }
         t.oncomplete = () => { db.close(); resolve() }; t.onerror = () => { db.close(); resolve() }
       } catch { db.close(); resolve() }
     })
@@ -57,7 +59,15 @@ export const Photos = {
   },
   async remove(id: string): Promise<void> { await tx('readwrite', s => s.delete(id)); setUrl(id, null) },
   /** Opnieuw beginnen: alle eigen foto's weg. */
-  async clear(): Promise<void> { await tx('readwrite', s => s.clear()); for (const id of [...urls.keys()]) setUrl(id, null) },
+  async clear(): Promise<void> { await tx('readwrite', s => s.clear()); for (const id of [...urls.keys()]) setUrl(id, null); metas.clear(); photoVersion.value++ },
+  meta<T>(key: string): T | null { void photoVersion.value; return (metas.get(key) as T | undefined) ?? null },
+  async putMeta(key: string, value: unknown): Promise<boolean> {
+    metas.set(key, value); photoVersion.value++
+    return (await tx('readwrite', s => s.put(value, key))) != null
+  },
+  async removeMeta(key: string): Promise<void> { metas.delete(key); photoVersion.value++; await tx('readwrite', s => s.delete(key)) },
+  /** Alle sleutels (foto's en gegevens) die met [prefix] beginnen. */
+  keys(prefix: string): string[] { return [...urls.keys(), ...metas.keys()].filter(k => k.startsWith(prefix)) },
 }
 
 /**
