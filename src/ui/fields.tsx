@@ -11,7 +11,7 @@ import { Speech } from '../core/speech'
 import type { SpeechOutcome } from '../core/speech'
 import { MIC, SEARCH_ICON } from './icons'
 import { SvgPaths } from './basics'
-import { focusScroll } from './dom'
+import { focusScroll, revealIfHidden } from './dom'
 import { webText } from './webtext'
 
 /* ---------------- spraak ---------------- */
@@ -136,7 +136,7 @@ export interface TextFieldProps {
   /** ✕ om te wissen zolang er tekst staat. */
   clearable?: boolean
   /** Bij focus: "keyboard" = boven het toetsenbord houden (standaard), "top" = naar de bovenkant (zoekvelden), "none". */
-  focusMode?: 'keyboard' | 'top' | 'none'
+  focusMode?: 'keyboard' | 'top' | 'none' | 'type'
   /** Ruimte onder het veld die ook in beeld moet blijven (knoppen), of de marge boven bij "top". */
   focusMargin?: number
   autoFocus?: boolean
@@ -182,7 +182,9 @@ export function TextField(pr: TextFieldProps) {
       <input ref={setRef} value={value} placeholder={placeholder} aria-label={ariaLabel ?? label ?? placeholder} type={secret ? 'password' : 'text'}
         autocapitalize={secret || capitalize === 'none' ? 'off' : capitalize} autocomplete={secret ? 'new-password' : 'off'} autocorrect={secret || capitalize === 'words' ? 'off' : undefined}
         enterkeyhint={enterKey} spellcheck={!secret && capitalize !== 'words'}
-        onInput={e => { const el = e.currentTarget as HTMLInputElement; const v = el.value.replace(/\n/g, ' ').slice(0, max); if (v !== el.value) el.value = v; onValue(v) }}
+        onInput={e => { const el = e.currentTarget as HTMLInputElement; const v = el.value.replace(/\n/g, ' ').slice(0, max); if (v !== el.value) el.value = v; onValue(v)
+          // 13 dec (7.2): pas bij het typen het veld rustig in beeld brengen, en alleen als dat nodig is
+          if (focusMode === 'type' && box.current) { const b = box.current; requestAnimationFrame(() => revealIfHidden(b)) } }}
         onFocus={() => { setFocus(true); onFocusChange?.(true); if (box.current) focusScroll(focusMode, box.current, focusMargin) }}
         onBlur={() => { setFocus(false); onFocusChange?.(false) }}
         {...inputAttrs}
@@ -199,8 +201,8 @@ export function TextField(pr: TextFieldProps) {
   )
 }
 
-/** Zoekveld (Habits, Inspiratie, Maand): vergrootglas (of [leading]), ✕, microfoon; schuift bij focus naar boven. */
+/** Zoekveld (Habits, Inspiratie, Maand): vergrootglas (of [leading]), ✕, microfoon. 13 dec: openen laat de pagina staan; typen brengt het veld zo nodig in beeld. */
 export function SearchField(pr: Omit<TextFieldProps, 'label'> & { placeholder: string }) {
-  return <TextField focusMode="top" clearable mic={pr.placeholder} enterKey="search" bg="var(--surface)" capitalize="words"
+  return <TextField focusMode="type" clearable mic={pr.placeholder} enterKey="search" bg="var(--surface)" capitalize="words"
     leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} {...pr} />
 }

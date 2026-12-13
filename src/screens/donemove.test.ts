@@ -12,8 +12,9 @@ describe('afvinkanimatie (briefing 12)', () => {
     expect(bandDuration(15)).toBe(600)
     expect(bandDuration(40)).toBe(600)
   })
-  it('7. totaal: terugtrekken (260 ms) plus band', () => {
-    expect(totalDuration(1)).toBe(660); expect(totalDuration(5)).toBe(660); expect(totalDuration(15)).toBe(860)
+  it('7. totaal: even blijven staan (700 ms, 13 dec), terugtrekken (260 ms) plus band', () => {
+    expect(DM.HOLD).toBe(700)
+    expect(totalDuration(1)).toBe(1360); expect(totalDuration(5)).toBe(1360); expect(totalDuration(15)).toBe(1560)
   })
   it('A1 (11 dec): geen stoot, zacht naar achteren in 260 ms (200 tot 300 ms)', () => {
     expect(DM.STOOT).toBe(0); expect(DM.LEAVE).toBeGreaterThanOrEqual(200); expect(DM.LEAVE).toBeLessThanOrEqual(300)

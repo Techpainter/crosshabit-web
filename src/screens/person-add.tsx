@@ -16,7 +16,7 @@ import type { Person } from '../core/model'
 import { capitalizeFirst, doneAction, matchRange, maxResultsFor, norm, search } from '../core/personsearch'
 import type { Candidate } from '../core/personsearch'
 import { FolderChip, TextField, useBackHandler } from '../ui'
-import { Feedback, scrollByPx, scrollElementToTop, viewportRect } from '../ui/dom'
+import { Feedback, revealIfHidden, scrollByPx, viewportRect } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 
 /** De persoon wiens balk actief is (er is er hoogstens één). */
@@ -99,14 +99,8 @@ export function PersonAddBar({ person }: { person: Person }) {
   const onFocus = (f: boolean) => {
     if (!f) { setFocused(false); return }
     setFocused(true); active.value = person.id
-    // eerst het toetsenbord open laten gaan, dan in beeld; bij weinig ruimte de kop van de persoon naar boven
-    setTimeout(() => {
-      if (document.activeElement !== input.current) return
-      const vv = viewportRect(); const card = block.current?.closest('[data-testid=persoon-kaart]')
-      if (vv.height < 400 && card) scrollElementToTop(card, 8)
-      else block.current?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
-      setTimeout(() => lift(true), reducedMotion() ? 0 : 320)
-    }, 300)
+    // 13 dec (7.2): de zoekbalk blijft op zijn plek na het tikken; alleen als het toetsenbord hem bedekt, schuift hij rustig in beeld
+    setTimeout(() => { if (document.activeElement === input.current && block.current) revealIfHidden(block.current) }, 300)
   }
 
   const added = (habitId: string | undefined, rowId: string | null, say: string) => {

@@ -37,7 +37,8 @@ export function DatePopover({ value, anchor, onPick, onClose }: { value: string;
   const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)]
   return (
     <Portal>
-      <div class="datepop-scrim" onPointerDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      {/* 13 dec (3.5): sluiten bij de klik (niet bij het indrukken), anders opende dezelfde klik de kalender via "Vandaag" meteen weer */}
+      <div class="datepop-scrim" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
         <div ref={box} class="datepop" role="dialog" aria-modal="true" aria-label={tr('choose_date')} data-testid="kalender"
           style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}>
           <div class="datepop-head">

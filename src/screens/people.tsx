@@ -14,7 +14,7 @@ import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, DeviceHints, EmojiButton, HabitRow, Legend, Muted, ReorderColumn, SearchField, SortIcon, SvgPaths, SwipeCard,
-  TextField, CHECK, LOCK, TheaterIcon, Dialog, TextBtn, scrollElementToTop, useEscape,
+  TextField, CHECK, LOCK, TheaterIcon, Dialog, TextBtn, useEscape,
 } from '../ui'
 import { Photos, preparePhoto } from '../core/photos'
 import { PHOTO_H, PHOTO_MAX_MB, PHOTO_QUALITY, PHOTO_W, famousImages } from '../core/backgrounds'
@@ -129,14 +129,9 @@ function NewPersonCard() {
 
 /* ---------------- zoekbalk ---------------- */
 
-/** Zoekbalk in de kopregel: zelfde stijl als het zoekveld in Habits. Schuift bij focus (en bij leeg ↔ niet leeg) naar boven. */
+/** Zoekbalk in de kopregel: zelfde stijl als het zoekveld in Habits. 13 dec (7.2): de pagina blijft staan bij openen. */
 function PeopleSearch({ query, onQuery, onFocus }: { query: string; onQuery: (v: string) => void; onFocus: (f: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null); const input = useRef<HTMLInputElement>(null)
-  const empty = query === ''
-  useEffect(() => {
-    const t = setTimeout(() => { if (box.current && document.activeElement === input.current) scrollElementToTop(box.current, 8) }, 60)
-    return () => clearTimeout(t)
-  }, [empty])
   return (
     <div ref={box} class="grow">
       {/* placeholder op één regel met … (maxLines = 1, Ellipsis) */}

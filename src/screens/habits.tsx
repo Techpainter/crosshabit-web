@@ -142,7 +142,7 @@ function InspoToolbar({ query, setQuery, onNewFolder }: { query: string; setQuer
       <div class="row search-sticky" style={{ paddingBottom: 8 }}>
         {/* filter links, tekst in het midden, microfoon rechts (met ✕ ervoor zolang er een zoekterm staat) */}
         <TextField class="grow" value={query} onValue={setQuery} max={60} placeholder={tr('search_your_habits')} leading={<FilterButton tabKey="insp" />}
-          clearable mic={tr('search_your_habits')} enterKey="search" focusMode="top" bg="var(--surface)" capitalize="sentences" testId="habits-zoekveld" />
+          clearable mic={tr('search_your_habits')} enterKey="search" focusMode="type" bg="var(--surface)" capitalize="sentences" testId="habits-zoekveld" />
         {/* 5.1: sorteericoon tussen zoekbalk en "Nieuwe map" (zelfde lijnstijl, grootte en kleur) */}
         {/* alleen het icoon; op de computer een tooltip */}
         {/* 5.8 (punt 15): alle mappen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}

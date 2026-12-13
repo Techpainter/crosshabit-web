@@ -48,6 +48,15 @@ export function scrollElementToTop(el: Element, margin: number = 8): void {
   const delta = top - vp.top - Math.max(0, safeTop() - vp.top) - margin
   if (Math.abs(delta) > 1) scrollByPx(delta)
 }
+/**
+ * 13 dec (7.2): breng [el] rustig in beeld, alleen als hij (deels) achter de browserbalk, de veilige zone of het toetsenbord valt.
+ * Staat hij al goed in beeld, dan beweegt er niets.
+ */
+export function revealIfHidden(el: Element, below: number = 12): void {
+  const r = el.getBoundingClientRect(); const vp = viewportRect(); const topEdge = vp.top + Math.max(0, safeTop() - vp.top) + 8
+  if (r.top < topEdge) scrollByPx(r.top - topEdge)
+  else if (r.bottom + below > vp.bottom) scrollByPx(Math.min(r.bottom + below - vp.bottom, r.top - topEdge))
+}
 /** Houd [el] plus [below] ruimte eronder in beeld boven het toetsenbord (aboveKeyboard in Ui.kt). */
 export function bringIntoView(el: Element, below: number = 88): void {
   const r = el.getBoundingClientRect(); const vp = viewportRect()
@@ -61,8 +70,8 @@ export function bringIntoView(el: Element, below: number = 88): void {
  *  - "top": het veld schuift naar de bovenkant (zoekvelden: ruimte voor de resultaten eronder);
  *  - "keyboard": het veld (plus knoppen eronder) blijft boven het toetsenbord.
  */
-export function focusScroll(mode: 'top' | 'keyboard' | 'none', el: HTMLElement, margin: number = mode === 'top' ? 8 : 88): void {
-  if (mode === 'none') return
+export function focusScroll(mode: 'top' | 'keyboard' | 'none' | 'type', el: HTMLElement, margin: number = mode === 'top' ? 8 : 88): void {
+  if (mode === 'none' || mode === 'type') return
   const run = () => { if (document.activeElement && el.contains(document.activeElement)) { if (mode === 'top') scrollElementToTop(el, margin); else bringIntoView(el, margin) } }
   setTimeout(run, 60)
   const vv = window.visualViewport

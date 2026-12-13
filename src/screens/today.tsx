@@ -268,14 +268,14 @@ function useLift(box: { current: HTMLDivElement | null }, line: { current: HTMLD
 
 /** Briefing 12: de tijdlijn (ms). De bandduur hangt af van het aantal rijen dat meebeweegt. Alles instelbaar. */
 /** A1 (11 dec): geen stoot of pop meer: zacht naar achteren (0,97) met een cross dissolve, 260 ms ease-out; landen 260 ms ease-in. */
-export const DM = { STOOT: 0, LEAVE: 260, LAND_DELAY: 0, LAND: 260, BAND_BASE: 400, BAND_STEP: 20, BAND_MAX: 600, BAND_FREE: 5, POP: 260, REDUCED: 200, BACK: 0.97 }
+export const DM = { STOOT: 0, HOLD: 700, LEAVE: 260, LAND_DELAY: 0, LAND: 260, BAND_BASE: 400, BAND_STEP: 20, BAND_MAX: 600, BAND_FREE: 5, POP: 260, REDUCED: 200, BACK: 0.97 }
 
 /** Duur D van de band: 400 ms bij 1 tot 5 rijen, daarna 20 ms per extra rij, hoogstens 600 ms (bij 15 rijen). */
 export function bandDuration(rows: number): number {
   return rows <= DM.BAND_FREE ? DM.BAND_BASE : Math.min(DM.BAND_MAX, DM.BAND_BASE + (rows - DM.BAND_FREE) * DM.BAND_STEP)
 }
 /** Totale duur van afvinken tot stilstand: terugtrekken plus band. */
-export function totalDuration(rows: number): number { return DM.LEAVE + bandDuration(rows) }
+export function totalDuration(rows: number): number { return DM.HOLD + DM.LEAVE + bandDuration(rows) }
 
 /**
  * Landing van de habit op zijn nieuwe plek, als keyframes over de bandduur [d] (start = begin van de band). Hij staat op 0,97 tot
@@ -340,7 +340,8 @@ const DoneMove = {
     const was = this.pending.get(key)
     if (was) { clearTimeout(was.timer); this.pending.delete(key); AppStore.bump(); return }      // tweede tik tijdens het terugtrekken: blijft staan
     if (reducedMotion()) { this.arrived.set(key, !nowDone); AppStore.bump(); return }
-    const timer = window.setTimeout(() => { if (this.pending.has(key)) this.move(key) }, DM.LEAVE)
+    // 13 dec (5): afvinken laat de regel eerst DM.HOLD ms staan (de afgeronde status is dan goed te zien); terugvinken gaat meteen
+    const timer = window.setTimeout(() => { if (this.pending.has(key)) this.move(key) }, (nowDone ? DM.HOLD : 0) + DM.LEAVE)
     this.pending.set(key, { undo: !nowDone, timer }); AppStore.bump()
   },
   move(key: string) {

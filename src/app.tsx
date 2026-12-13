@@ -34,24 +34,7 @@ export function App() {
   useEffect(() => { if (reset > 0) { setTab(0); scrollToTop() } }, [reset])
   // laag open: de pagina eronder blijft staan; een melding onderin mag hem niet bedekken
   useEffect(() => { if (!overlay) return; lockScroll(true); Ui.toastDismiss(); return () => lockScroll(false) }, [overlay != null])
-  // U10 (11 dec): na een tik in een zoekbalk blijft die bovenaan vastgepind; zodra je zelf scrolt (vinger, muiswiel, toetsen) laat hij los
-  useEffect(() => {
-    const root = document.documentElement
-    const pin = (e: Event) => { const t = e.target as Element | null; if (t?.matches?.('input, textarea') && t.closest('.search-sticky')) root.classList.add('search-pinned') }
-    const loose = (e: Event) => {
-      if (!root.classList.contains('search-pinned')) return
-      if (e.type === 'keydown' && !['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home', ' '].includes((e as KeyboardEvent).key)) return
-      if (e.type === 'keydown' && (e.target as Element | null)?.closest?.('input, textarea')) return
-      root.classList.remove('search-pinned')
-    }
-    document.addEventListener('focusin', pin)
-    window.addEventListener('wheel', loose, { passive: true }); window.addEventListener('touchmove', loose, { passive: true }); window.addEventListener('keydown', loose)
-    return () => {
-      document.removeEventListener('focusin', pin)
-      window.removeEventListener('wheel', loose); window.removeEventListener('touchmove', loose); window.removeEventListener('keydown', loose)
-    }
-  }, [])
-  useEffect(() => { document.documentElement.classList.remove('search-pinned') }, [tab])
+  // 13 dec (7.1): zoekbalken zijn nooit meer vastgepind (bleven in Firefox op macOS bovenaan hangen)
   // briefing 7: de regel "… gepauzeerd" opent Instellingen op de kaart Categorieën
   const go = Ui.goto
   useEffect(() => {
@@ -113,14 +96,14 @@ function maxQuoteHeight(lang: string, width: number): number {
   const key = `${lang}|${width}`; const known = quoteHeights.get(key); if (known != null) return known
   const all = Quotes.all()
   const box = document.createElement('div')
-  box.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${width - 27}px`
+  box.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${width - 32}px`
   const q = document.createElement('div'); q.className = 'quote-text'
   const by = document.createElement('div'); by.className = 'quote-by'
   box.append(q, by); document.body.appendChild(box)
   let most = 0
   for (const x of all) { q.textContent = '“' + x.text(lang) + '”'; by.textContent = '— ' + x.by(lang); most = Math.max(most, box.offsetHeight) }
   box.remove()
-  const h = most + 10; quoteHeights.set(key, h); return h
+  const h = most + 26; quoteHeights.set(key, h); return h
 }
 function epochDay(): number { const [y, m, d] = parseKey(today()); return Math.floor(Date.UTC(y, m - 1, d) / 86400000) }
 
@@ -147,20 +130,26 @@ function QuoteBox() {
     if (!mounted || !ref.current) return
     const upd = () => { const w = ref.current?.clientWidth ?? 0; if (w > 0) setH(maxQuoteHeight(lang, w)) }
     upd()
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; ro?.observe(ref.current); return () => ro?.disconnect()
+    // 13 dec: de quote staat in DM Serif Display; meet opnieuw zodra dat lettertype geladen is
+    let alive = true
+    void document.fonts?.load('italic 17px "DM Serif Display"').then(() => { if (alive) { quoteHeights.clear(); upd() } })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; ro?.observe(ref.current); return () => { alive = false; ro?.disconnect() }
   }, [mounted, lang])
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]
   return (
-    <div class={'quote-wrap' + (on ? ' open' : '')} aria-hidden={!on} onTransitionEnd={() => { if (!on) setMounted(false) }}>
+    <div class={'quote-wrap' + (on ? ' open' : '')} aria-hidden={!on}
+      onTransitionEnd={e => { if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows' && !on) setMounted(false) }}>
       <div>
         <div ref={ref}>
           {mounted && (
             <div class="quote" role="button" tabIndex={on ? 0 : -1} aria-live="polite" aria-description={tr('another_quote')} style={{ height: h ?? undefined }}
               onClick={nextQuote} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote() } }}>
-              <div class={'quote-in ' + phase} onTransitionEnd={onFadeEnd}>
-                <div class="quote-text">{'“' + q.text(lang) + '”'}</div>
-                <div class="quote-by">{'— ' + q.by(lang)}</div>
+              <div class="quote-txt">
+                <div class={'quote-in ' + phase} onTransitionEnd={onFadeEnd}>
+                  <div class="quote-text">{'“' + q.text(lang) + '”'}</div>
+                  <div class="quote-by">{'— ' + q.by(lang)}</div>
+                </div>
               </div>
             </div>
           )}
@@ -269,16 +258,26 @@ function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: 
 
 /** Melding onderin (Snackbar) met eventueel een actie ("Ongedaan maken"). Ui.toast(...) zet hem neer. */
 function Snackbar({ raised }: { raised: boolean }) {
-  const t = Ui.toastState; if (!t) return null
+  // 13 dec (5): rustiger in en uit; bij het verdwijnen blijft hij staan tot de fade klaar is (en is dan niet meer aan te tikken)
+  const t = Ui.toastState
+  const [shown, setShown] = useState(t); const [out, setOut] = useState(false)
+  useEffect(() => {
+    if (t) { setShown(t); setOut(false); return }
+    if (!shown) return
+    setOut(true); const id = setTimeout(() => { setShown(null); setOut(false) }, reducedMotion() ? 0 : SNACK_OUT_MS)
+    return () => clearTimeout(id)
+  }, [t])
+  const v = t ?? shown; if (!v) return null
   return (
     <div class="snackbar-host" style={raised ? { bottom: 70 } : undefined}>
-      <div key={t.seq} class="snackbar" role="status" aria-live="polite">
-        <div class="snackbar-text">{t.text}</div>
-        {t.action && <button type="button" class="snackbar-action" onClick={() => Ui.toastAction()}>{t.action}</button>}
+      <div key={v.seq} class={'snackbar' + (out ? ' out' : '')} role="status" aria-live="polite" inert={out}>
+        <div class="snackbar-text">{v.text}</div>
+        {v.action && <button type="button" class="snackbar-action" onClick={() => Ui.toastAction()}>{v.action}</button>}
       </div>
     </div>
   )
 }
+const SNACK_OUT_MS = 420
 
 /** Kleine viering als alles van vandaag gedaan is (110 beelden). Niet bij "animaties verwijderen". */
 function Confetti() {
