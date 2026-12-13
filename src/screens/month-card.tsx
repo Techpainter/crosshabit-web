@@ -11,7 +11,7 @@ import { contrastRatio } from '../core/colors'
 import { tr, trn, I18n } from '../core/i18n'
 import { keyOf, parseKey } from '../core/dates'
 import {
-  Body, Btn, IconSlot, MenuDivider, MenuPopup, MenuRow, MENU_ROW, TextField, Feedback, alpha, usePal, useBackHandler, reducedMotion,
+  Body, Btn, IconSlot, MenuDivider, MenuPopup, MenuRow, MENU_ROW, TextField, Feedback, usePal, useBackHandler, reducedMotion,
 } from '../ui'
 import type { DragHandle } from '../ui'
 
@@ -88,6 +88,22 @@ export function cellInk(fill: string): string {
   return contrastRatio(fill, '#FFFFFF') >= contrastRatio(fill, '#2B2620') ? '#FFFFFF' : '#2B2620'
 }
 
+/** Twee kleuren mengen ("#RRGGBB"), [t] = aandeel van [b]. */
+function mixHex(a: string, b: string, t: number): string {
+  const pa = parseInt(a.replace('#', ''), 16), pb = parseInt(b.replace('#', ''), 16)
+  const ch = (sh: number) => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t)
+  return '#' + [16, 8, 0].map(sh => ch(sh).toString(16).padStart(2, '0')).join('')
+}
+/**
+ * 13 dec: de mapkleur als rand en cijfer op de kaart. Lichte pastels zijn op de lichte kaart onleesbaar; dan wordt de kleur stap voor stap
+ * donkerder (in donker: lichter) tot hij 4,5:1 haalt. Zo blijft het de kleur van de map, maar wel leesbaar.
+ */
+export function folderStrong(fill: string, surface: string, dark: boolean): string {
+  const toward = dark ? '#FFFFFF' : '#2B2620'
+  for (let t = 0; t <= 1.0001; t += 0.05) { const c = mixHex(fill, toward, t); if (contrastRatio(c, surface) >= 4.5) return c }
+  return toward
+}
+
 /** "11 december" voor de schermlezer. */
 function dayMonth(key: string, lang: string): string { const p = partsOf(key, lang, { day: 'numeric', month: 'long' }); return `${p.day} ${p.month}` }
 
@@ -106,8 +122,8 @@ export function weekHeads(lang: string, letters: string[], firstDay: number): { 
  * 40 px, 14 px cijfers, een rand van 3:1, vandaag een rand van 2 px in de accentkleur en per cel een label met datum en status.
  * Een afgevinkte dag is een gevulde vorm in de kleur van de map met de datum erin (geen vinkje).
  */
-export function MonthCard({ r, tint, fill: folderFill, folderName, planned, icon, iconSlot, open, upto, n, lead, heads, today, first, percent, handle, onToggle }: {
-  r: MonthRow; tint: string | null; fill: string | null; folderName: string | null; planned: ReadonlySet<number>; icon: string | null | undefined; iconSlot: boolean
+export function MonthCard({ r, fill: folderFill, folderName, planned, icon, iconSlot, open, upto, n, lead, heads, today, first, percent, handle, onToggle }: {
+  r: MonthRow; fill: string | null; folderName: string | null; planned: ReadonlySet<number>; icon: string | null | undefined; iconSlot: boolean
   open: boolean; upto: number; n: number; lead: number
   heads: { short: string; long: string }[]; today: number; first: string; percent: string; handle?: DragHandle; onToggle: () => void }) {
   const p = usePal(); const db = AppStore.db
@@ -131,23 +147,27 @@ export function MonthCard({ r, tint, fill: folderFill, folderName, planned, icon
   const weeks: { d: number; out: boolean }[][] = []; for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
   const count = trn('month_done_count', r.days.size, percent)
   const h = handle as unknown as JSX.HTMLAttributes<HTMLDivElement> | undefined
+  // 13 dec: kleuren van de statussen (zonder mapkleur: de kleur van de bevestigknop)
+  const ff = folderFill ?? p.accBtn
+  const vars = { '--ff': ff, '--fi': folderFill ? cellInk(folderFill) : p.onBtn, '--fc': folderStrong(ff, p.surface, p.dark) } as unknown as JSX.CSSProperties
   return (
-    <div {...h} style={{ ...(handle?.style as object), width: '100%', borderRadius: 12, overflow: 'hidden', background: 'var(--surface)', border: '1px solid var(--line)' }}>
-      {/* 5.4: geen klikanimatie (geen rimpel) bij tikken op de balk */}
-      <button type="button" aria-expanded={open} aria-label={`${r.name}, ${count}`} onClick={onToggle}
-        style={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', background: tint ?? 'var(--date-bg)', padding: '6px 10px', textAlign: 'left' }}>
-        {/* 5.6: het icoon naast de naam; 5.6.2: met een icoon in de lijst een vast icoonvak voor elke regel */}
-        <IconSlot icon={icon} slot={iconSlot} sizeSp={15} emptyTag="maand-icoonvak" style={{ marginRight: 6, fontSize: 15, lineHeight: '20px', alignSelf: 'flex-start', paddingTop: 1 }} class="nosel">
+    <div {...h} class="mcard" style={{ ...(handle?.style as object), ...vars }}>
+      {/* 13 dec: kop in de neutrale kleur; onder de titel de map als pil en "N× afgevinkt · P%" */}
+      <button type="button" class="mcard-head" aria-expanded={open} aria-label={`${r.name}, ${folderName ? folderName + ', ' : ''}${count}`} onClick={onToggle}>
+        <IconSlot icon={icon} slot={iconSlot} sizeSp={15} emptyTag="maand-icoonvak" style={{ marginRight: 8, fontSize: 15, lineHeight: '20px', alignSelf: 'flex-start', paddingTop: 1 }} class="nosel">
           <span data-testid="maand-icoon" aria-hidden="true">{icon}</span>
         </IconSlot>
         <div class="grow" style={{ minWidth: 0, paddingRight: 12 }}>
-          <Body text={r.name} size={15} weight={600} style={{ overflowWrap: 'anywhere' }} />
-          <div data-testid="maand-telling" style={{ color: 'var(--ink)', fontSize: '0.75rem', lineHeight: '16px', paddingTop: 1 }}>{count}</div>
+          <Body text={r.name} size={15} weight={500} style={{ overflowWrap: 'anywhere' }} />
+          <div class="mcard-sub">
+            {folderName != null && <span class="fchip" style={{ '--fdot': folderFill ?? 'var(--acc-btn)' } as unknown as JSX.CSSProperties}><span class="fdot" aria-hidden="true" />{folderName}</span>}
+            <span data-testid="maand-telling">{count}</span>
+          </div>
         </div>
         <Arrow open={open} style={{ paddingLeft: 10 }} />
       </button>
       <Expand open={open}>
-        <div data-testid="maand-kalender" style={{ padding: '6px 2px 8px' }}>
+        <div data-testid="maand-kalender" class="mcal-wrap">
           <table class="mcal" aria-label={tr('calendar_0', r.name)}>
             <thead><tr>{heads.map((x, i) => <th key={i} scope="col" abbr={x.long}>{x.short}</th>)}</tr></thead>
             <tbody>
@@ -159,19 +179,16 @@ export function MonthCard({ r, tint, fill: folderFill, folderName, planned, icon
                     const on = r.days.has(d); const part = r.partial.has(d)          // deels: niet alle tijdstippen afgevinkt
                     const isToday = d === today; const future = d > upto; const plan = planned.has(d)
                     const canTap = habit != null && !future
-                    // briefing 16: afgevinkt = gevuld in de mapkleur (zonder map: de kleur van de bevestigknop) met de best leesbare tekst
-                    const bg = on ? (folderFill ?? 'var(--acc-btn)') : part ? alpha(folderFill ?? p.acc, 0.4) : undefined
-                    const ink = on ? (folderFill ? cellInk(folderFill) : 'var(--on-btn)') : undefined
                     const kind = on ? 'on' : part ? 'part' : plan ? (future ? 'upcoming' : 'missed') : future ? 'free-future' : 'free'
                     const cls = 'mcell ' + kind + (isToday ? ' today' : '')
                     const date = keyOf(y, m, d)
                     const state = on ? tr('month_cell_done') : part ? tr('month_cell_partial') : plan ? tr(future ? 'month_cell_upcoming' : 'month_cell_not_done') : tr('month_cell_not_planned')
-                    const label = `${dayMonth(date, db.lang)}, ${state}` + ((on || part) && folderName ? `, ${tr('month_cell_folder', folderName)}` : '') + (isToday ? `, ${tr('today')}` : '')
-                    if (!canTap) return <td key={i}><span class={cls} role="img" aria-label={label} style={{ background: bg, color: ink }}>{d}</span></td>
+                    const label = `${dayMonth(date, db.lang)}, ${state}` + (isToday ? `, ${tr('today')}` : '')
+                    if (!canTap) return <td key={i}><span class={cls} role="img" aria-label={label}>{d}</span></td>
                     return (
                       <td key={i}>
                         <button type="button" class={cls} aria-label={label} aria-pressed={on ? 'true' : part ? 'mixed' : 'false'}
-                          data-testid={isToday ? 'maand-vandaag' : `maand-dag-${d}`} style={{ background: bg, color: ink }}
+                          data-testid={isToday ? 'maand-vandaag' : `maand-dag-${d}`}
                           onClick={e => tap(date, e.currentTarget as Element)}>{d}</button>
                       </td>
                     )
@@ -233,11 +250,11 @@ export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles
   )
 }
 
-/** Knop vorige/volgende maand (40, hoek 10, rand). */
+/** Knop vorige/volgende maand (13 dec: 36 vierkant, hoek 9, rand); de pijl naar de toekomst is gedempt in de huidige maand. */
 export function NavBtn({ txt, label, enabled, onClick }: { txt: string; label: string; enabled: boolean; onClick: () => void }) {
   return (
     <button type="button" aria-label={label} disabled={!enabled} onClick={onClick}
-      style={{ width: 40, height: 40, flex: '0 0 auto', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)', opacity: enabled ? 1 : 0.35,
+      style={{ width: 36, height: 36, margin: 4, flex: '0 0 auto', borderRadius: 9, background: 'var(--surface)', border: '1px solid var(--line)', opacity: enabled ? 1 : 0.35,
         display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', fontSize: 18, lineHeight: '18px', cursor: enabled ? 'pointer' : 'default' }}>
       <span aria-hidden="true" style={{ transform: 'translateY(-1px)' }}>{txt}</span>
     </button>

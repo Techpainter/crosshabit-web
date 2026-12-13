@@ -3,16 +3,17 @@
  * Maandkeuze, zoekveld met het filter erin, alles in-/uitklappen, sorteren, totaal, per habit een balk met kalender,
  * handmatig slepen, vegen (actief: naam wijzigen; Archief: herstellen of definitief verwijderen met "Ongedaan maken").
  */
+import type { JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
-import { MONTH_SORTS } from '../core/model'
+import { ALL, MONTH_SORTS, NEW_FOLDER } from '../core/model'
 import type { MonthRow } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { addMonthsKey, dayLetters, daysInMonth, firstOfMonth, keyOf, parseKey, today as todayKey, weekday } from '../core/dates'
 import { I18n } from '../core/i18n'
 import { firstDayOfWeek, formatPercent } from '../core/monthstats'
 import { monthMatches } from '../core/search'
-import { FilterButton, FilterChip, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, pastel, usePal, scrollByPx, viewportRect, safeTop, reducedMotion } from '../ui'
+import { FilterButton, FilterChip, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect, safeTop, reducedMotion } from '../ui'
 import type { DragHandle } from '../ui'
 import { ArchiveHeader, FoldAllButton, MonthCard, MonthKeep, MonthPurging, MonthRename, NavBtn, monthTitle, weekHeads } from './month-card'
 
@@ -31,7 +32,7 @@ function purgeWithUndo(id: string, name: string): void {
 }
 
 export function MonthScreen() {
-  const p = usePal(); const db = AppStore.db; void Ui.clock
+  const db = AppStore.db; void Ui.clock
   const [off, setOff] = useState(0)
   const filter = Ui.habitFilter(); const filterKey = JSON.stringify(filter)
   const now = todayKey(); const first = addMonthsKey(firstOfMonth(now), off)
@@ -47,7 +48,7 @@ export function MonthScreen() {
   }, 60)
 
   // 5.3: zoekbalk met het filter erin (5.4) en rechts ernaast alles in-/uitklappen en het sorteericoon
-  const [query, setQuery] = useState(''); const [focused, setFocused] = useState(false)
+  const [query, setQuery] = useState('');
   const q = query.trim()
   // 5.6: alle habits in je planning staan in Maand (ook zonder afvinking); 5.6.1: verwijderde apart onderaan in "Archief"
   const purging = MonthPurging.value
@@ -58,11 +59,6 @@ export function MonthScreen() {
   useEffect(() => { if (q === '') setSearchClosed([]) }, [q === ''])
   const seenFilter = useRef(filterKey)
   useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; toTop() } }, [filterKey])
-  // het toetsenbord opent pas na de focus: daarna nog een keer bovenaan zetten
-  useEffect(() => {
-    const vv = window.visualViewport; if (!focused || !vv) return
-    const h = () => toTop(); vv.addEventListener('resize', h); return () => vv.removeEventListener('resize', h)
-  }, [focused])
 
   const [renaming, setRenaming] = useState<string | null>(null); const [renameText, setRenameText] = useState('')
   // briefing 10: habits zonder afvinkingen zijn verborgen; "Tonen" geldt tot je de tab verlaat (alleen componentstaat)
@@ -93,13 +89,13 @@ export function MonthScreen() {
         <NavBtn txt="›" label={tr('next_month')} enabled={off < 0} onClick={() => { if (off < 0) setOff(o => o + 1) }} />
       </div>
       <div ref={searchRow} class="search-sticky" style={{ display: 'flex', alignItems: 'center', width: '100%', paddingBottom: 8 }}>
-        {/* 5.6: elke tik op het veld (ook als het al actief is) brengt maandnaam en zoekbalk vloeiend bovenaan */}
-        <div style={{ flex: '1 1 0', minWidth: 0 }} onPointerUp={() => toTop()}>
+        {/* 13 dec (7.2): openen laat de pagina staan; pas bij het typen komt het veld zo nodig in beeld */}
+        <div style={{ flex: '1 1 0', minWidth: 0 }}>
           {/* de tekst in het veld (ook de placeholder) eindigt met een beletselteken als hij niet past, zoals op Android */}
           <style>{'[data-testid=maand-zoek] input{text-overflow:ellipsis}'}</style>
           <TextField value={query} onValue={v => setQuery(v.slice(0, 60))} max={60} placeholder={label} ariaLabel={label} leading={<FilterButton tabKey="month" />}
-            clearable mic={label} focusMode="none" enterKey="search" capitalize="sentences" bg="var(--surface)" testId="maand-zoek"
-            onFocusChange={f => { setFocused(f); if (f) toTop() }} />
+            clearable mic={label} focusMode="type" enterKey="search" capitalize="sentences" bg="var(--surface)" testId="maand-zoek" class="tf44" radius={12}
+ />
         </div>
         <FoldAllButton anyOpen={anyOpen} enabled={q === ''} onClick={() => {
           const o = AppStore.dbRaw.settings.monthOpen
@@ -113,7 +109,7 @@ export function MonthScreen() {
   )
   // zolang je zoekt, blijft de zoekbalk bovenaan staan: genoeg ruimte eronder, ook bij weinig of geen treffers
   // 5.6.2: ook als de gekozen categorie leeg is ("Nog niets om te tellen")
-  const searchRoom = q !== '' || focused ? <div aria-hidden="true" style={{ height: Ui.viewport?.height ?? viewportRect().height }} /> : null
+  const searchRoom = q !== '' ? <div aria-hidden="true" style={{ height: Ui.viewport?.height ?? viewportRect().height }} /> : null
   if (all.length === 0) return <>{top}<Muted text={tr('nothing_to_count_yet')} size={15} style={{ padding: 16 }} />{searchRoom}</>
 
   const rows = q === '' ? visible : live.filter(r => monthMatches(r.name, q))
@@ -122,7 +118,7 @@ export function MonthScreen() {
   const lead = (weekday(first) - firstDay + 7) % 7
   const heads = weekHeads(db.lang, dayLetters(db.lang), firstDay)
   const folderOf = (r: MonthRow) => { const h = r.archived ? null : db.habit(r.habitId); const f = h ? db.folder(h.folderId) : undefined
-    return { fill: f?.color ? '#' + f.color.replace('#', '') : null, name: f?.color ? f.name(db.lang) : null } }
+    return { fill: f?.color ? '#' + f.color.replace('#', '') : null, name: f ? f.name(db.lang) : null } }
   // briefing 10: afgevinkte geplande dagen ÷ geplande dagen tot en met vandaag (ook eenmalige, zonder overgeslagen dagen)
   const percentOf = (r: MonthRow) => {
     const plan = [...plannedOf(r)].filter(d => d <= upto)
@@ -150,7 +146,7 @@ export function MonthScreen() {
       <div data-testid={`archief-${id}`} style={{ paddingBottom: 8 }}>
         <SwipeCard onEdit={() => restoreFromArchive(id)} onDelete={() => purgeWithUndo(id, r.name)}
           editButton={tr('restore')} editLabel={tr('restore_0', r.name)} deleteLabel={tr('delete_0', r.name)}>
-          <MonthCard r={r} tint={null} fill={null} folderName={null} planned={plannedOf(r)} icon={db.archived(id)?.habit.icon} iconSlot={goneSlot} open={open} upto={upto} n={n} lead={lead} heads={heads}
+          <MonthCard r={r} fill={null} folderName={null} planned={plannedOf(r)} icon={db.archived(id)?.habit.icon} iconSlot={goneSlot} open={open} upto={upto} n={n} lead={lead} heads={heads}
             today={todayCell} first={first} percent={percentOf(r)} handle={handle} onToggle={() => toggle(id)} />
         </SwipeCard>
       </div>
@@ -159,7 +155,7 @@ export function MonthScreen() {
     return (
       <div data-testid={`maand-${id}`} style={{ paddingBottom: 8 }}>
         <SwipeCard onEdit={() => { setRenaming(id); setRenameText(r.name) }} onDelete={null}>
-          <MonthCard r={r} tint={h ? pastel(db.habitColor(h), p) : null} fill={folderOf(r).fill} folderName={folderOf(r).name} planned={plannedOf(r)} icon={h?.icon} iconSlot={liveSlot} open={open} upto={upto} n={n} lead={lead}
+          <MonthCard r={r} fill={folderOf(r).fill} folderName={folderOf(r).name} planned={plannedOf(r)} icon={h?.icon} iconSlot={liveSlot} open={open} upto={upto} n={n} lead={lead}
             heads={heads} today={todayCell} first={first} percent={percentOf(r)} handle={handle} onToggle={() => toggle(id)} />
         </SwipeCard>
       </div>
@@ -170,16 +166,11 @@ export function MonthScreen() {
   return (
     <>
       {top}
-      {/* briefing 17 (4): samenvatting en uitleg van het percentage op één regel van 12 px (mag bij 360 breed over twee regels) */}
+      {/* 13 dec: één samenvattingsregel onder de zoekbalk, zonder uitleg over het percentage */}
       <p class="month-summary" data-testid="maand-uitleg">
-        {(off === 0 ? tr('month_total_so_far', trn('n_times', total), trn('n_days', upto)) : tr('month_total', trn('n_times', total), trn('n_days', upto))) + ' ' + tr('month_percent_explanation')}
+        {off === 0 ? tr('month_total_so_far', trn('n_times', total), trn('n_days', upto)) : tr('month_total', trn('n_times', total), trn('n_days', upto))}
       </p>
-      {/* briefing 16: legenda één keer boven de kaarten */}
-      <ul class="month-legend" data-testid="maand-legenda">
-        <li><span class="lg on" aria-hidden="true" />{tr('month_legend_done')}</li>
-        <li><span class="lg missed" aria-hidden="true" />{tr('month_legend_missed')}</li>
-        <li><span class="lg upcoming" aria-hidden="true" />{tr('month_legend_upcoming')}</li>
-      </ul>
+      <MonthLegend first={first} />
       {q === '' && live.length > 0 && visible.length === 0 && <div data-testid="maand-leeg"><Muted text={tr('month_empty_state')} size={15} style={{ padding: '8px 4px' }} /></div>}
       {q !== '' && rows.length === 0 && goneRows.length === 0 && <Muted text={tr('no_habit_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       {/* 5.5: bij "Handmatig" (en niet zoekend) lang indrukken en slepen om de volgorde te veranderen; die volgorde blijft bewaard */}
@@ -202,5 +193,42 @@ export function MonthScreen() {
       )}
       {searchRoom}
     </>
+  )
+}
+
+/**
+ * 13 dec: legenda boven de kaarten. Bovenaan de mappen die deze maand voorkomen (tik = filter op die map), daaronder de drie vormen in grijs:
+ * de legenda verklaart de vorm, de kleur komt van de map.
+ */
+function MonthLegend({ first }: { first: string }) {
+  const db = AppStore.db; const f = Ui.habitFilter()
+  const ids: string[] = []
+  for (const r of db.month(first, ALL, MonthKeep.value)) { if (r.archived) continue; const h = db.habit(r.habitId); const id = h?.folderId ?? NEW_FOLDER; if (!ids.includes(id)) ids.push(id) }
+  const folders = db.folders.filter(x => ids.includes(x.id))
+  return (
+    <div class="mlegend" data-testid="maand-legenda">
+      {folders.length > 0 && (
+        <>
+          <div class="mlegend-label" id="maand-mappen">{tr('filter_folders')}</div>
+          <div class="mlegend-chips" role="group" aria-labelledby="maand-mappen">
+            {folders.map(x => {
+              const on = f.folders.includes(x.id); const name = x.name(db.lang)
+              return (
+                <button key={x.id} type="button" class="fchip" aria-pressed={on} data-testid={'maand-map-' + x.id} aria-label={tr('month_filter_folder_0', name)}
+                  style={{ '--fdot': x.color ? '#' + x.color.replace('#', '') : 'var(--acc-btn)' } as unknown as JSX.CSSProperties}
+                  onClick={() => Ui.toggleHabitFilter('folder', x.id)}><span class="fdot" aria-hidden="true" />{name}</button>
+              )
+            })}
+          </div>
+          <div class="mlegend-sep" aria-hidden="true" />
+        </>
+      )}
+      <ul class="mlegend-status">
+        <li><span class="lg on" aria-hidden="true" />{tr('month_legend_done')}</li>
+        <li><span class="lg missed" aria-hidden="true" />{tr('month_legend_missed')}</li>
+        <li><span class="lg upcoming" aria-hidden="true" />{tr('month_legend_upcoming')}</li>
+      </ul>
+      <div class="mlegend-note"><SvgPaths paths={CHECK} size={14} color="var(--muted)" stroke={2.2} />{tr('month_legend_note')}</div>
+    </div>
   )
 }
