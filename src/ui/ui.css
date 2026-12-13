@@ -109,7 +109,7 @@ svg { display: block; }
 }
 .quote-txt { opacity: 0; transition: opacity 110ms ease-in; }
 .quote-wrap.open .quote-txt { opacity: 1; transition: opacity 220ms ease-out 140ms; }
-.quote-text { font-family: var(--serif-it); font-style: italic; font-size: 17px; line-height: 23px; color: var(--ink); }
+.quote-text { font-family: var(--font); font-style: italic; font-size: 17px; line-height: 23px; color: var(--ink); }
 .quote-by { font-size: 12px; line-height: 20px; color: var(--muted); text-align: right; padding-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .quote-wrap, .quote-wrap.open { transition: grid-template-rows 1ms; }
@@ -490,7 +490,7 @@ svg { display: block; }
 .clean-row .grow > div:first-child { color: var(--ink); font-size: 16px; font-weight: 600; }
 .clean-row .grow > div + div { color: var(--muted); font-size: 13px; }
 .clean-row .btn { flex: 0 0 auto; min-height: 44px; }
-.font-sample { text-align: center; color: var(--ink); padding-top: 12px; line-height: 1.1; }
+.font-sample { display: flex; align-items: center; justify-content: center; box-sizing: border-box; color: var(--ink); padding-top: 12px; line-height: 1.1; }
 .howto { margin-top: 10px; }
 .howto > button { color: var(--acc-btn); font-size: 14px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
 .imp-list { margin: 0 0 10px; }
@@ -605,14 +605,7 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 :root { --ov-green: var(--green); --bar-text: #2F4A60; --bar-blue: rgb(125 147 166 / 24%); --banner-bg: rgb(255 252 246 / 90%); }
 :root[data-theme="dark"] { --ov-green: #7FCB95; --bar-text: #D2DEE8; --bar-blue: rgb(125 147 166 / 30%); --banner-bg: rgb(35 39 45 / 90%); --on-green: #12301C; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --ov-green: #7FCB95; --bar-text: #D2DEE8; --bar-blue: rgb(125 147 166 / 30%); --banner-bg: rgb(35 39 45 / 90%); --on-green: #12301C; } }
-/* 13 dec (DM Serif Display Italic, lokaal; SIL OFL) */
-@font-face { font-family: 'DM Serif Display'; font-style: italic; font-weight: 400; font-display: swap;
-  src: url('/fonts/dm-serif-display-italic-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'DM Serif Display'; font-style: italic; font-weight: 400; font-display: swap;
-  src: url('/fonts/dm-serif-display-italic-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-:root { --serif-it: 'DM Serif Display', Georgia, serif; }
+/* 14 dec: twee lettertypen in de app (standaard en handschrift); de serif van 13 dec is weg */
 /* 14 dec (rolmodellen 8.2, 2.5): groene ring om de avatar zolang de persoon actief is; alleen het groen ademt (schaal), de dekking blijft gelijk */
 .ov-ring { position: relative; }
 .ov-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ov-green); pointer-events: none;
@@ -741,3 +734,7 @@ html.has-bg body { background: transparent; }
   :root:not([data-theme]) .tf, :root:not([data-theme]) .sheet-field { background: var(--field-bg); }
   :root:not([data-theme]) .tf:not(.focus) fieldset, :root:not([data-theme]) .sheet-field:not(.focus) { border-color: var(--field-line); }
 }
+
+/* 14 dec (Dag 5): knop "Taak toevoegen" in de kop van Taken: plusje met label, standaardlettertype */
+.addtask { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 0; background: none; color: var(--acc); font: 600 14px/18px var(--font); cursor: pointer; border-radius: 10px; }
+.addtask:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

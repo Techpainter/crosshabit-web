@@ -479,7 +479,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
   }
   const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void) => {
     const n = slots.filter(s => db.isChecked(s.habit.id, s.dateOn(date), s.time)).length
-    return <FoldHeader title={title} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
+    return <FoldHeader day title={title} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
   }
 
   const untimedIds = parts.untimed.map(s => s.id)
@@ -599,8 +599,8 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer}>
               <div ref={reg(blockIn, b)} data-testid="gedaan">
-                {/* briefing 11/17: "Gedaan · N"; de kop is de sleepgreep van de hele groep (geen menu meer; schermlezer: omhoog en omlaag) */}
-                <FoldHeader title={trn('day_done_header', n)} badge="" open={open} handle={blockDrag(b)}
+                {/* 14 dec: "Gedaan 0", net als de andere koppen (zonder punt); de kop is de sleepgreep van de hele groep */}
+                <FoldHeader day title={tr('done_group')} badge={String(n)} badgeDesc={String(n)} open={open} handle={blockDrag(b)}
                   onToggle={() => { DoneMove.open = !open; AppStore.bump() }} />
                 {blockActions(b, tr('done_group'))}
                 {open && n === 0 && <p class="done-empty" data-testid="gedaan-leeg">{tr(date === now ? 'day_done_empty' : 'day_done_empty_day')}</p>}

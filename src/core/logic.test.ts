@@ -805,7 +805,7 @@ describe('5.4–5.6', () => {
     expect(m.persons.find(p => p.key === 'kant')).toBeUndefined(); expect(m.habit(blok.id)!.name('nl')).toBe('Mijn blokken')
     expect(m.habit(oud.id)!.icon).toBe(STD_HABIT_BY_KEY[oudKey].emoji)
     expect(m.habit(eigen.id)!.icon).toBe('🦄')
-    expect(m.settings.dayView).toBe('compact'); expect(m.settings.dayFont).toBe('hand')
+    expect(m.settings.dayView).toBe('compact'); expect(m.settings.dayFont).toBe('standard')
     expect(m.settings.introOpens).toBe(Db.INTRO_OPENS)
     expect(m.habits.every(h => h.pickedFrom == null)).toBe(true)
     const once = JSON.stringify(Json.writeV2(m))

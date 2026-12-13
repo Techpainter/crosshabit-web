@@ -59,8 +59,8 @@ export const AppStore = {
     _db.addMissingDefaults()
     if (_db.settings.exportNag === 0) _db.settings.exportNag = Date.now()      // 5.8: eerste gebruik telt als start van de export-herinnering
     try { void navigator.storage?.persist?.() } catch { /* niet beschikbaar */ }
-    AppStore.introThisOpening = _db.settings.introOpens < Db.INTRO_OPENS      // telt deze opening van de app
-    if (AppStore.introThisOpening) _db.settings.introOpens++
+    AppStore.introThisOpening = _db.settings.introOpens < Db.INTRO_SHOW       // 14 dec: alleen de eerste opening
+    if (_db.settings.introOpens < Db.INTRO_OPENS) _db.settings.introOpens++
     AppStore.rt = new Runtime()
     AppStore.save()
   },

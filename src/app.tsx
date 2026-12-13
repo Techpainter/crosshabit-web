@@ -130,10 +130,7 @@ function QuoteBox() {
     if (!mounted || !ref.current) return
     const upd = () => { const w = ref.current?.clientWidth ?? 0; if (w > 0) setH(maxQuoteHeight(lang, w)) }
     upd()
-    // 13 dec: de quote staat in DM Serif Display; meet opnieuw zodra dat lettertype geladen is
-    let alive = true
-    void document.fonts?.load('italic 17px "DM Serif Display"').then(() => { if (alive) { quoteHeights.clear(); upd() } })
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; ro?.observe(ref.current); return () => { alive = false; ro?.disconnect() }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; ro?.observe(ref.current); return () => { ro?.disconnect() }
   }, [mounted, lang])
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]

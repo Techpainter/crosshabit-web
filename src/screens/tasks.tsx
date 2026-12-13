@@ -34,7 +34,7 @@ export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row,
   return (
     <>
       {/* 5.6: het plusje staat er ook als Taken is ingeklapt; tikken klapt dan open en begint een nieuwe taak */}
-      <FoldHeader title={tr('tasks_title')} badge={`${doneCount}/${all.length}`} badgeDesc={tr('0_of_1_done', doneCount, all.length)} open={open} handle={headerHandle}
+      <FoldHeader day title={tr('tasks_title')} badge={`${doneCount}/${all.length}`} badgeDesc={tr('0_of_1_done', doneCount, all.length)} open={open} handle={headerHandle}
         onToggle={() => { db.settings.tasksOpen = !open; if (open) Ui.taskEdit = null; Ui.commit() }}
         trailing={<span style={{ paddingRight: 8, flex: '0 0 auto' }}><AddTaskButton onClick={() => { if (!db.settings.tasksOpen) { db.settings.tasksOpen = true; Ui.commit() }; Ui.taskEdit = 'new' }} /></span>} />
       {headerExtra}
@@ -78,8 +78,9 @@ export function reopenTaskNow(task: Task, now: string): void {
 function AddTaskButton({ onClick }: { onClick: () => void }) {
   const t = DayTokens.of(AppStore.db.settings.dayView)
   return (
-    <button type="button" class="iconbtn" style={{ width: t.touch, height: t.touch }} aria-label={tr('add_to_do')} onClick={onClick}>
-      <PlusMark size={20} stroke={2.6} color="var(--acc)" />
+    // 14 dec (5): het plusje heeft een zichtbaar label "Taak toevoegen"
+    <button type="button" class="addtask" style={{ minHeight: t.touch }} data-testid="taak-toevoegen" onClick={onClick}>
+      <PlusMark size={18} stroke={2.6} color="var(--acc)" /><span>{tr('add_to_do')}</span>
     </button>
   )
 }

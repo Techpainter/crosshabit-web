@@ -40,6 +40,8 @@ export function SettingsScreen() {
           <DayPlannerCard />
           <FontCard />
           <SoundCard />
+          {/* 14 dec (Dag 5): de uitleg over slepen staat in Dag maar één keer; daarna hier */}
+          <SCard title={tr('day_help_title')} testId="dag-uitleg"><p class="scard-text" style={{ margin: 0 }}>{tr('tap_a_header_to_fold_or')}</p></SCard>
         </div>
       </Group>
       <Group title={tr('settings_group_notifications')} testId="groep-meldingen">
@@ -156,15 +158,16 @@ function DayPlannerCard() {
 }
 
 function FontCard() {
-  const s = AppStore.db.settings; const font = s.dayFont === 'standard' ? 'standard' : 'hand'
-  const size = DayTokens.of(s.dayView).nameSp * dayFontScale(font)
+  const s = AppStore.db.settings; const font = s.dayFont === 'hand' ? 'hand' : 'standard'
+  const base = DayTokens.of(s.dayView).nameSp; const size = base * dayFontScale(font)
   return (
     <SCard title={tr('day_planner_font')}>
       <PillGroup label={tr('day_planner_font')} testId="lettertype" value={font}
-        options={[{ value: 'hand', text: tr('font_handwritten'), testId: 'lettertype-hand' }, { value: 'standard', text: tr('font_standard'), testId: 'lettertype-standard' }]}
+        options={[{ value: 'standard', text: tr('font_standard'), testId: 'lettertype-standard' }, { value: 'hand', text: tr('font_handwritten'), testId: 'lettertype-hand' }]}
         onPick={v => { s.dayFont = v; Ui.commit() }} />
+      {/* 14 dec (6.2): vaste hoogte (die van de grootste variant), zodat de kaart niet korter of langer wordt bij het wisselen */}
       <div class="font-sample" data-testid="lettertype-voorbeeld" aria-hidden="true"
-        style={{ fontFamily: dayFontFamily(font), fontSize: size, fontWeight: font === 'hand' ? 600 : 400 }}>{tr('font_sample')}</div>
+        style={{ fontFamily: dayFontFamily(font), fontSize: size, fontWeight: font === 'hand' ? 600 : 400, height: Math.ceil(base * 1.25) + 12 }}>{tr('font_sample')}</div>
     </SCard>
   )
 }

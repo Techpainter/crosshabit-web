@@ -10,7 +10,7 @@ import { AppStore } from '../state'
 import { DayFonts } from '../core/model'
 import { tr } from '../core/i18n'
 import { Emoji } from '../core/emoji'
-import { CHECK, DayTokens, Feedback, IconSlot, SvgPaths, dayFontFamily, reducedMotion } from '../ui'
+import { CHECK, DayTokens, Feedback, IconSlot, SvgPaths, dayFontFamily, handCovers, reducedMotion } from '../ui'
 
 export type CardStyle = 'plain' | 'framed' | 'task' | 'archived'
 
@@ -124,7 +124,10 @@ export function CheckCard(pr: CheckCardProps) {
   const task = style === 'task' || style === 'archived'
   const fontSize = (task ? d.taskSp : d.nameSp) * DayFonts.scale(s.dayFont)
   const lineSp = fontSize + 4
-  const emojiSp = fontSize * d.iconFactor
+  // 14 dec: in Standaard met Groot zijn de iconen even groot als bij het handschrift (anders werden ze te klein)
+  const emojiSp = s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : fontSize * d.iconFactor
+  // 14 dec (4): kan het handschrift niet alle tekens tonen, dan staat het hele item in het standaardlettertype
+  const family = s.dayFont === DayFonts.HAND && !handCovers(name) ? dayFontFamily(DayFonts.STANDARD) : dayFontFamily(s.dayFont)
 
   // streep en sparkle: alleen na een tik bewegen, anders meteen in de goede stand
   const animate = useRef(false); const prev = useRef(done)
@@ -151,7 +154,8 @@ export function CheckCard(pr: CheckCardProps) {
   const cls = ['dcard', style, style !== 'plain' && 'box', pr.class].filter(Boolean).join(' ')
   const cardCss: JSX.CSSProperties = { ['--dvp' as string]: d.vpad + 'px', ...(tint ? { ['--dbg' as string]: tint } : {}),
     ...(style === 'plain' && tint ? { background: tint } : {}), ...pr.cardStyle }
-  const nameCss: JSX.CSSProperties = { fontFamily: dayFontFamily(s.dayFont), fontSize, lineHeight: `${lineSp}px`, color: done ? 'var(--muted)' : 'var(--ink)', fontWeight: bold ? 700 : 400 }
+  // 14 dec (5): afgevinkt blijft leesbaar: dezelfde tekstkleur, met een doorhaling
+  const nameCss: JSX.CSSProperties = { fontFamily: family, fontSize, lineHeight: `${lineSp}px`, color: 'var(--ink)', fontWeight: bold ? 700 : 400 }
   const nameInner = (
     <>
       <span ref={textRef}>{name}</span>
@@ -180,7 +184,7 @@ export function CheckCard(pr: CheckCardProps) {
   }
   return (
     <div class={cls} style={cardCss} data-testid="dag-kaart">
-      <IconSlot icon={icon} slot={iconSlot} sizeSp={emojiSp} emptyTag="dag-icoonvak" style={{ paddingRight: 6, opacity: done ? 0.55 : 1, boxSizing: 'content-box' }}>
+      <IconSlot icon={icon} slot={iconSlot} sizeSp={emojiSp} emptyTag="dag-icoonvak" style={{ paddingRight: 6, boxSizing: 'content-box' }}>
         <span data-testid="dag-icoon" style={{ fontSize: emojiSp, lineHeight: `${emojiSp}px`, whiteSpace: 'nowrap' }} aria-hidden="true">{Emoji.show(icon, '')}</span>
       </IconSlot>
       {onNameClick

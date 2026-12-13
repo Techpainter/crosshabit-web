@@ -34,3 +34,11 @@ describe('14 dec: wisselknop naar de laatst actieve persoon', () => {
     expect(Json.readV2(JSON.parse(JSON.stringify(o)))!.lastPersonId).toBeNull()
   })
 })
+
+import { handCovers } from '../ui/basics'
+describe('14 dec: handschrift en tekens', () => {
+  it('kent de tekens van de vijf talen; emoji tellen niet mee; een onbekend teken geeft false', () => {
+    expect(handCovers('Élan, garçon, Straße, niño ¿qué? ¡sí! naïef, Köln, œuvre 💪🏽')).toBe(true)
+    expect(handCovers('Łódź')).toBe(false)
+  })
+})

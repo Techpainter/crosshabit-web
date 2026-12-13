@@ -252,6 +252,27 @@ export const DayTokens = {
 /** CSS-lettertype van de dagplanning: "standard" = het lettertype van de rest van de app, anders handschrift (Caveat). */
 export function dayFontFamily(font: string): string { return font === 'standard' ? 'var(--font)' : 'var(--font-hand)' }
 
+/** 14 dec: tekens die het handschrift (Caveat) kan tonen, als codepuntbereiken (uit de cmap van public/fonts/caveat.ttf). */
+const HAND_RANGES: readonly [number, number][] = [[32, 126], [160, 255], [258, 258], [305, 305], [338, 339], [700, 700], [710, 710], [730, 730], [732, 732],
+  [768, 769], [771, 772], [776, 776], [803, 803], [8211, 8212], [8216, 8218], [8220, 8222], [8226, 8226], [8230, 8230], [8242, 8243], [8249, 8250],
+  [8260, 8260], [8308, 8308], [8364, 8364], [8482, 8482], [8722, 8722], [8725, 8725]]
+const handWarned = new Set<string>()
+/**
+ * Kan het handschrift alle tekens van [text] tonen? Emoji tellen niet mee (die komen altijd uit het emojilettertype). Zo niet, dan valt het
+ * hele item terug op het standaardlettertype (nooit midden in een woord) en komt er één keer een foutmelding in de console.
+ */
+export function handCovers(text: string): boolean {
+  for (const ch of text.normalize('NFC')) {
+    if (/[\p{Extended_Pictographic}\u200D\uFE0F\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}\s]/u.test(ch)) continue
+    const c = ch.codePointAt(0)!
+    if (!HAND_RANGES.some(([a, b]) => c >= a && c <= b)) {
+      if (!handWarned.has(text)) { handWarned.add(text); console.error('Handschrift mist teken U+' + c.toString(16).toUpperCase().padStart(4, '0') + ' in: ' + text) }
+      return false
+    }
+  }
+  return true
+}
+
 /**
  * 5.6.2: icoon vóór een naam in een lijst (Dag en Maand). [slot] = minstens één regel in de lijst heeft een icoon: dan krijgt elke
  * regel een vak van dezelfde breedte (één emoji in [sizeSp]), zodat alle namen op dezelfde x beginnen.
@@ -285,9 +306,10 @@ export function emojiWidth(sizeSp: number): number {
  * Kop met inklappijltje (Gepland, Ongepland, Taken en Archief; FoldHeader uit Tasks.kt). Rechts van de naam [badge].
  * Met [icon] alleen het icoon (de schermlezer zegt de naam). Een tik telt mee voor de uitleg in Dag (introAct).
  */
-export function FoldHeader({ title, badge, open, icon, badgeDesc = badge, onToggle, handle, class: c, style, trailing }: {
+export function FoldHeader({ title, badge, open, icon, badgeDesc = badge, onToggle, handle, class: c, style, trailing, day = false }: {
   title: string; badge: string; open: boolean; icon?: readonly string[]; badgeDesc?: string; onToggle: () => void
-  handle?: DragHandle; trailing?: ComponentChildren } & Cls) {
+  /** 14 dec: groepskop in Dag: in het handschrift als dat gekozen is (het aantal blijft altijd in het standaardlettertype). */
+  handle?: DragHandle; trailing?: ComponentChildren; day?: boolean } & Cls) {
   const t = DayTokens.of(AppStore.db.settings.dayView)
   return (
     <div class={cx('row', c)} style={style}>
@@ -295,8 +317,10 @@ export function FoldHeader({ title, badge, open, icon, badgeDesc = badge, onTogg
         onClick={() => { AppStore.introAct(); onToggle() }}>
         <span style={{ width: 22, color: 'var(--muted)', fontSize: 16, flex: '0 0 auto' }} aria-hidden="true">{open ? '▾' : '▸'}</span>
         {icon ? <SvgPaths paths={icon} size={24} color="var(--ink)" stroke={1.9} />
-          : <span class="ellipsis" role="heading" aria-level={2} style={{ color: 'var(--ink)', fontSize: t.headSp, fontWeight: 700, minWidth: 0 }}>{title}</span>}
-        {badge !== '' && <span style={{ color: 'var(--muted)', fontSize: 13, whiteSpace: 'pre', flex: '0 0 auto' }}>{'  ' + badge}</span>}
+          : <span class="ellipsis" role="heading" aria-level={2} style={day && AppStore.db.settings.dayFont === 'hand' && handCovers(title)
+            ? { color: 'var(--ink)', fontFamily: 'var(--font-hand)', fontSize: Math.round(t.headSp * 1.3), fontWeight: 700, minWidth: 0, lineHeight: 1.1 }
+            : { color: 'var(--ink)', fontSize: t.headSp, fontWeight: 700, minWidth: 0 }}>{title}</span>}
+        {badge !== '' && <span style={{ color: 'var(--muted)', fontSize: 13, whiteSpace: 'pre', flex: '0 0 auto', fontVariantNumeric: 'tabular-nums' }}>{'  ' + badge}</span>}
       </button>
       {trailing}
     </div>

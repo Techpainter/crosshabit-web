@@ -336,7 +336,7 @@ export class Settings {
   /** 5.5: "compact" of "large". */
   dayView = 'compact'
   /** "hand" of "standard". */
-  dayFont = 'hand'
+  dayFont = 'standard'                      // 14 dec: Standaard is de standaardwaarde (nieuwe installatie en reset)
   /** 5.5: aantal keer dat de app is geopend (uitleg in Dag alleen de eerste 5 openingen). */
   introOpens = 0
   /** 5.6: aantal sleep- of klapacties terwijl de uitleg er stond. */
@@ -375,7 +375,7 @@ export const DayFonts = {
   STANDARD: 'standard',
   scale(font: string): number { return font === DayFonts.STANDARD ? 0.76 : 1 },
   /** Oude keuzes ("serif" uit 5.5) worden het standaardlettertype; al het andere: handschrift. */
-  migrate(stored: string | null | undefined): string { return stored === DayFonts.STANDARD || stored === 'serif' ? DayFonts.STANDARD : DayFonts.HAND },
+  migrate(stored: string | null | undefined): string { return stored === DayFonts.HAND ? DayFonts.HAND : DayFonts.STANDARD },
 }
 
 /**
@@ -497,6 +497,8 @@ export class Db {
   static readonly INTRO_ACTS = 2
   /** 5.5: aantal app-openingen waarin de uitleg in Dag nog staat. */
   static readonly INTRO_OPENS = 5
+  /** 14 dec: de uitleg over slepen staat er alleen bij de eerste opening (daarna in Instellingen); INTRO_OPENS blijft voor Android-JSON. */
+  static readonly INTRO_SHOW = 1
   /** 5.8 (audit G4/G5): na zoveel dagen zonder export komt er een rustige herinnering. */
   static readonly EXPORT_DAYS = 30
 
