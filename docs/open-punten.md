@@ -10,7 +10,7 @@ Web 5.10 tot en met 5.15 zijn bewust nog niet naar Android gebracht: Rik bepaalt
 - het label "inschatting" bij geschatte dagen;
 - plakken van meerdere regels in het zoekveld van Habits en Inspiratie (`src/core/habitimport.ts`, `src/ui/importfield.tsx`).
 
-De Android-branches `release-5.8` en `release-5.9` zijn nog niet samengevoegd in `main`.
+Android `main` staat op 5.9 (`release-5.9` is samengevoegd). De releases 5.8 en 5.9 moeten nog met de hand op GitHub worden aangemaakt.
 
 ## Vragen die nog openstaan
 
