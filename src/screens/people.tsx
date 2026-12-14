@@ -6,6 +6,7 @@
 import type { ComponentChildren, JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
+import { isMultiLine } from '../core/habitimport'
 import type { Habit, Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { personMatches } from '../core/search'
@@ -42,7 +43,7 @@ export function PeopleScreen() {
   const onQuery = (v: string) => { setQuery(v) }
   const [searchFocused, setSearchFocused] = useState(false)
   const [showHint] = useState(() => DeviceHints.firstOpenings('hint-people', 1))   // eigen teller, los van die in Habits
-  const q = query.trim()
+  const q = isMultiLine(query) ? '' : query.trim()                     // fixes v3 (45): plakken van meer regels filtert niet
   const shown = db.sortedPersons(q === '' ? [...db.persons] : db.persons.filter(p => personMatches(p, q, db.lang)))
   // de volgorde komt uit het sorteermenu; 5.2: bij "Handmatig" (en niet tijdens zoeken) versleep je personen zelf
   const reorder = (from: number, to: number) => { if (AppStore.dbRaw.settings.personSort === 'manual' && q === '') { AppStore.dbRaw.movePerson(from, to); Ui.commit() } }
@@ -113,7 +114,7 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
   }
   return (
     <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_type_role_model')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
-      hits={res.hits} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words"
+      hits={res.hits} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
       onFocusChange={f => { onFocus(f); if (f) load() }}
       onAdd={h => { const m = res.hits.find(x => x.id === h.id)?.model; return m ? added(AppStore.dbRaw.addRoleModel(m.n, roleLine(m, AppStore.dbRaw.lang))) : null }}

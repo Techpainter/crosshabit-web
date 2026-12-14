@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { tr } from '../core/i18n'
 import { matchRange } from '../core/personsearch'
 import { Feedback, TextField } from '../ui'
+import { isMultiLine, runImport, type ImportMode } from '../ui/importfield'
 
 export interface AddHit { id: string; name: string; sub?: string | null; inList: boolean }
 
@@ -19,16 +20,22 @@ function Name({ name, query }: { name: string; query: string }) {
 }
 
 /** [onAdd]/[onCreate] geven de naam terug die is toegevoegd, of null (niets toegevoegd, bijv. een dubbele naam). */
-export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences' }: {
+export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode }: {
   query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
   onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
-  variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words' }) {
+  variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words'
+  /** fixes v3 (45): meerregelig plakken (gewoonten of personen). */
+  importMode?: ImportMode }) {
   const input = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
   const [mark, setMark] = useState(-1)
   const [live, setLive] = useState('')
-  const q = query.trim()
+  const multi = importMode != null && isMultiLine(query)
+  const q = multi ? '' : query.trim()
   const open = focused && q !== ''
+  // de melding hoort bij de tekst waarvoor hij gold; verandert de tekst, dan verdwijnt hij
+  const [errFor, setErrFor] = useState<{ text: string; msg: string } | null>(null)
+  const err = errFor != null && errFor.text === query ? errFor.msg : null
   const options = hits.length + (showAdd ? 1 : 0)
   useEffect(() => { setMark(-1) }, [q])
   useEffect(() => { if (live === '') return; const t = setTimeout(() => setLive(''), 2500); return () => clearTimeout(t) }, [live])
@@ -40,6 +47,11 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
   const add = (h: AddHit) => { if (h.inList) { setLive(tr('already_in_list')); return } after(onAdd(h)) }
   const create = () => after(onCreate(q))
   const onEnter = () => {
+    if (multi && importMode != null) {
+      const e = runImport(importMode, query)
+      if (e == null) { Feedback.haptic(); setQuery(''); input.current?.focus() } else { setErrFor({ text: query, msg: e }); setLive(e) }
+      return
+    }
     if (q === '') return
     if (mark >= 0 && mark < hits.length) { add(hits[mark]); return }
     if (mark === hits.length && showAdd) { create(); return }
@@ -59,7 +71,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
       {/* een te lange plaatshouder eindigt op "…" */}
       <style>{`[data-testid=${testId}] input { text-overflow: ellipsis; }`}</style>
       <div class="row searchadd-row" style={{ alignItems: 'flex-start' }}>
-        <TextField class="grow" value={query} onValue={setQuery} max={60} placeholder={placeholder} ariaLabel={placeholder}
+        <TextField class="grow" value={query} onValue={setQuery} max={importMode != null ? 20000 : 60} multiline={importMode != null} placeholder={placeholder} ariaLabel={placeholder}
           leading={leading} inputRef={input} clearable mic={placeholder} enterKey="done" onEnter={onEnter}
           onFocusChange={f => { setFocused(f); onFocusChange?.(f) }} focusMode="type" bg="var(--surface)" capitalize={capitalize} testId={testId}
           inputAttrs={{
@@ -68,6 +80,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
           } as Record<string, unknown>} />
         {icons}
       </div>
+      {err != null && <div class="import-err" role="alert" data-testid="import-fout">{err}</div>}
       <div class="suggest" data-open={open}>
         <div class="inner">
           <div class="suggest-box" data-testid={listId}>

@@ -156,12 +156,22 @@ export interface TextFieldProps {
   /** 5.8: extra attributen op het invoerveld (bijv. het combobox-patroon). */
   inputAttrs?: JSX.HTMLAttributes<HTMLInputElement>
   onKeyDown?: (e: KeyboardEvent) => void
+  /** fixes v3 (45): meerregelig (groeit mee tot ongeveer 6 regels). Enter = [onEnter], Shift+Enter = nieuwe regel, niets tijdens samenstellen (IME). */
+  multiline?: boolean
+}
+
+/** fixes v3 (45): hoogte van een meerregelig veld: 1 regel standaard, hoogstens ongeveer 6. */
+export function growArea(el: HTMLTextAreaElement | null) {
+  if (el == null) return
+  el.style.height = 'auto'; const lh = 24, pad = 32
+  el.style.height = Math.min(el.scrollHeight, lh * 6 + pad) + 'px'
+  el.style.overflowY = el.scrollHeight > lh * 6 + pad ? 'auto' : 'hidden'
 }
 
 /** Tekstveld met omlijning (OutlinedTextField): rand var(--line), met focus var(--acc); hoek 12. Eén regel. */
 export function TextField(pr: TextFieldProps) {
   const { secret = false, value, onValue, max = 60, label, placeholder, leading, trailing, mic, clearable = false, focusMode = 'keyboard', focusMargin, autoFocus,
-    inputRef, capitalize = 'sentences', enterKey, onEnter, onFocusChange, bg, radius = 12, ariaLabel, testId, class: c, style, inputAttrs, onKeyDown } = pr
+    inputRef, capitalize = 'sentences', enterKey, onEnter, onFocusChange, bg, radius = 12, ariaLabel, testId, class: c, style, inputAttrs, onKeyDown, multiline = false } = pr
   const [focus, setFocus] = useState(false)
   const box = useRef<HTMLDivElement>(null); const own = useRef<HTMLInputElement>(null)
   const setRef = (el: HTMLInputElement | null) => {
@@ -169,6 +179,7 @@ export function TextField(pr: TextFieldProps) {
     if (typeof inputRef === 'function') inputRef(el); else if (inputRef) (inputRef as { current: HTMLInputElement | null }).current = el
   }
   useEffect(() => { if (autoFocus) setTimeout(() => own.current?.focus(), 30) }, [])
+  useEffect(() => { if (multiline) growArea(own.current as unknown as HTMLTextAreaElement) }, [value, multiline])
   // 14 dec (1.1): na wissen of afsluiten keert het veld rustig terug naar waar het stond voordat het bij het typen omhoog schoof
   const typedFrom = useRef<number | null>(null)
   useEffect(() => {
@@ -179,14 +190,25 @@ export function TextField(pr: TextFieldProps) {
   const floated = label != null && (focus || value !== '')
   const micLabel = mic === true ? (label ?? placeholder ?? '') : typeof mic === 'string' ? mic : null
   const hasTrail = trailing != null || micLabel != null || (clearable && value !== '')
-  const cls = ['tf', focus && 'focus', floated && 'float', label != null && 'haslabel', leading != null && 'lead', hasTrail && 'trail', c].filter(Boolean).join(' ')
+  const cls = ['tf', multiline && 'multi', focus && 'focus', floated && 'float', label != null && 'haslabel', leading != null && 'lead', hasTrail && 'trail', c].filter(Boolean).join(' ')
   return (
     <div ref={box} class={cls} data-testid={testId} style={{ '--tf-bg': bg, borderRadius: radius, ...style } as JSX.CSSProperties}
       onPointerDown={e => { if (e.target === box.current) { e.preventDefault(); own.current?.focus() } }}>
       <fieldset aria-hidden="true"><legend>{label != null && <span>{label}</span>}</legend></fieldset>
       {leading != null && <span class="tf-lead">{leading}</span>}
       {label != null && <span class="tf-label">{label}</span>}
-      <input ref={setRef} value={value} placeholder={placeholder} aria-label={ariaLabel ?? label ?? placeholder} type={secret ? 'password' : 'text'}
+{multiline
+        ? <textarea ref={setRef as unknown as Ref<HTMLTextAreaElement>} rows={1} value={value} placeholder={placeholder} aria-label={ariaLabel ?? label ?? placeholder}
+        autocapitalize={secret || capitalize === 'none' ? 'off' : capitalize} autocomplete={secret ? 'new-password' : 'off'} autocorrect={secret || capitalize === 'words' ? 'off' : undefined}
+        enterkeyhint={enterKey} spellcheck={!secret && capitalize !== 'words'}
+        onInput={e => { const el = e.currentTarget as unknown as HTMLInputElement; const v = el.value.slice(0, max); growArea(e.currentTarget as HTMLTextAreaElement); if (v !== el.value) el.value = v; onValue(v)
+          // 13 dec (7.2): pas bij het typen het veld rustig in beeld brengen, en alleen als dat nodig is
+          if (focusMode === 'type' && box.current) { const b = box.current; if (typedFrom.current == null && v !== '') typedFrom.current = window.scrollY; requestAnimationFrame(() => revealIfHidden(b)) } }}
+        onFocus={() => { setFocus(true); onFocusChange?.(true); if (box.current) focusScroll(focusMode, box.current, focusMargin) }}
+        onBlur={() => { setFocus(false); onFocusChange?.(false) }}
+        {...(inputAttrs as Record<string, unknown>)}
+        onKeyDown={e => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.key === 'Enter') { if (e.shiftKey || e.isComposing) return; e.preventDefault(); if (onEnter) onEnter(); else if (enterKey === 'search' || enterKey === 'done') e.currentTarget.blur() } }} />
+        : <input ref={setRef} value={value} placeholder={placeholder} aria-label={ariaLabel ?? label ?? placeholder} type={secret ? 'password' : 'text'}
         autocapitalize={secret || capitalize === 'none' ? 'off' : capitalize} autocomplete={secret ? 'new-password' : 'off'} autocorrect={secret || capitalize === 'words' ? 'off' : undefined}
         enterkeyhint={enterKey} spellcheck={!secret && capitalize !== 'words'}
         onInput={e => { const el = e.currentTarget as HTMLInputElement; const v = el.value.replace(/\n/g, ' ').slice(0, max); if (v !== el.value) el.value = v; onValue(v)
@@ -195,7 +217,7 @@ export function TextField(pr: TextFieldProps) {
         onFocus={() => { setFocus(true); onFocusChange?.(true); if (box.current) focusScroll(focusMode, box.current, focusMargin) }}
         onBlur={() => { setFocus(false); onFocusChange?.(false) }}
         {...inputAttrs}
-        onKeyDown={e => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.key === 'Enter') { e.preventDefault(); if (onEnter) onEnter(); else if (enterKey === 'search' || enterKey === 'done') (e.currentTarget as HTMLInputElement).blur() } }} />
+        onKeyDown={e => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.key === 'Enter') { e.preventDefault(); if (onEnter) onEnter(); else if (enterKey === 'search' || enterKey === 'done') (e.currentTarget as HTMLInputElement).blur() } }} />}
       {hasTrail && (
         <span class="tf-trail">
           {clearable && value !== '' && <button type="button" class="iconbtn" style={{ width: 40, height: 40, color: 'var(--muted)', fontSize: 15 }} aria-label={tr('clear_search')}

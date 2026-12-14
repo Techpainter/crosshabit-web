@@ -10,6 +10,9 @@
 import { BG_DEFAULTS } from './backgrounds'
 import { I18n, LANG_KEYS, trl } from './i18n'
 import { OLD_GOALS, OLD_PEOPLE_1226 } from './oldgoals'
+import type { ImportOp, ParsedHabit } from './habitimport'
+/** fixes v3 (45): wat een import toevoegde (voor Ongedaan maken). */
+export interface ImportRecord { persons: string[]; habits: string[] }
 import { ALL_DAYS, HM_RE, addDaysKey, toMin, hmFromMin, validHm, weekday as weekdayOf, zonedEpoch, localZone, today as todayKey } from './dates'
 import {
   STD_CATEGORIES, STD_HABITS, STD_PEOPLE, STD_FOLDERS, PERSON_REC, PERSON_REC_1226, famousDays, OLD_ICONS_54, STD_SORT_KEYS, STD_SHORT_NAMES,
@@ -1340,6 +1343,58 @@ export class Db {
       goal: sh.hint.of(this.lang), folderId: NEW_FOLDER, icon: sh.emoji, active: false, days: new Set(), created: Date.now() })
     this.habits.push(h); this.settings.removedHabits.delete(sh.key); this.toTopOfUnsorted(h)
     return h
+  }
+  /* ---------------- fixes v3 (45): plakken ---------------- */
+
+  /**
+   * Habits-tab: alle gewoonten bovenaan in Ongesorteerd, in de volgorde van de tekst (de eerste bovenaan, ook bij sorteren op Nieuwste).
+   * Een naam die al in Habits staat (hoofdletterongevoelig) wordt geen tweede keer gemaakt, net als bij één habit toevoegen.
+   * Zonder dagen: elke dag; zonder tijd: geen vaste tijd. Geeft het record voor Ongedaan maken.
+   */
+  importHabits(items: readonly ParsedHabit[]): ImportRecord {
+    const rec: ImportRecord = { persons: [], habits: [] }
+    const seen = new Set(this.library().map(h => h.name(this.lang).trim().toLocaleLowerCase()))
+    const keep = items.filter(it => { const k = it.text.trim().toLocaleLowerCase(); if (k === '' || seen.has(k)) return false; seen.add(k); return true })
+    const now = Date.now()
+    for (let i = keep.length - 1; i >= 0; i--) {                           // achterstevoren naar boven: de eerste eindigt bovenaan
+      const it = keep[i]
+      const h = this.createHabit(it.text, it.time ?? null, it.days ? new Set(it.days) : ALL_DAYS, null)
+      h.created = now + (keep.length - 1 - i)                              // Nieuwste: de eerste regel is de nieuwste
+      this.toTopOfUnsorted(h); rec.habits.push(h.id)
+    }
+    rec.habits.reverse()
+    return rec
+  }
+  /**
+   * Inspiratie: nieuwe personen bovenaan in de volgorde van de tekst, bestaande personen (P7) krijgen de gewoonten achteraan.
+   * De gewoonten staan alleen bij de persoon (niet in Habits of Dag), precies zoals een habit die je bij een persoon typt.
+   */
+  importPersons(ops: readonly ImportOp[]): ImportRecord & { touched: number } {
+    const rec: ImportRecord = { persons: [], habits: [] }; let touched = 0
+    const now = Date.now(); const fresh: Person[] = []
+    ops.forEach((op, i) => {
+      let p = op.action === 'append' ? this.persons.find(x => x.name(this.lang).trim().toLocaleLowerCase() === op.name.trim().toLocaleLowerCase()) : undefined
+      if (p == null) {
+        // id met een aflopend tijdstip: bij sorteren op Nieuwste staat de eerste persoon uit de tekst bovenaan
+        const id = 'p' + (now + ops.length - i).toString(36) + Math.floor(Math.random() * 1_679_615).toString(36)
+        p = new Person(id, { customName: op.name.trim(), customLines: [], customEmoji: '' }); fresh.push(p); rec.persons.push(p.id)
+      }
+      const added = op.habits.filter(it => it.text.trim() !== '' && !p!.habitIds.some(x => this.habit(x)?.name(this.lang).trim().toLocaleLowerCase() === it.text.trim().toLocaleLowerCase()))
+      for (const it of added) {
+        const h = this.createHabit(it.text, it.time ?? null, it.days ? new Set(it.days) : ALL_DAYS, null, `person:${p.id}`); h.inLibrary = false
+        p.habitIds.push(h.id); rec.habits.push(h.id)
+      }
+      if (op.action === 'append' && !fresh.includes(p) && added.length > 0) touched++
+    })
+    this.persons.unshift(...fresh)
+    return { ...rec, touched }
+  }
+  /** Draait een import in één keer terug: nieuwe personen weg, toegevoegde gewoonten weg (ook bij bestaande personen). */
+  undoImport(rec: ImportRecord): void {
+    const hs = new Set(rec.habits), ps = new Set(rec.persons)
+    removeAll(this.persons, p => ps.has(p.id))
+    this.persons.forEach(p => removeAll(p.habitIds, id => hs.has(id)))
+    removeAll(this.habits, h => hs.has(h.id))
   }
   /** Nieuwe habit vanuit Habits: bovenaan in "Ongesorteerd" (nieuwste bovenaan). */
   createInInspiration(name: string, time: string | null, days: ReadonlySet<number>, categoryId: string | null): Habit {

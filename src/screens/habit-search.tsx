@@ -12,6 +12,7 @@ import { tr } from '../core/i18n'
 import { capitalizeFirst, norm, search, type Candidate } from '../core/personsearch'
 import { FilterButton } from '../ui'
 import { SearchAddBar } from './search-add'
+import { addHabitLine } from '../ui/importfield'
 
 /** Zoveel treffers in de dropdown (de stippellijn komt eronder). */
 export const HABIT_HITS = 4
@@ -36,6 +37,8 @@ export function HabitSearchBar({ query, setQuery, icons }: { query: string; setQ
       hits={res.hits.map(c => ({ id: c.id, name: c.name, inList: c.atPerson }))} showAdd={res.showAdd} addRowLabel={t => tr('add_habit_0', t)}
       leading={<FilterButton tabKey="insp" />} icons={icons}
       onAdd={c => { const d = AppStore.dbRaw; const h = c.id.startsWith('std:') ? d.addToLibrary(c.name, c.id.slice(4)) : null; return h ? done(h.name(d.lang)) : null }}
-      onCreate={t => { const d = AppStore.dbRaw; const name = capitalizeFirst(t); return d.addToLibrary(name) ? done(name) : null }} />
+      importMode="habits"
+      // fixes v3 (45): een getypte regel krijgt zijn tijd en dagen ("Lezen 21:00 ma-vr"), nooit overgeslagen
+      onCreate={t => addHabitLine(capitalizeFirst(t))} />
   )
 }
