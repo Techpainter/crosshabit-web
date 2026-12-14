@@ -63,7 +63,8 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
   }
 
   const chip = !isToday && (
-    <button type="button" class="todaychip" aria-label={tr('back_to_today')} onClick={() => go(now)}><span>↻</span></button>
+    // fixes K10: kalender met stip (terug naar vandaag), alleen als de dag niet vandaag is
+    <button type="button" class="todaychip" aria-label={tr('today')} title={tr('back_to_today')} data-testid="terug-vandaag" onClick={() => go(now)}><span><CalendarDot /></span></button>
   )
   return (
     <div ref={bar} class="datebar" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { drag.current.on = false }}>
@@ -80,5 +81,14 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
       <div ref={trail} class="datebar-trail">{trailing}</div>
       {!oneRow && <div class="datebar-chiprow">{chip}</div>}
     </div>
+  )
+}
+
+/** fixes K10: kalender met een stip, in dezelfde lijnstijl als de andere iconen. */
+function CalendarDot() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x={3} y={5} width={18} height={16} rx={3} /><path d="M3 10h18M8 3v4M16 3v4" /><circle cx={12} cy={15.5} r={1.8} fill="currentColor" stroke="none" />
+    </svg>
   )
 }

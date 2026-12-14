@@ -17,7 +17,7 @@ export type CardStyle = 'plain' | 'framed' | 'task' | 'archived'
 /* ---------------- stijl (eenmalig in <head>; ui.css is gedeeld) ---------------- */
 
 const CSS = `
-.dcard { display: flex; align-items: center; width: 100%; position: relative; padding: var(--dvp) 8px var(--dvp) 12px; }
+.dcard { display: flex; align-items: center; width: 100%; position: relative; overflow: hidden; padding: var(--dvp) 8px var(--dvp) 12px; }
 .dcard.box { border-radius: 12px; background: var(--dbg, var(--surface)); box-shadow: inset 0 0 0 1px var(--line); }
 .dcard.task { min-height: calc(48px + 2 * var(--dvp)); }
 .dname { flex: 1 1 0; min-width: 0; position: relative; padding: 2px 0; text-align: left; overflow-wrap: anywhere; display: block; }
@@ -136,7 +136,7 @@ export function CheckCard(pr: CheckCardProps) {
   useEffect(() => {
     if (prev.current === done) return
     prev.current = done
-    if (done) { goStrike(1, animate.current ? 300 : 0); if (animate.current) goSpark(1, 520, 0) }
+    if (done) { goStrike(1, animate.current ? 300 : 0); if (animate.current) goSpark(1, 400, 0) }
     else goStrike(0, animate.current ? 160 : 0)
   }, [done])
 
@@ -201,7 +201,7 @@ export function CheckCard(pr: CheckCardProps) {
 
 /** Subtiele sparkle om het vinkrondje: 8 streepjes die naar buiten lopen en vervagen ([s] = 0…1). */
 function Sparkle({ size, s }: { size: number; s: number }) {
-  const c = size / 2; const r1 = size * (0.62 + 0.25 * s); const r2 = r1 + 5 * (1 - s)
+  const c = size / 2; const r1 = size * (0.55 + 0.12 * s); const r2 = r1 + 4 * (1 - s)   // fixes K1: blijft binnen het tikvak en de kaart
   return (
     <svg class="dcheck-spark" width={size} height={size} style={{ left: 0, top: 0 }} aria-hidden="true">
       {Array.from({ length: 8 }, (_, k) => {

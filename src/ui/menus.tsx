@@ -245,7 +245,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   const desc = multi ? (count === 0 ? tr('all') : tr('filters_active_0', String(count))) : db.categoryName(on ? filter : null) ?? tr('all')
   return (
     <span style={{ display: 'inline-block', flex: '0 0 auto', position: 'relative' }}>
-      <button ref={ref} type="button" class="iconbtn" aria-haspopup={multi ? 'menu' : 'listbox'} aria-expanded={open} aria-label={tr('filter')} aria-description={desc}
+      <button ref={ref} type="button" class="iconbtn" aria-haspopup={multi ? 'menu' : 'listbox'} aria-expanded={open} aria-label={tr('filter')} title={tr('filter')} aria-description={desc}
         data-testid={'filter-' + tabKey} onClick={() => { setFit(fitFor(ref.current, multi ? Math.min(44 * rows + 2 * 28 + MENU_ROW + 8, 440) : choiceNeed(rows))); setOpen(true) }}>
         <SvgPaths paths={FILTER} size={22} color={on ? 'var(--acc)' : 'var(--muted)'} stroke={on ? 2.4 : 1.8} />
       </button>
@@ -324,7 +324,7 @@ export function SortIcon({ current, iconSize = 24, options = SORTS, def = 'new',
   return (
     <span style={{ display: 'inline-block', flex: '0 0 auto' }}>
       <button ref={ref} type="button" aria-haspopup="menu" aria-label={tr('sort') + sortLabel(current)}
-        title={caption}
+        title={caption ?? tr('sort').replace(/[:\s]+$/, '')}
         style={{ width, height: 44, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         onClick={() => { setFit(fitFor(ref.current, MENU_ROW * options.length, MENU_MIN, false)); setOpen(true) }}>
         <span style={{ position: 'relative', display: 'block', width: iconSize, height: iconSize }}>

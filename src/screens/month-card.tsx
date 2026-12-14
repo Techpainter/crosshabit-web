@@ -240,7 +240,7 @@ export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles
       style={{ transform: `scaleY(${dir})`, transformOrigin: `0px ${yBase}px`, transition: 'transform 380ms cubic-bezier(.34, 1.45, .64, 1)' }} />
   )
   return (
-    <button type="button" aria-label={label} aria-disabled={enabled ? undefined : 'true'} data-testid={testId}
+    <button type="button" aria-label={label} title={label} aria-disabled={enabled ? undefined : 'true'} data-testid={testId}
       onClick={() => { if (enabled) onClick() }}
       style={{ width, height: 44, borderRadius: width === 44 ? '50%' : 10, flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.35, cursor: enabled ? 'pointer' : 'default' }}>
       <svg width={w} height={hh} viewBox={`0 0 ${w} ${hh}`} fill="none" stroke="var(--ink)" stroke-width={2.2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>

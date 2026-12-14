@@ -41,7 +41,7 @@ export function PeopleScreen() {
   // fixes v3 (8): zoeken toont treffers, maar laat dichte personen dicht en open personen open
   const onQuery = (v: string) => { setQuery(v) }
   const [searchFocused, setSearchFocused] = useState(false)
-  const [showHint] = useState(() => DeviceHints.firstOpenings('hint-people'))   // eigen teller, los van die in Habits
+  const [showHint] = useState(() => DeviceHints.firstOpenings('hint-people', 1))   // eigen teller, los van die in Habits
   const q = query.trim()
   const shown = db.sortedPersons(q === '' ? [...db.persons] : db.persons.filter(p => personMatches(p, q, db.lang)))
   // de volgorde komt uit het sorteermenu; 5.2: bij "Handmatig" (en niet tijdens zoeken) versleep je personen zelf
@@ -333,8 +333,8 @@ function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: Dra
   return (
     <HabitRow h={h} handle={handle} bg="var(--bg)" showPlan={false} onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
-      // 5.6.1: tijd en dagen blijven altijd staan; staat de habit in Habits, dan rechts daarvan " · In Habits" (alleen een status, geen knop)
-      subline={[planLabel(h, db.lang), copy != null ? tr('in_habits') : ''].filter(x => x !== '').join(IN_HABITS_SEP)}
+      // fixes K6: één aanduiding; of de habit in Habits staat, toont alleen het icoon rechts (plus of vinkje)
+      subline={planLabel(h, db.lang)}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {
           const d = AppStore.dbRaw; const n = d.habits.length; HabitLinks.addToLibrary(d, h.id); Ui.commit()
@@ -344,9 +344,6 @@ function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: Dra
       } />
   )
 }
-
-/** Hetzelfde kleine middenpunt als tussen tijd en dagen (planLabel), niet het dikkere "•". */
-const IN_HABITS_SEP = ' · '
 
 /* ---------------- habit bewerken ---------------- */
 

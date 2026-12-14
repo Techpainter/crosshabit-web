@@ -115,21 +115,6 @@ function Header({ settingsOpen, onSettings, onDateChange }: { settingsOpen: bool
 
 /* ---------------- quote ---------------- */
 
-const quoteHeights = new Map<string, number>()
-/** Hoogte van de langste quote (met auteur) op deze breedte en in deze taal: wisselen laat niets verspringen. */
-function maxQuoteHeight(lang: string, width: number): number {
-  const key = `${lang}|${width}`; const known = quoteHeights.get(key); if (known != null) return known
-  const all = Quotes.all()
-  const box = document.createElement('div')
-  box.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${width - 32}px`
-  const q = document.createElement('div'); q.className = 'quote-text'
-  const by = document.createElement('div'); by.className = 'quote-by'
-  box.append(q, by); document.body.appendChild(box)
-  let most = 0
-  for (const x of all) { q.textContent = '“' + x.text(lang) + '”'; by.textContent = '— ' + x.by(lang); most = Math.max(most, box.offsetHeight) }
-  box.remove()
-  const h = most + 26; quoteHeights.set(key, h); return h
-}
 function epochDay(): number { const [y, m, d] = parseKey(today()); return Math.floor(Date.UTC(y, m - 1, d) / 86400000) }
 
 /** Quote van de dag, alleen als hij via de quoteknop aan staat (klapt open en dicht met dezelfde overgang, zonder na te veren). Een tik toont een andere quote. */
@@ -150,7 +135,9 @@ function QuoteBox() {
     if (e.target !== e.currentTarget || e.propertyName !== 'opacity') return
     if (phase === 'out') swap()
   }
-  const ref = useRef<HTMLDivElement>(null); const [h, setH] = useState<number | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  // fixes K2: de kaart is zo hoog als de quote (geen lege ruimte); bij wisselen gaat de hoogte vloeiend mee
+  const card = useRef<HTMLDivElement>(null); const lastH = useRef(0)
   const [mounted, setMounted] = useState(on)
   useEffect(() => { if (on) setMounted(true) }, [on])
   // 14 dec (5): pas een frame na het plaatsen openen, zodat openen dezelfde overgang krijgt als sluiten (spiegelbeeld)
@@ -162,11 +149,11 @@ function QuoteBox() {
     return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
   }, [on, mounted])
   useLayoutEffect(() => {
-    if (!mounted || !ref.current) return
-    const upd = () => { const w = ref.current?.clientWidth ?? 0; if (w > 0) setH(maxQuoteHeight(lang, w)) }
-    upd()
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; ro?.observe(ref.current); return () => { ro?.disconnect() }
-  }, [mounted, lang])
+    const el = card.current; if (!el) { lastH.current = 0; return }
+    const to = el.offsetHeight; const from = lastH.current; lastH.current = to
+    if (from > 0 && from !== to && !reducedMotion() && typeof el.animate === 'function')
+      el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 250, easing: 'cubic-bezier(.45, 0, .55, 1)' })
+  }, [idx, lang, mounted])
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]
   return (
@@ -175,7 +162,7 @@ function QuoteBox() {
       <div>
         <div ref={ref}>
           {mounted && (
-            <div class="quote" role="button" tabIndex={on ? 0 : -1} aria-live="polite" aria-description={tr('another_quote')} style={{ height: h ?? undefined }}
+            <div class="quote" role="button" tabIndex={on ? 0 : -1} aria-live="polite" aria-description={tr('another_quote')} ref={card}
               onClick={nextQuote} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote() } }}>
               <div class="quote-txt">
                 <div class={'quote-in ' + phase} onTransitionEnd={onFadeEnd}>
