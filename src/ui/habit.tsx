@@ -5,7 +5,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { AppStore } from '../state'
+import { AppStore, Ui } from '../state'
 import { ALL_DAYS, normTimes, suggestNextTime } from '../core/model'
 import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
@@ -60,10 +60,10 @@ export function Grip({ handle, onKey, label }: { handle: DragHandle; onKey?: (di
  * 14 dec (D3, tab Habits): met [grip] een handvat links (alleen dat sleept), met [onIcon] een icoonknop tussen handvat en tekst
  * (de icoonregel eronder vervalt), titel 15/600, Doel 13 en de planning op één regel met "+ vandaag" in een lichtgroene pil.
  */
-export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, trailing, class: c, style }: {
+export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, badge, trailing, class: c, style }: {
   h: Habit; handle?: DragHandle; grip?: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onIcon?: (e: string | null) => void
   bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
-  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties }) {
+  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; badge?: ComponentChildren; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties }) {
   const db = AppStore.db; const name = h.name(db.lang); const fill = bg ?? habitBg(h)
   const tab = grip != null || onIcon != null
   const plain = subline ?? (showPlan ? planLabel(h, db.lang) : null)
@@ -86,7 +86,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
         {/* punt F: naam en doel altijd volledig (geen afkappen); lange teksten lopen door op meer regels */}
         {h.goal != null && h.goal.trim() !== '' && <div data-testid="habit-doel" style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px', padding: tab ? '1px 0 0' : '3px 0', overflowWrap: 'anywhere' }}>{h.goal}</div>}
         {/* U1 (11 dec): het icoontje staat links onderin, op dezelfde regel als de dagen en tijden */}
-        {((line != null && line !== '') || small != null || planLine != null) && (
+        {((line != null && line !== '') || small != null || planLine != null || badge != null) && (
           <div class="row" style={{ paddingTop: tab ? 0 : 2, alignItems: 'center' }}>
             {small != null && <span aria-hidden="true" data-testid="habit-icoontje" style={{ fontSize: 16, lineHeight: '20px', paddingRight: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>{Emoji.show(small, '')}</span>}
             {line != null && line !== '' && <span data-testid={dayTag != null ? 'habit-infoline' : undefined}
@@ -99,6 +99,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
                 {planLine.text}{planLine.extra != null && <span class="today-pill" data-testid="vandaag-pil" style={planLine.text === "" ? { marginLeft: 0 } : undefined}>{planLine.extra}</span>}
               </button>
             )}
+            {badge}
           </div>
         )}
       </div>
@@ -258,3 +259,11 @@ export function EmojiSheet({ clearable = false, onDismiss, onPick }: { clearable
 }
 
 
+
+/** fixes v3 (37): label "Inschatting" naast de dagen; tikken toont een korte uitleg. */
+export function EstimateBadge() {
+  return (
+    <button type="button" class="estimate-badge" data-testid="inschatting" aria-label={tr('estimated_days') + '. ' + tr('estimated_days_hint')}
+      onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); void Ui.toast(tr('estimated_days_hint')) }}><span>{tr('estimated_days')}</span></button>
+  )
+}

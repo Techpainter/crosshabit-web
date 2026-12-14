@@ -13,7 +13,7 @@ import { HabitLinks } from '../core/links'
 import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, DeviceHints, EmojiButton, EmojiSheet, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, DeviceHints, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, LOCK, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -335,6 +335,7 @@ function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: Dra
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
       // fixes K6: één aanduiding; of de habit in Habits staat, toont alleen het icoon rechts (plus of vinkje)
       subline={planLabel(h, db.lang)}
+      badge={db.isEstimatedDays(h) ? <EstimateBadge /> : undefined}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {
           const d = AppStore.dbRaw; const n = d.habits.length; HabitLinks.addToLibrary(d, h.id); Ui.commit()

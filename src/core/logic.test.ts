@@ -344,13 +344,14 @@ describe('bibliotheek, sorteren, personen', () => {
   test('aanbevolenTijden_bijBekendePersonen', () => {
     const d = db()
     const of = (person: string, key: string) => d.persons.find(p => p.key === person)!.habitIds.map(id => d.habit(id)!).find(h => h.key === key)!
-    // 12-2026: alleen historisch onderbouwde dagen en tijden; de rest heeft geen dagen en geen tijd
-    expect(of('beethoven', 'p.beethoven.1').times).toEqual([]); expect(of('beethoven', 'p.beethoven.1').days).toEqual(set())
-    expect(of('beethoven', 'p.beethoven.4').times).toEqual(['05:00']); expect(of('beethoven', 'p.beethoven.4').days).toEqual(set())
-    expect(of('vangogh', 'p.vangogh.2').days).toEqual(set()); expect(of('monet', 'p.monet.3').times).toEqual([])
+    // fixes v3 (37): tijden uit 12-2026, dagen uit famous-days.json; p.dali.1 blijft zonder dagen
+    expect(of('beethoven', 'p.beethoven.1').times).toEqual([]); expect(of('beethoven', 'p.beethoven.1').days).toEqual(ALL_DAYS)
+    expect(of('beethoven', 'p.beethoven.4').times).toEqual(['05:00']); expect(of('beethoven', 'p.beethoven.4').days).toEqual(ALL_DAYS)
+    expect(of('vangogh', 'p.vangogh.2').days).toEqual(set(7)); expect(of('monet', 'p.monet.3').times).toEqual([])
     expect(of('monet', 'p.monet.1').days).toEqual(ALL_DAYS); expect(of('monet', 'p.monet.1').times).toEqual([])
     expect(of('gandhi', 'p.gandhi.3').days).toEqual(set(1)); expect(of('babbage', 'p.babbage.3').days).toEqual(set(6))
-    expect(of('kafka', 'p.kafka.3').times).toEqual(['22:30']); expect(of('kafka', 'p.kafka.3').days).toEqual(set())
+    expect(of('kafka', 'p.kafka.3').times).toEqual(['22:30']); expect(of('kafka', 'p.kafka.3').days).toEqual(ALL_DAYS)
+    expect(of('dali', 'p.dali.1').days).toEqual(set())
     expect(of('darwin', 'p.darwin.3').times).toEqual(['15:00']); expect(of('darwin', 'p.darwin.3').days).toEqual(ALL_DAYS)
     expect(d.library().find(h => h.key === 's06')!.times).toEqual([])
     expect(d.persons.filter(p => p.key != null).every(p => p.habitIds.every(id => d.habit(id)?.inLibrary === false))).toBe(true)

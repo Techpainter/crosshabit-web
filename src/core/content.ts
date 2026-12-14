@@ -4,6 +4,7 @@
  */
 import { Tr } from './i18n'
 import { ALL_DAYS } from './dates'
+import FAMOUS_DAYS_JSON from './famous-days.json'
 
 export class StdHabit {
   readonly key: string; readonly emoji: string; readonly name: Tr; readonly hint: Tr; readonly categoryKey: string
@@ -309,7 +310,7 @@ export const NO_DAYS: ReadonlySet<number> = new Set()
  * 12-2026: alleen historisch onderbouwde dagen en tijden (zie het commentaar bij STD_PEOPLE); anders [[], NO_DAYS].
  * Sleutel "habit@persoon" voor een gedeelde standaardhabit (nu niet meer in gebruik).
  */
-export const PERSON_REC: Record<string, [string[], ReadonlySet<number>]> = {
+export const PERSON_REC_1226: Record<string, [string[], ReadonlySet<number>]> = {
   "p.franklin.1": [["06:00"], ALL_DAYS],
   "p.franklin.5": [["12:00"], ALL_DAYS],
   "p.franklin.6": [["12:00"], ALL_DAYS],
@@ -532,3 +533,25 @@ export const STD_FOLDERS: StdFolder[] = [
 
 /** Standaardicoon van een persoon (ook als het toestel een gekozen emoji niet kan tonen). */
 export const DEFAULT_PERSON_ICON = "🌱"
+
+/* ---------------- fixes v3 (37): dagen van beroemde personen ---------------- */
+
+/**
+ * Zekerheid van de dagen per persoonshabit (bron: famous-days.json, nagelopen op 14 dec 2026; uitleg en bronnen in
+ * docs/beroemde-personen-dagen-inschatting.md). "documented" heeft altijd een sourceUrl; "likely" en "estimate" krijgen in de UI het
+ * label Inschatting. Een habit die niet in het bestand staat (p.dali.1) houdt geen dagen.
+ */
+export type DaysCertainty = 'documented' | 'likely' | 'estimate'
+export interface FamousDays { days: number[]; certainty: DaysCertainty; sources?: string[]; sourceUrl?: string }
+export const FAMOUS_DAYS: Readonly<Record<string, FamousDays>> = FAMOUS_DAYS_JSON as Record<string, FamousDays>
+export function famousDays(key: string | null | undefined): FamousDays | undefined {
+  return key != null && Object.prototype.hasOwnProperty.call(FAMOUS_DAYS, key) ? FAMOUS_DAYS[key] : undefined
+}
+
+/**
+ * Aanbevolen tijden en dagen voor de habits van bekende personen (1 = maandag … 7 = zondag): de tijden uit 12-2026 (PERSON_REC_1226),
+ * de dagen uit famous-days.json. Zonder regel in dat bestand blijven de dagen van 12-2026 staan.
+ */
+export const PERSON_REC: Record<string, [string[], ReadonlySet<number>]> = Object.fromEntries(Object.entries(PERSON_REC_1226).map(([k, [t, d]]) => {
+  const f = famousDays(k); return [k, [t, f != null ? new Set(f.days) : d]]
+}))

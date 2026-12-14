@@ -12,7 +12,7 @@ import { I18n, LANG_KEYS, trl } from './i18n'
 import { OLD_GOALS, OLD_PEOPLE_1226 } from './oldgoals'
 import { ALL_DAYS, HM_RE, addDaysKey, toMin, hmFromMin, validHm, weekday as weekdayOf, zonedEpoch, localZone, today as todayKey } from './dates'
 import {
-  STD_CATEGORIES, STD_HABITS, STD_PEOPLE, STD_FOLDERS, PERSON_REC, OLD_ICONS_54, STD_SORT_KEYS, STD_SHORT_NAMES,
+  STD_CATEGORIES, STD_HABITS, STD_PEOPLE, STD_FOLDERS, PERSON_REC, PERSON_REC_1226, famousDays, OLD_ICONS_54, STD_SORT_KEYS, STD_SHORT_NAMES,
   stdHabit, stdPerson, StdPerson,
 } from './content'
 import { HabitLinks } from './links'
@@ -368,6 +368,8 @@ export class Settings {
   bgImage: number = BG_DEFAULTS.image
   /** 12-2026: de inspiratiebibliotheek is eenmalig bijgewerkt (zie Db.migratePeople1226). */
   people1226 = false
+  /** fixes v3 (37): de dagen van de beroemde personen zijn eenmalig bijgewerkt uit famous-days.json (zie Db.migrateFamousDays). */
+  famousDays1412 = false
 }
 
 /** Lettertype van de dagplanning (DayFonts uit Ui.kt; alleen de pure delen). */
@@ -563,6 +565,7 @@ export class Db {
     // 4.9: de habits van een bekend persoon horen alleen bij die persoon; 5.4: een verwijderde standaardpersoon blijft weg
     for (const sp of STD_PEOPLE) if (!this.persons.some(p => p.key === sp.key) && !s.removedPeople.has(sp.key)) this.addStdPerson(sp)
     if (!s.people1226) this.migratePeople1226()
+    if (!s.famousDays1412) this.migrateFamousDays()
     if (!s.foldersSeeded) {           // eenmalig: standaardsuggesties ingeklapt in startmappen
       s.foldersSeeded = true
       for (const sf of STD_FOLDERS) if (!this.folders.some(f => f.key === sf.key)) {
@@ -683,6 +686,27 @@ export class Db {
       }
       p.habitIds.splice(0, p.habitIds.length, ...ordered, ...p.habitIds.filter(x => !ordered.includes(x)))
     }
+  }
+  /**
+   * fixes v3 (37), eenmalig: persoonshabits van een bekend persoon die nog precies de planning van 12-2026 hebben (zelfde tijden en dagen),
+   * krijgen de dagen uit famous-days.json. Wat de gebruiker zelf heeft aangepast, blijft staan.
+   */
+  private migrateFamousDays(): void {
+    this.settings.famousDays1412 = true
+    for (const p of this.persons) {
+      if (stdPerson(p.key) == null) continue
+      for (const id of p.habitIds) {
+        const h = this.habit(id); if (h == null || h.inLibrary || h.key == null) continue
+        const old = PERSON_REC_1226[h.key]; const f = famousDays(h.key); if (old == null || f == null) continue
+        if (h.times.join() === normTimes(old[0]).join() && sameSet(h.days, old[1])) h.days = new Set(f.days)
+      }
+    }
+  }
+  /** fixes v3 (37): staan bij deze persoonshabit nog de ingeschatte dagen (zekerheid likely of estimate)? Na zelf aanpassen niet meer. */
+  isEstimatedDays(h: Habit): boolean {
+    if (h.inLibrary) return false
+    const f = famousDays(h.key); if (f == null || f.certainty === 'documented') return false
+    return sameSet(h.days, new Set(f.days))
   }
   /** 5.5: standaardhabits waarvan het icoon nog het oude 5.4-icoon is, krijgen hun nieuwe icoon. */
   private migrateIcons55(): void {

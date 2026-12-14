@@ -117,7 +117,7 @@ export const Json = {
         // 5.8: alleen als ze gezet zijn, zodat een oudere export ongewijzigd terugkomt
         ...(s.lastExport > 0 ? { lastExport: s.lastExport } : {}), ...(s.exportNag > 0 ? { exportNag: s.exportNag } : {}),
         // 12-2026: alleen als hij aan staat (zoals emoji bij personen), zodat een Android-export ongewijzigd terugkomt; Android negeert onbekende sleutels
-        ...(s.people1226 ? { people1226: true } : {}),
+        ...(s.people1226 ? { people1226: true } : {}), ...(s.famousDays1412 ? { famousDays1412: true } : {}),
         // 11 dec: alleen als ze afwijken van de standaard
         ...(s.bgCards !== BG_DEFAULTS.cards ? { bgCards: s.bgCards } : {}), ...(s.bgImage !== BG_DEFAULTS.image ? { bgImage: s.bgImage } : {}),
       },
@@ -215,7 +215,7 @@ export const Json = {
       t.monthSort = MONTH_SORTS.includes(optString(s, 'monthSort', 'color')) ? optString(s, 'monthSort', 'color') : 'color'
       t.iconsSeeded = optBoolean(s, 'iconsSeeded'); t.pickedSeeded = optBoolean(s, 'pickedSeeded')
       for (const x of optArray(s, 'removedHabits') ?? []) { const v = toStr(x); if (stdHabit(v)) t.removedHabits.add(v) }
-      t.monthArchiveOpen = optBoolean(s, 'monthArchiveOpen'); t.people1226 = optBoolean(s, 'people1226')
+      t.monthArchiveOpen = optBoolean(s, 'monthArchiveOpen'); t.people1226 = optBoolean(s, 'people1226'); t.famousDays1412 = optBoolean(s, 'famousDays1412')
       t.bgCards = clampPct(optInt(s, 'bgCards', BG_DEFAULTS.cards), 0, BG_CARDS_MAX); t.bgImage = clampPct(optInt(s, 'bgImage', BG_DEFAULTS.image), 0, 100)
       for (const x of optArray(s, 'removedPeople') ?? []) { const v = toStr(x); if (stdPerson(v)) t.removedPeople.add(v) }
       const b = optArray(s, 'blocks'); if (b) d.setBlocks(b.map(x => toStr(x)))
