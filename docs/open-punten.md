@@ -4,7 +4,7 @@ Stand: web 5.15, Android 5.9.
 
 ## Android loopt achter op web
 
-Web 5.10 tot en met 5.15 zijn nog niet naar Android gebracht. Daarbij in elk geval:
+Web 5.10 tot en met 5.15 zijn bewust nog niet naar Android gebracht: Rik bepaalt welke onderdelen overgaan. De lijst van webcommits sinds Android 5.9: `git log --oneline 452435d..HEAD`. Daarbij in elk geval:
 
 - de migratie `famousDays1412`: nieuwe dagen voor de habits van beroemde personen (`src/core/famous-days.json`, `migrateFamousDays()` in `src/core/model.ts`);
 - het label "inschatting" bij geschatte dagen;
