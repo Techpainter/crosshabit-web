@@ -1,0 +1,54 @@
+# CrossHabit web: werkafspraken voor Claude
+
+CrossHabit is een rustige habit tracker. Deze repository is de webversie (PWA). De Android-app staat in `Techpainter/crosshabit`.
+Web loopt voor: web is versie 5.15, Android 5.9. Nieuwe functies komen eerst op web en daarna, na akkoord, op Android.
+
+Eigenaar: Rik (GitHub `Techpainter`). Vraag bij twijfel of iets verstandig is eerst aan hem voordat je verdergaat.
+
+## Techniek
+
+- Vite + Preact + TypeScript (strict) met `@preact/signals`. Geen andere UI-bibliotheken.
+- Opbouw en modules: zie `ARCHITECTURE.md`. Pure logica staat in `src/core/`, schermen in `src/screens/`, gedeelde onderdelen in `src/ui/`.
+- Alle gegevens staan in de browser (`localStorage`, sleutel `crosshabit`). Er is geen server.
+- Het exportformaat is hetzelfde als op Android; houd dat zo.
+
+## Bouwen, testen, publiceren
+
+```bash
+npm ci
+npx tsc -b
+npx vitest run
+npm run build
+```
+
+Publiceren na elke commit op `main`:
+
+```bash
+git push origin main
+scripts/deploy.sh
+git push origin gh-pages
+```
+
+`scripts/deploy.sh` bouwt, test en zet `dist/` als commit op de branch `gh-pages`. GitHub Pages publiceert die branch op https://techpainter.github.io/crosshabit-web/ (tot de overdracht nog op tkelder.github.io).
+
+## Regels
+
+- Eén commit per onderdeel van een briefing.
+- Elke nieuwe tekst in alle vijf talen: nl, en, de, fr, es (`src/i18n/*.json`).
+- Respecteer "minder beweging" (prefers-reduced-motion).
+- Geen klikanimaties of ripples.
+- Geen modelnamen of andere AI-kenmerken in commits, code of documentatie.
+- Teksten in de app: kort en duidelijk, zonder gedachtestreepjes.
+- Verander de versie in `package.json` en `WEB_VERSION` in `src/screens/settings-parts.tsx` bij een nieuwe versie.
+
+## Werkwijze en verslag
+
+- Noem na elk onderdeel wat er veranderd is en welke tests echt gedraaid zijn.
+- Claim geen browserfix die niet in die browser getest is. In een cloudsessie is alleen Chromium beschikbaar (Playwright); Safari, Firefox en echte telefoons niet.
+- Wijk je af van een briefing, zeg dat dan en waarom.
+
+## Achtergrond
+
+- Alle eerdere briefings staan in `docs/briefings/`, op datum. De laatste is `2026-12-14-crosshabit-web-fixes-claude-code4.md`.
+- Open punten bij de overdracht staan in `docs/open-punten.md`.
+- De bronnen voor de dagen van beroemde personen staan in `docs/beroemde-personen-dagen-inschatting.md`.

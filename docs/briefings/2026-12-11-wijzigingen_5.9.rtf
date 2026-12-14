@@ -1,0 +1,499 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2761
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww13380\viewh17020\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 Er is een bug in Firefox binnen Mac OS, waardoor een beige vlak bovenin te zien was, heel kort.\
+Titel \'91Sound when crossing out\'92 in instellingen moet eindigen met een punt.\
+Geluid van het afvinken moet ook te horen zijn in de maand tab.\
+Verwijder de drie stippeltjes rechts van de categori\'ebn.\
+\
+\
+# Briefing 14: Inspiratie, kaart New role model boven de zoekrij (5.4.8)\
+\
+## Doel\
+Bovenaan het tabblad Inspiratie staat een vaste kaart om een persoon toe te voegen. De kaart staat boven de zoekrij. Opslaan gebeurt met Enter in het veld Name of Description, of met het vinkje in het veld Description. Er is geen aparte opslagknop en geen annuleerknop.\
+\
+## Volgorde\
+Web eerst. Android pas na goedkeuring van de webversie.\
+\
+## Stap 0\
+1. Zoek het huidige formulier voor een nieuwe persoon (Name, Role, Confirm, Cancel) en de plus-knop in de zoekrij. Noteer de sleutels van alle teksten.\
+2. Controleer het persoonsmodel: bestaat het veld role, en is het nullable? Ontbreekt het veld, stoppen en melden. Een schemawijziging is niet toegestaan.\
+3. Zoek de bestaande icoonkiezer. Hergebruik die. Niet opnieuw bouwen.\
+4. Controleer of er al een controle op dubbele persoonsnamen bestaat.\
+Lever de bevindingen mee, v\'f3\'f3r de eerste wijziging.\
+\
+## Gedrag\
+\
+### Plaatsing\
+- De kaart staat bovenaan het tabblad Inspiratie, boven de zoekrij.\
+- De zoekrij bestaat uit het zoekveld Search people, de in- en uitklapknop en de sorteerknop, rechts. Die blijven zoals ze zijn.\
+- De groene plus-knop vervalt. De zoekbalk neemt de vrijgekomen breedte in.\
+- De kaart is altijd zichtbaar, ook zonder personen.\
+\
+### Kaart New role model\
+- Titel linksboven in de kaart: `person_new_title`.\
+- Rij van links naar rechts:\
+  - Het icoon binnen het veld Name, links (rond, 36 dp). Tikken opent de bestaande icoonkiezer. Het gekozen icoon wordt met de persoon opgeslagen.\
+  - Het veld Name: label "Name" (zwevend), placeholder "Name".\
+  - Daaronder het veld Description: label "Description", placeholder "Description". Dit veld slaat op in het bestaande veld `role`.\
+  - Rechts in het veld Description: het groene vinkje (`person_save`, tapdoel 48 dp).\
+- Standaardicoon: het persoonsicoon.\
+\
+### Opslaan\
+- Enter in het veld Name slaat de persoon op.\
+- Enter in het veld Description slaat de persoon op.\
+- Tikken op het vinkje slaat de persoon op.\
+- Opslaan is alleen mogelijk als het veld Name een niet-lege naam bevat (zonder spaties aan de randen). Het vinkje is anders uitgeschakeld, en Enter doet dan niets.\
+- Een omschrijving is niet verplicht. Een persoon zonder omschrijving mag worden opgeslagen.\
+- Een dubbele naam (hoofdletterongevoelig, na trimmen) wordt niet opgeslagen. Het vinkje is dan uitgeschakeld en onder het veld Name staat `person_name_duplicate`.\
+- Na opslaan: de persoon verschijnt in de lijst, de velden Name en Description zijn leeg, het icoon wordt teruggezet op het standaardicoon, en de focus staat weer in Name.\
+\
+### Geen annuleerknop\
+- Er is geen annuleerknop. Niets wordt opgeslagen tot Enter of het vinkje, dus er is geen bevestiging nodig.\
+\
+### Toegankelijkheid\
+- Het vinkje heeft de contentDescription `person_save_description`.\
+- Het icoon heeft de contentDescription `person_icon_pick_description`.\
+- De volgorde van de focus is: Name, Description, vinkje.\
+\
+## Teksten (in alle ondersteunde talen)\
+- `person_new_title`: "New role model" (Engels), "Nieuw rolmodel" (Nederlands)\
+- `person_name_label`: "Name" / "Naam"\
+- `person_description_label`: "Description" / "Omschrijving"\
+- `person_save_description`: "Save person" / "Persoon opslaan"\
+- `person_icon_pick_description`: "Choose icon" / "Icoon kiezen"\
+- `person_name_duplicate`: "A person with this name already exists" / "Er bestaat al een persoon met die naam"\
+\
+## Aannames (controleer en pas aan waar nodig)\
+- De kaart staat boven de zoekrij.\
+- Name is verplicht, Description is optioneel.\
+- Enter in Name slaat op, ook als Description leeg is.\
+- Er is geen annuleerknop.\
+- Het veld Description slaat op in het bestaande veld `role`.\
+\
+## Tests\
+1. De kaart staat bovenaan het tabblad, boven de zoekrij, ook zonder personen.\
+2. Naam invullen, Enter: de persoon wordt opgeslagen, de velden zijn leeg, de focus staat in Name.\
+3. Naam invullen, omschrijving invullen, Enter in Description: de persoon wordt opgeslagen met de omschrijving in `role`.\
+4. Enter in Name met lege naam: er gebeurt niets.\
+5. Lege naam: het vinkje is uitgeschakeld. Zodra er een naam is, is het actief.\
+6. Naam die al bestaat, ook in andere hoofdletters ("anna" bij "Anna"): het vinkje is uitgeschakeld en de helpertekst verschijnt.\
+7. Omschrijving leeg, naam ingevuld: opslaan is mogelijk, met Enter en met het vinkje.\
+8. Icoon tikken: de icoonkiezer opent. Het gekozen icoon staat na opslaan bij de persoon.\
+9. De zoekrij heeft geen plus-knop meer. De in- en uitklapknop en de sorteerknop staan rechts, en beide werken.\
+10. Op 360 dp: icoon, velden en vinkje passen zonder af te knippen. Het vinkje en het icoon hebben een tapdoel van minimaal 48 dp.\
+11. TalkBack leest het vinkje als "Persoon opslaan" en het icoon als "Icoon kiezen".\
+12. Labels en tekst in de kaart halen minimaal 4,5:1 contrast, in licht en donker.\
+13. Web: de tab-volgorde is Name, Description, vinkje. Enter in Name en Description werkt zoals hierboven.\
+14. Bestaande personen met een rol tonen die rol nu als omschrijving, zonder dat data verloren gaat.\
+15. Alle teksten staan in alle ondersteunde talen. Geen fallback naar een andere taal.\
+\
+\
+\
+# Briefing 16: Maand-tab, kalender in de compacte opzet met mapkleur (5.4.10)\
+\
+## Doel\
+De kalender per habit krijgt de compacte opzet uit de mockup crosshabit-mockup-tidy-inbox-kalender.png. Een afgevinkt vakje krijgt de kleur van de map waar de habit in zit. Habits zonder map krijgen de fallback-kleur Hindeloopen blauw (#4E677D), dezelfde kleur als de bevestig-knoppen.\
+\
+Deze briefing vervangt in briefing 15 de maten en de kleuren van het kalenderraster. De legenda, de toegankelijkheid en de statussen blijven zoals beschreven, behalve waar hieronder anders staat.\
+\
+## Volgorde\
+Web eerst. Android pas na goedkeuring van de webversie.\
+\
+## Stap 0\
+1. Controleer of een map een kleurveld heeft. Ontbreekt het, dan stoppen en melden. Een schemawijziging is niet toegestaan.\
+2. Controleer of een habit precies \'e9\'e9n map heeft. Een habit zonder map (Unsorted) gebruikt de fallback-kleur.\
+3. Lees de kleuren van de mappen uit. Controleer per kleur het contrast van witte en van inkt-tekst (#2b2620). Een kleur die met geen van beide 4,5:1 haalt, wordt niet als vulling gebruikt. Meld die kleur in het overzicht.\
+4. Controleer de theme-token van de kleur van de bevestig-knoppen. Heeft die exact de waarde #4E677D? Zo niet, dan stoppen en de werkelijke waarde melden. Gebruik in dat geval de token uit het thema, niet de waarde in deze briefing.\
+5. Zoek waar Hindeloopen blauw nu in de kalender wordt gebruikt. Na deze briefing komt die kleur in de kalender alleen nog voor als fallback-kleur.\
+\
+## Maten\
+- Vakjes: 26 dp breed, 24 dp hoog (web: 26 px en 24 px), met 3 dp ruimte ertussen.\
+- Dagnummers: 12 sp (web: 0,75 rem). De mockup gebruikt 11 px; 12 sp is de ondergrens.\
+- Weekdagafkortingen: 10 sp, met hoofdletter, volgens briefing 4.\
+- Het raster is 7 kolommen en past op 360 dp zonder af te snijden.\
+- De kaart staat in het tabblad Maand. De legenda staat \'e9\'e9n keer boven de kaart.\
+\
+## Kleuren en contrast\
+\
+Alle paren zijn gemeten. De eisen zijn: tekst minimaal 4,5:1, vormen en randen die de status aangeven minimaal 3:1.\
+\
+| Gebruik | Kleur | Tegen | Ratio | Eis |\
+|---|---|---|---|---|\
+| Tekst in afgevinkt vakje (fallback) | #ffffff | #4E677D | 5,9:1 | 4,5:1 |\
+| Rand niet afgevinkt | #6f6a60 | #fffdf8 | 5,3:1 | 3:1 |\
+| Ring vandaag | #3f7a6b | #fffdf8 | 4,9:1 | 3:1 |\
+| Komend-rand (50% opacity) | rgba(43,38,32,0.5) | #fffdf8 | 3,05:1 | 3:1 |\
+| Cijfer toekomst, niet gepland | #6b6356 | #fffdf8 | 5,8:1 | 4,5:1 |\
+| Legenda en kaartkop (secundaire tekst) | #5a5247 | #f1ebe1 en #e4dccd | 6,5:1 en 5,6:1 | 4,5:1 |\
+\
+De kleur #7a7266 wordt voor deze teksten niet meer gebruikt: die haalt 4,0:1 op de beige achtergrond.\
+\
+## Statussen\
+\
+Afgevinkt:\
+- Vulling: de kleur van de map van de habit.\
+- Tekst: wit of inkt (#2b2620), welke van de twee het hoogste contrast geeft. Minimaal 4,5:1.\
+- Habit zonder map: vulling `calendar_done_fallback` (#4E677D), met witte tekst.\
+- De kleur wordt gebruikt zoals hij is. Geen verdonkering of verlichting.\
+- Bij wijziging van de mapkleur krijgen alle afgevinkte vakjes van de habits in die map direct de nieuwe kleur. De kleur hoort bij de map, niet bij de dag.\
+\
+Niet afgevinkt (verleden, gepland):\
+- Holle vorm, rand van 1,2 dp in #6f6a60, geen vulling.\
+- Cijfer in #2b2620.\
+\
+Komend (toekomst, gepland):\
+- Gestippelde rand van 1,2 dp in rgba(43,38,32,0.5). Alleen de rand is transparant.\
+- Cijfer volledig in #2b2620.\
+\
+Niet gepland, verleden:\
+- Alleen het cijfer, in #2b2620.\
+\
+Niet gepland, toekomst:\
+- Alleen het cijfer, in #6b6356.\
+\
+Vandaag:\
+- Ring van 2 dp in #3f7a6b rond het vakje, ook als het vakje afgevinkt of niet afgevinkt is.\
+\
+Dagen buiten de maand: lege cel.\
+\
+## Legenda\
+- Drie items: "Afgevinkt" (`month_legend_done`), "Niet afgevinkt" (`month_legend_missed`), "Komend" (`month_legend_upcoming`).\
+- De stip bij "Afgevinkt" heeft de fallback-kleur. Er is geen legenda per map.\
+- De mapnaam staat in de beschrijving van elke cel (zie toegankelijkheid), niet in de legenda.\
+- De legenda-tekst gebruikt #5a5247.\
+\
+## Toegankelijkheid\
+- Elke cel heeft een beschrijving, bijvoorbeeld "11 december, afgevinkt, map Werk", "4 december, niet afgevinkt" of "14 december, komend".\
+- Web: het raster is een `<table>` met `<th scope="col">` voor de weekdagen.\
+- Android: elke cel heeft een `contentDescription` met dezelfde tekst.\
+- De status is niet alleen kleur: afgevinkt is gevuld, niet afgevinkt is hol, komend is gestippeld, en vandaag heeft een ring.\
+\
+## Hindeloopen blauw\
+- Hindeloopen blauw (dezelfde kleur als bevestig buttons) wordt in de kalender alleen gebruikt als fallback-kleur voor afgevinkte habits zonder map.\
+- Verder blijft het beschikbaar voor acties, zoals "Bevestig" en "Opslaan". Deze briefing wijzigt die acties niet.\
+\
+## Aannames (controleer en pas aan waar nodig)\
+- De fallback-kleur is hindeloopen blauw. Stap 0, punt 4 controleert of dat gelijk is aan de knopkleur in de app.\
+- Bij een wijziging van de mapkleur verandert ook de kleur van oude afgevinkte dagen. Dat sluit aan bij "de kleur hoort bij de map".\
+- De tekst in het afgevinkte vakje kiest automatisch wit of inkt.\
+\
+## Tests\
+1. Afgevinkte dag van een habit in een map met kleur X: de vulling is X.\
+\
+\
+\
+\
+\
+\
+# Briefing 17: Diverse fixes en aanpassingen (5.4.11)\
+\
+## Doel\
+Negen losse punten uit de test van 5.4.x. Elk punt heeft een eigen sectie met probleem, gewenst gedrag, stappen en tests.\
+\
+Deze briefing vervangt delen van eerdere briefings:\
+- Briefing 13: de datumkiezer bij terugzetten vervalt (punt 1).\
+- Briefing 7: het \uc0\u8943 -menu is nog zichtbaar en moet weg (punt 8).\
+- Briefing 15 en 16: de kalenderopzet en de mapkleur worden hier uitgevoerd (punten 3 en 4).\
+\
+## Volgorde\
+Web eerst. Android pas na goedkeuring van de webversie. De punten mogen in deze volgorde worden gebouwd: 2, 1, 8, 6, 5, 3, 4, 7, 9. Punt 2 eerst, omdat het de lijstweergave raakt waar andere punten op steunen.\
+\
+## Open vragen (beantwoord v\'f3\'f3r de start van het betreffende punt)\
+1. **Punt 7 (geluid in Maand):** kan een habit in de Maand-tab worden afgevinkt? Briefing 10 zegt dat de cellen niet klikbaar zijn. Als afvinken daar niet bestaat, vervalt punt 7.\
+2. **Punt 6 (titel met punt):** alleen de titel "Sound when crossing out", of alle titels in Instellingen? Graag omschrijvingen een punt.\
+3. **Punt 3 (mapkleur):** de kleur is de map waar de habit op het moment van kijken in zit. Een verplaatsing naar een andere map verandert de kleur van alle afgevinkte dagen van die habit. Klopt dat? Dat klopt.\
+\
+---\
+\
+## 1. To-do's: terugzetten vanuit archief en ongedaan maken vanuit Gedaan\
+\
+**Probleem:** in het archief zit een datumveld ("Terugzetten als gedaan op") waarmee een to-do naar een eerdere dag wordt gezet. Dat is te veel stappen voor een simpele handeling. Ook ontbreekt een manier om een afgeronde to-do uit Gedaan weer open te zetten. \'91Restore to a da\'92y veld moet weg uit To do\'92s, zorg dat ze gelijk weer op vandaag komen zonder tijd als je ze restored.\
+\
+**Gewenst gedrag:**\
+\
+A. Terugzetten vanuit het archief\
+- Het datumveld en de datumkiezer vervallen volledig.\
+- Tikken op "Terugzetten" zet de to-do **open op de lijst To-do's van vandaag**. Hij staat dan niet in Gedaan en is klaar om opnieuw af te vinken.\
+- De knop is altijd beschikbaar. Er is geen uitgeschakelde toestand.\
+- Was de to-do vandaag al afgerond, dan wordt die afronding van vandaag verwijderd, net als bij ongedaan maken (zie B). De regel van vandaag in het archief verdwijnt dan ook.\
+- Het originele archief-item blijft staan. Afrondingen van eerdere dagen blijven in het archief staan.\
+\
+B. Ongedaan maken vanuit de groep Gedaan\
+- Tikken op een to-do in Gedaan opent de optie "Terug naar To-do's". Geen bevestiging nodig.\
+- Effect: de afronding van vandaag wordt verwijderd, en de to-do staat weer open in To-do's van vandaag.\
+- Alleen de afronding van vandaag verdwijnt. Eerdere afrondingen in het archief blijven staan.\
+\
+C. Algemeen\
+- Teruggezette to-do's hebben nooit een tijd. Het tijdveld is niet zichtbaar en wordt niet opgeslagen.\
+- Open to-do's verschijnen niet in Gedaan, en afgeronde to-do's verschijnen niet in To-do's.\
+- Afrondingen tellen niet mee in de Maand-tab.\
+\
+**Stappen:**\
+1. Zoek de datumkiezer in het archief en verwijder die.\
+2. Verwijder de sleutels `archive_restore_title` en `archive_restore_already`. Die worden niet meer gebruikt.\
+3. Verwijder de logica die bij terugzetten een nieuwe afronding aanmaakt.\
+4. Gebruik voor terugzetten vanuit het archief dezelfde functie als voor ongedaan maken vanuit Gedaan. Maak geen aparte logica.\
+5. Voeg de optie "Terug naar To-do's" toe aan to-do-items in Gedaan (sleutel `todo_undo_done`, in alle talen).\
+6. Controleer dat een to-do zonder tijd wordt opgeslagen. Zo niet: stoppen en melden.\
+\
+**Tests:**\
+1. Afronden op dag 1. Op dag 2 terugzetten vanuit het archief: de to-do staat open in To-do's van dag 2, niet in Gedaan, en is opnieuw af te vinken.\
+2. Terugzetten van een to-do die vandaag al in Gedaan staat: de to-do verschijnt open in To-do's, verdwijnt uit Gedaan, en de regel van vandaag verdwijnt uit het archief.\
+3. Eerdere afrondingen (van andere dagen) blijven in het archief staan na terugzetten.\
+4. Terugzetten is altijd beschikbaar, ook als de to-do vandaag al open staat. Er is geen uitgeschakelde knop en geen melding.\
+5. Ongedaan maken vanuit Gedaan: de to-do staat weer open in To-do's van vandaag en kan opnieuw worden afgevinkt.\
+6. Na ongedaan maken is de afronding van vandaag weg uit het archief, en eerdere regels blijven staan.\
+7. Terugzetten en ongedaan maken geven hetzelfde resultaat, met dezelfde logica.\
+8. Er is geen datumkiezer en geen tijdveld zichtbaar in het archief of in To-do's.\
+\
+---\
+\
+## 2. Geest-balk bij verplaatsen (bug)\
+\
+**Probleem:** wanneer een habitbalk van de ene groep naar een groep boven hem verplaatst, is de balk kort te zien onderaan de lijst. Dat gebeurt terwijl de balk daar niet hoort te staan.\
+\
+**Waarschijnlijke oorzaak:** de rij wordt tijdens de animatie in de lijst \'e9n in de animatielaag getekend, of de animatielaag houdt een kopie vast die na afloop niet wordt opgeruimd. Een andere mogelijkheid is dat de startpositie van de animatie wordt bepaald door het einde van de lijst.\
+\
+**Gewenst gedrag:**\
+- Een rij bestaat tijdens de animatie maar \'e9\'e9n keer in de weergave.\
+- De animatielaag toont de rij als overlay. De lijst zelf toont geen kopie.\
+- De startpositie van een verplaatsing is de vorige positie van de rij in de lijst, nooit het einde van de lijst.\
+- Na elke verplaatsing controleren dat er geen rij buiten de lijst zichtbaar is.\
+\
+**Stappen:**\
+1. Zoek hoe rijen worden gerenderd. Controleer of elke rij een stabiele id heeft die niet verandert bij verplaatsen. Ontbreekt die: stoppen en melden.\
+2. Zoek de animatielaag en controleer of die na elke verplaatsing wordt opgeruimd.\
+3. Controleer of de startpositie van de animatie uit de lijst komt.\
+\
+**Tests:**\
+1. Op een 60 fps-opname: verplaats een habit van een lagere groep naar een hogere groep. Geen enkele kopie zichtbaar onderaan de lijst.\
+2. Herhaal 20 keer achter elkaar. Geen blijvende of tijdelijke kopie.\
+3. Test dezelfde handeling op Firefox, Chrome en Safari (web) en op Android.\
+4. Verplaats een habit van boven naar onder: de animatie blijft correct.\
+\
+---\
+\
+## 3. Maand-tab: afgevinkte dagen in de kleur van de map\
+\
+**Gewenst gedrag:**\
+- Een afgevinkte dag krijgt de kleur van de map waar de habit **op dat moment** in zit.\
+- Verplaatst de habit naar een andere map, dan krijgen alle afgevinkte dagen van die habit direct de nieuwe kleur.\
+- Een habit zonder map krijgt de fallback-kleur #4E677D (`calendar_done_fallback`), met witte tekst.\
+\
+De kleurtabel, het contrast en de statussen staan in briefing 16. Deze punt voert briefing 16 uit. Alle tests van briefing 16 over de kleuren (1 t/m 4 en 9) gelden hier.\
+\
+**Stappen:**\
+1. Zoek waar de kleur van de afgevinkte vakjes nu wordt bepaald.\
+2. Koppel de kleur aan de map van de habit, niet aan de dag of aan een opslag van de kleur.\
+3. Controleer contrast: wit of inkt, welke het hoogste contrast geeft, en minimaal 4,5:1.\
+\
+**Tests:**\
+1. Habit in map Werk (terracotta): afgevinkte dagen zijn terracotta.\
+2. Habit zonder map: afgevinkte dagen zijn #4E677D met witte tekst.\
+3. Habit naar een andere map: alle afgevinkte dagen krijgen direct de nieuwe kleur.\
+4. Contrast van de tekst in elk afgevinkt vakje is gemeten en minimaal 4,5:1.\
+\
+---\
+\
+## 4. Maand-tab compacter\
+\
+**Probleem:** de maand neemt te veel ruimte in op het scherm.\
+\
+**Gewenst gedrag:**\
+- De kalender per habit gebruikt de compacte opzet uit briefing 15 en 16: vakjes van 26 dp breed en 24 dp hoog, met 3 dp ruimte ertussen.\
+- Dagnummers 12 sp (web 0,75 rem). Weekdagafkortingen 10 sp.\
+- De kaarten hebben 8 dp binnenmarge. Er is geen extra lege ruimte tussen kaarten dan 8 dp.\
+- De samenvatting en de formule staan in \'e9\'e9n regel van 12 sp. Op 360 dp mag die in twee regels breken.\
+- De overzichtsstrook uit de mockup valt buiten deze briefing. Dat is een aparte keuze.\
+\
+**Stappen:**\
+1. Meet de huidige hoogte van \'e9\'e9n kaart met kalender. Noteer het getal.\
+2. Pas de maten aan en meet opnieuw.\
+\
+**Tests:**\
+1. Gemeten hoogte van \'e9\'e9n kaart met kalender is niet meer dan 260 dp.\
+2. De vakjes zijn 26 \'d7 24 dp (web 26 \'d7 24 px), met 3 dp ruimte.\
+3. Het raster past op 360 dp, met 7 kolommen en zonder afsnijden.\
+4. De samenvatting en de formule staan samen in maximaal twee regels.\
+\
+---\
+\
+## 5. Firefox op macOS: beige balk bovenin (kort zichtbaar)\
+\
+**Probleem:** in Firefox op macOS verschijnt kort een beige vlak bovenin de pagina, vlak na het laden.\
+\
+**Stappen (onderzoek eerst):**\
+1. Controleer of de achtergrondkleur op `html` en `body` is ingesteld. Ontbreekt die, dan is de pagina kort wit of leeg, en de beige balk komt van de header die al wel getekend is.\
+2. Controleer of er een `theme-color`-meta-tag is, en welke waarde die heeft.\
+3. Controleer of de bovenste balk (header) een `position: sticky` of `fixed` heeft die v\'f3\'f3r de styling wordt getekend.\
+\
+**Gewenst gedrag:**\
+- `html` en `body` krijgen de achtergrondkleur van de app, in lichte en donkere modus.\
+- `theme-color` heeft dezelfde kleur als de achtergrond.\
+- De header heeft dezelfde achtergrond als de pagina, zodat er geen zichtbaar verschil is tijdens het laden.\
+\
+**Tests:**\
+1. Firefox macOS: herlaad de app 10 keer. Er verschijnt geen beige vlak bovenin.\
+2. Dezelfde test in de donkere modus.\
+3. Regressie: Safari en Chrome laden zoals voorheen.\
+\
+---\
+\
+## 6. Titel "Sound when crossing out" eindigt op een punt\
+\
+**Gewenst gedrag:**\
+- De titel wordt "Sound when crossing out." (met punt).\
+- De vertaling krijgt eveneens een punt aan het eind.\
+- Open vraag 2 bepaalt of alle titels in Instellingen een punt krijgen. Tot die tijd verandert alleen deze titel.\
+\
+**Tests:**\
+1. De titel eindigt op een punt in alle ondersteunde talen.\
+2. De andere titels in Instellingen zijn niet gewijzigd, tenzij open vraag 2 anders beslist.\
+\
+---\
+\
+## 7. Geluid bij afvinken ook in de Maand-tab\
+\
+**Alleen van toepassing als open vraag 1 bevestigt dat afvinken in de Maand-tab bestaat.**\
+\
+**Gewenst gedrag:**\
+- Het afvinken in de Maand-tab speelt hetzelfde geluid als in de Dag-tab.\
+- Dezelfde schakelaar, "Sound when crossing out.", bepaalt of het geluid speelt.\
+- Geen nieuw geluid, geen aparte schakelaar.\
+\
+**Stappen:**\
+1. Zoek waar het geluid nu wordt afgespeeld.\
+2. Plaats die aanroep in de gedeelde afvinkfunctie, zodat beide tabs dezelfde functie gebruiken.\
+\
+**Tests:**\
+1. Afvinken in de Dag-tab: het geluid speelt.\
+2. Afvinken in de Maand-tab: hetzelfde geluid speelt.\
+3. Schakelaar uit: geen geluid in beide tabs.\
+\
+---\
+\
+## 8. Drie stippen bij categorie\'ebn verwijderen\
+\
+**Probleem:** rechts van elke categorie staat nog het \uc0\u8943 -menu. Dat hoort volgens briefing 7 niet meer te bestaan.\
+\
+**Gewenst gedrag:**\
+- Het \uc0\u8943 -menu verdwijnt volledig.\
+- Bewerken en Verwijderen zijn alleen bereikbaar via vegen, zoals in briefing 7.\
+- Dezelfde acties zijn beschikbaar als TalkBack-acties.\
+\
+**Stappen:**\
+1. Verwijder de \uc0\u8943 -knop en het bijbehorende menu.\
+2. Controleer dat de veeg-acties en de TalkBack-acties bestaan. Ontbreken ze: eerst bouwen volgens briefing 7.\
+\
+**Tests:**\
+1. Rechts van een categorie is geen \uc0\u8943  meer zichtbaar.\
+2. Vegen naar links of rechts toont Bewerken en Verwijderen.\
+3. TalkBack: Bewerken en Verwijderen zijn bereikbaar als toegankelijkheidsacties.\
+\
+---\
+\
+## 9. Nieuw persoon: dezelfde animatie als een habit in Vandaag\
+\
+**Gewenst gedrag:**\
+- Wanneer een persoon wordt opgeslagen (briefing 14), verschijnt die in de lijst met **dezelfde animatie** als een habit die in de Dag-tab onder Vandaag verschijnt.\
+- De nieuwe persoon verschijnt op de plek die de huidige sortering aangeeft. Standaard is dat bovenaan de lijst met eigen personen. Dat is een aanname, te bevestigen.\
+\
+**Stappen:**\
+1. Zoek de bestaande verschijn-animatie van een habit in de Dag-tab. Hergebruik die component.\
+2. Bouw geen nieuwe animatie.\
+\
+**Tests:**\
+1. Persoon opslaan: de persoon verschijnt met dezelfde animatie als een habit in Vandaag.\
+2. De persoon staat na de animatie \'e9\'e9n keer in de lijst (geen kopie, zie punt 2).\
+3. Op een 60 fps-opname: geen rij verspringt buiten de animatie.\
+\
+---\
+\
+## Overzicht van tests\
+\
+| Punt | Onderwerp | Aantal tests |\
+|---|---|---|\
+| 1 | To-do's terugzetten naar vandaag | 5 |\
+| 2 | Geest-balk bij verplaatsen | 4 |\
+| 3 | Mapkleur in Maand | 4 |\
+| 4 | Maand compacter | 4 |\
+| 5 | Firefox macOS | 3 |\
+| 6 | Titel met punt | 2 |\
+| 7 | Geluid in Maand (indien van toepassing) | 3 |\
+| 8 | \uc0\u8943 -menu verwijderen | 3 |\
+| 9 | Animatie nieuw persoon | 3 |\
+\
+## Oplevering\
+Per punt: de gewijzigde bestanden, een samenvatting van maximaal vijf zinnen, de testresultaten als ja/nee, en wat je niet hebt kunnen testen. Bij punt 2 en 5: de oorzaak zoals gevonden, niet alleen het resultaat. Sluit af met een overzicht en versie 5.4.11.\
+\
+\
+\
+\
+## 2. Vandaag-lijst: plus, min en dagen-tekst\
+\
+**Doel:** de lijst van Vandaag is snel te bedienen, en je ziet per habit welke dagen zijn ingesteld. Met de knoppen in de lijst wijzig je alleen wat er vandaag gebeurt. De weekplanning verandert alleen in het bewerkscherm.\
+\
+**Gewenst gedrag:**\
+\
+A. Plus en min (alleen voor vandaag)\
+- De knop kijkt alleen naar \'e9\'e9n ding: staat de habit vandaag in de lijst?\
+  - Staat de habit wel in Vandaag, dan is de knop een min. Tikken haalt de habit uit vandaag.\
+  - Staat de habit niet in Vandaag, dan is de knop een plus. Tikken voegt de habit toe aan vandaag.\
+- Een vaste dag die vandaag is, zorgt dus voor een min, niet voor een plus.\
+- Na elke actie verschijnt een snackbar met de actie "Ongedaan". De snackbar blijft minimaal 4 seconden staan. Tikken op "Ongedaan" zet de vorige situatie terug, op dezelfde plek in de lijst.\
+- De min is niet beschikbaar voor een habit die vandaag in Gedaan staat. Daarvoor geldt het bestaande "Terug naar To-do's" of afvinken ongedaan.\
+- De plus en de min staan op dezelfde plek als nu.\
+\
+B. Dagen-tekst onder de habitnaam\
+- Onder de naam van elke habit in Vandaag staat \'e9\'e9n regel met de planning.\
+- De tekst volgt deze regels:\
+  - Alleen vaste weekdagen: "Ma \'b7 Wo \'b7 Vr" (de afkortingen volgen de locale, met hoofdletter).\
+  - Vaste weekdagen plus een eenmalige extra dag (vandaag, via de plus): "Ma \'b7 Wo \'b7 Vr + vandaag".\
+  - Alle dagen: "Elke dag". Met een eenmalige extra dag: "Elke dag" (er is niets extra's toe te voegen).\
+  - Alleen eenmalig, zonder vaste dagen (via de plus): "Alleen vandaag".\
+  - Niet gepland en niet in Vandaag: de regel staat er niet.\
+- De regel is klein (12 sp, web 0,75 rem) en in de tekstkleur #5a5247.\
+- Tikken op de regel opent het bewerkscherm, zodat vaste dagen daar kunnen worden gewijzigd.\
+\
+C. Wat de knoppen wel en niet doen\
+- Plus en min wijzigen nooit de vaste weekdagen of tijden van een habit.\
+- Vaste dagen en tijden wijzig je alleen in het bewerkscherm.\
+\
+**Stappen:**\
+1. Controleer hoe het datamodel eenmalige planningen en overslagen opslaat. Kan een overslag voor \'e9\'e9n datum niet zonder schemawijziging, dan stoppen en melden.\
+2. Plus: voeg voor een habit zonder dagen of met vaste dagen een eenmalige planning voor vandaag toe. De vaste dagen blijven ongewijzigd.\
+3. Min bij een eenmalige habit: verwijder de eenmalige planning van vandaag. De habit blijft "Niet gepland" in de bibliotheek, of met zijn vaste dagen.\
+4. Min bij een habit met vaste dagen: sla een overslag voor vandaag op. Wijzig de weekdagen niet.\
+5. Ongedaan: herstel de eenmalige planning of de overslag van vandaag.\
+6. Dagen-tekst: toon de regel onder de habitnaam op basis van het datamodel. Geen extra opslag nodig.\
+7. Teksten in alle ondersteunde talen: `habit_removed_today` ("Verwijderd uit vandaag"), `habit_undo` ("Ongedaan"), `habit_added_today` ("Toegevoegd aan vandaag"), `habit_planned_once` ("Alleen vandaag"), `habit_planned_every_day` ("Elke dag"), `habit_planned_extra_today` ("+ vandaag"), `habit_add_today_description` ("Voeg toe aan vandaag"), `habit_remove_today_description` ("Verwijder uit vandaag").\
+\
+**Tests:**\
+1. Habit zonder dagen, plus tikken: de habit staat in Vandaag, de regel zegt "Alleen vandaag", en het bewerkscherm opent niet.\
+2. Morgen staat die habit niet in Vandaag.\
+3. Min tikken op de eenmalige habit: de habit verdwijnt uit Vandaag, en de weekdagen blijven leeg.\
+4. Habit met vaste dagen, min tikken: de habit verdwijnt uit Vandaag, de weekdagen zijn ongewijzigd, en morgen staat hij er weer in.\
+5. "Ongedaan" in de snackbar zet de habit terug op dezelfde plek.\
+6. Na het sluiten en heropenen van de app blijft de verwijdering of overslag bewaard.\
+7. Habit met vaste dagen Ma/Wo/Vr, op een dinsdag plus tikken: de regel toont "Ma \'b7 Wo \'b7 Vr + vandaag". Op maandag staat de min en de regel toont "Ma \'b7 Wo \'b7 Vr".\
+8. Habit met vaste dagen, op een vaste dag: er verschijnt geen plus, alleen een min.\
+9. Habit met vaste dagen die vandaag is verwijderd (min): de plus verschijnt, en tikken haalt de overslag weg.\
+10. Tikken op de dagen-regel opent het bewerkscherm.\
+11. Een habit die vandaag in Gedaan staat, heeft geen min.\
+12. Op 360 dp past de knop, de naam en de dagen-regel zonder af te knippen.\
+13. Plus en min staan op dezelfde plek, en het icoon wisselt op basis van de status van vandaag.\
+\
+\
+\'91Gedaan\'92 groep moet sleepbaar zijn en niet via een \'91\'85\'92 knop van plek veranderd worden.\
+\
+## Animatie in daglijst:\
+Als de \'91gedaan\'92 groep bovenin zit en je drukt op het vinkje om het terug naar gepland of ongepland te zetten moet de habit op de plek waar het stond animeren en verdwijnen en niet onderaan die groep.\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 Nieuw persoon moet op dezelfde geanimeerde manier op de lijst toegevoegd worden zoals een habit in het dag overzicht verschijnt in \'91vandaag\'92.\
+Een habit balk die uit een groep verdwijnt en bovenaan in de lijst zit is even onderaan de lijst te zien als het naar boven verhuist wanneer de groep waar het terug naartoe gaat erboven zit. Het is een bug dat de habit balk dan steeds even onderaan te zien is ook al stond het daar niet.\
+Als todo\'92s afgevinkt worden en \'91gedaan\'92 groep erboven staat moet de to-do netjes onderaan aansluiten i.p.v. midden in de lijst achter de geplande habits}
