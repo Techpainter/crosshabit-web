@@ -77,7 +77,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const marked = tab ? db.scheduledOn(h, now) && !(h.times.length > 0 ? h.times : [null]).some(t => db.isChecked(h.id, now, t)) : h.active
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill,
-      border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...rowHandle?.style }}>
+      border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '2.5px solid transparent', ...rowHandle?.style }}>
       {grip != null && <Grip handle={grip.handle} onKey={grip.onKey} />}
       {/* fixes v3 (20): het icoon is alleen een icoon (geen rondje, tikken doet niets); kiezen gaat via Bewerken */}
       {onIcon != null && <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>}

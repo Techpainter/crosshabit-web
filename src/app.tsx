@@ -139,14 +139,16 @@ function QuoteBox() {
   const [idx, setIdx] = useState(() => Quotes.ofDay(all.length, epochDay()))
   // 5.8 (punt 16): eerst de huidige quote helemaal uitfaden, pas daarna de volgende infaden (nooit twee tegelijk zichtbaar)
   const [phase, setPhase] = useState<'shown' | 'out' | 'in'>('shown')
+  const swap = () => { setIdx(i => Quotes.next(all.length, i)); setPhase('in'); requestAnimationFrame(() => requestAnimationFrame(() => setPhase('shown'))) }
+  // fixes 44: elke tik geeft een nieuwe quote; een tik tijdens het uitfaden wisselt meteen (geen tik gaat verloren)
   const nextQuote = () => {
-    if (phase === 'out') return
     if (reducedMotion()) { setIdx(i => Quotes.next(all.length, i)); return }
+    if (phase === 'out') { swap(); return }
     setPhase('out')
   }
   const onFadeEnd = (e: TransitionEvent) => {
     if (e.target !== e.currentTarget || e.propertyName !== 'opacity') return
-    if (phase === 'out') { setIdx(i => Quotes.next(all.length, i)); setPhase('in'); requestAnimationFrame(() => requestAnimationFrame(() => setPhase('shown'))) }
+    if (phase === 'out') swap()
   }
   const ref = useRef<HTMLDivElement>(null); const [h, setH] = useState<number | null>(null)
   const [mounted, setMounted] = useState(on)

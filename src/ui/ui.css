@@ -86,7 +86,7 @@ svg { display: block; }
 .datepill > span { display: block; border-radius: 999px; background: var(--date-bg); padding: 4px 14px; color: var(--ink); font-weight: 700;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .todaychip { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.todaychip > span { width: 32px; height: 32px; border-radius: 50%; background: var(--chip-bg); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent);
+.todaychip > span { width: 32px; height: 32px; border-radius: 50%; background: var(--chip-bg);
   display: flex; align-items: center; justify-content: center; color: var(--chip-text); font-size: 16px; font-weight: 600; letter-spacing: 0; }
 .iconbtn { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .hidden-picker { position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px; border: 0; padding: 0; left: 50%; top: 40%; }
@@ -144,7 +144,7 @@ svg { display: block; }
 .confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
 
 /* ---------- bouwstenen ---------- */
-.card { width: 100%; margin-bottom: 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); padding: 10px 12px; position: relative; overflow: hidden; }
+.card { width: 100%; margin-bottom: 8px; border-radius: 12px; background: var(--surface); padding: 10px 12px; position: relative; overflow: hidden; }
 .card.accent { padding-left: 15px; }
 .card.accent::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--acc); }
 .btn { min-height: 48px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; color: var(--ink);
@@ -336,7 +336,7 @@ svg { display: block; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--acc); animation: spin .8s linear infinite; flex: 0 0 auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
-.export-reminder { margin: 4px 0 10px; padding: 10px 12px 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.export-reminder { margin: 4px 0 10px; padding: 10px 12px 4px; border-radius: 12px; background: var(--surface); }
 /* 5.8: tijd van een to-do rechts in de rij */
 .tasktime { flex: 0 0 auto; padding: 0 6px 0 8px; font-family: var(--te-font, inherit); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 /* 5.8 (punt 18): kalender op de plek van de tik */
@@ -458,7 +458,7 @@ svg { display: block; }
 
 /* ---------- 5.9: instellingen ---------- */
 .settings-title { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: 0; margin: 6px 2px 12px; color: var(--ink); }
-.scard { width: 100%; margin-bottom: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); padding: 16px; }
+.scard { width: 100%; margin-bottom: 12px; border-radius: 18px; background: var(--surface); padding: 16px; }
 .scard-title { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--ink); margin: 0 0 4px; letter-spacing: 0; }
 .scard-title.danger { color: var(--remove); }
 .scard-text { color: var(--muted); font-size: 14px; line-height: 20px; margin: 0 0 12px; }
@@ -596,7 +596,7 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 .month-hidden button { display: inline-block; padding: 12px 4px; margin: -12px -4px; white-space: nowrap; color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 /* Briefing 13: archief van to-do's (één regel per afronding) */
 .archive-list { list-style: none; margin: 0; padding: 0 0 6px; }
-.archive-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.archive-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 6px; border-radius: 12px; background: var(--surface); }
 .archive-name { color: var(--ink); font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
 .archive-date { color: var(--muted); font-size: 13px; line-height: 18px; }
 .archive-empty { margin: 0; padding: 4px 4px 10px; color: var(--muted); font-size: 14px; line-height: 20px; }
