@@ -54,6 +54,20 @@ function lum(c: RGB): number {
   return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
 }
 function ratio(a: RGB, b: RGB): number { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+/**
+ * fixes v3 (13): tekstkleur op een vlak: zwart of wit, wat het meeste contrast geeft (relatieve luminantie, WCAG).
+ * Met de vaste scrim (SCRIM_ALPHA) onder tekst op een foto blijft het contrast altijd minstens 4,5 : 1.
+ */
+export function textOn(background: string): '#000000' | '#FFFFFF' {
+  return contrastRatio(background, '#000000') >= contrastRatio(background, '#FFFFFF') ? '#000000' : '#FFFFFF'
+}
+/** Dekking van de egale scrim onder tekst die direct op een achtergrondfoto staat. */
+export const SCRIM_ALPHA = 0.85
+/** Mengsel van [top] met dekking [a] over [under] ("#RRGGBB"). */
+export function over(top: string, a: number, under: string): string {
+  const t = parseHex(top)!, u = parseHex(under)!
+  return toHex([0, 1, 2].map(i => t[i] * a + u[i] * (1 - a)) as RGB)
+}
 /** Contrastverhouding volgens WCAG tussen twee "#RRGGBB"-kleuren. */
 export function contrastRatio(a: string, b: string): number { return ratio(parseHex(a)!, parseHex(b)!) }
 

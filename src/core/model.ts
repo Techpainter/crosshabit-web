@@ -594,14 +594,15 @@ export class Db {
     this.recommend(h, personKey); this.habits.push(h)
     return h
   }
-  private addStdPerson(sp: StdPerson): Person {
+  private addStdPerson(sp: StdPerson, front = false): Person {
     const ids: string[] = []
     for (const k of sp.habitKeys) {
       const id = this.habits.find(h => h.key === k && !h.inLibrary && !this.persons.some(p => p.habitIds.includes(h.id)))?.id ?? this.newStdPersonHabit(k, sp.key)?.id
       if (id != null) ids.push(id)
     }
-    const pid = this.person(Db.stdPersonId(sp.key)) == null ? Db.stdPersonId(sp.key) : newId('p')
-    const p = new Person(pid, { key: sp.key, habitIds: ids }); this.persons.push(p)
+    // fixes v3 (18): een persoon die je zelf (terug)haalt, krijgt een nieuwe id (sorteren op Nieuwste) en komt vooraan
+    const pid = !front && this.person(Db.stdPersonId(sp.key)) == null ? Db.stdPersonId(sp.key) : newId('p')
+    const p = new Person(pid, { key: sp.key, habitIds: ids }); if (front) this.persons.unshift(p); else this.persons.push(p)
     return p
   }
   /**
@@ -1308,11 +1309,12 @@ export class Db {
     const sh = stdKey != null ? stdHabit(stdKey) : undefined
     const n = sh ? sh.name.of(this.lang) : name.trim()
     if (n === '' || this.library().some(h => eqIgnoreCase(h.name(this.lang).trim(), n))) return null
-    if (!sh) return this.createHabit(n, null, new Set(), null)
+    // fixes v3 (21): nieuwe habits komen bovenaan in Ongesorteerd, en die map gaat open
+    if (!sh) { const c = this.createHabit(n, null, new Set(), null); this.toTopOfUnsorted(c); return c }
     const id = this.habit(Db.stdHabitId(sh.key)) == null ? Db.stdHabitId(sh.key) : newId()
     const h = new Habit(id, { key: sh.key, categoryId: this.categories.find(c => c.key === sh.categoryKey)?.id ?? null, source: 'standard', inLibrary: true,
       goal: sh.hint.of(this.lang), folderId: NEW_FOLDER, icon: sh.emoji, active: false, days: new Set(), created: Date.now() })
-    this.habits.push(h); this.settings.removedHabits.delete(sh.key)
+    this.habits.push(h); this.settings.removedHabits.delete(sh.key); this.toTopOfUnsorted(h)
     return h
   }
   /** Nieuwe habit vanuit Habits: bovenaan in "Ongesorteerd" (nieuwste bovenaan). */
@@ -1459,10 +1461,10 @@ export class Db {
     const n = name.trim(); if (n === '') return null
     if (this.persons.some(p => p.name(this.lang).trim().toLocaleLowerCase() === n.toLocaleLowerCase())) return null
     const sp = STD_PEOPLE.find(x => x.name.toLocaleLowerCase() === n.toLocaleLowerCase())
-    if (sp && !this.persons.some(p => p.key === sp.key)) { this.settings.removedPeople.delete(sp.key); return this.addStdPerson(sp) }
+    if (sp && !this.persons.some(p => p.key === sp.key)) { this.settings.removedPeople.delete(sp.key); return this.addStdPerson(sp, true) }
     const p = new Person(newId('p'), { customName: n, customLines: [], customEmoji: '' })
     const a = about.trim(); if (a !== '') p.customAbout = a
-    this.persons.push(p); return p
+    this.persons.unshift(p); return p                                     // fixes v3 (18): nieuwe personen bovenaan
   }
   /** Alleen naam en rol (inline bewerken). Standaardteksten van een bekende persoon blijven vertaalbaar. */
   setPersonNameAndRole(id: string, name: string, about: string): void {

@@ -567,14 +567,16 @@ button.fchip { cursor: pointer; }
 .mlegend-status .lg.missed { border: 1.5px solid var(--muted); }
 .mlegend-status .lg.upcoming { border: 1.5px dashed var(--muted); }
 .mlegend-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
-/* 7.1: tekst direct op een achtergrondfoto: licht = wit met tekstschaduw, donker = #EEF1F4 met schaduw */
-html.has-bg .onbg, html.has-bg .foldheader, html.has-bg .foldheader > * { color: #FFFFFF !important; text-shadow: 0 1px 2px rgb(0 0 0 / 60%), 0 0 10px rgb(0 0 0 / 35%); }
-:root[data-theme="dark"].has-bg .onbg, :root[data-theme="dark"].has-bg .foldheader, :root[data-theme="dark"].has-bg .foldheader > * { color: #EEF1F4 !important; }
-html.has-bg .mlegend-info.onbg svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%)); }
+/* fixes v3 (13): tekst direct op een achtergrondfoto staat op een egale scrim met vaste dekking (geen tekstschaduw);
+   de tekstkleur kiest textOn() op basis van de scrimkleur, dus het contrast is altijd minstens 4,5 : 1 */
+html.has-bg .onbg { color: var(--onbg-ink) !important; background: var(--onbg-scrim); border-radius: 8px; padding: 2px 8px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; width: fit-content; }
+html.has-bg .foldheader { flex: 0 1 auto; width: auto; background: var(--onbg-scrim); padding-right: 12px; min-height: 40px; margin: 4px 0; }
+html.has-bg .foldheader, html.has-bg .foldheader > * { color: var(--onbg-ink) !important; }
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
-/* 14 dec (4.1): de balk krijgt de kleur van de map (getint, zodat de tekst leesbaar blijft); de kalender blijft neutraal */
-.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: color-mix(in srgb, var(--ff) 30%, var(--surface)); padding: 14px 12px; text-align: left; }
+/* fixes v3 (K11): de kop in de gewone kaartkleur; de mapkleur staat als smalle streep links (4.1) */
+.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: var(--surface); box-shadow: inset 4px 0 0 var(--ff); padding: 14px 12px; text-align: left; }
 .mcard-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding-top: 4px; font-size: 12px; line-height: 16px; color: var(--ink); }
 .tf.tf44 { min-height: 44px; }
 .tf.tf44:not(.focus) fieldset { border-width: .5px; }
@@ -610,10 +612,12 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --ov-green: #7FCB95; --bar-text: #D2DEE8; --bar-blue: rgb(125 147 166 / 30%); --banner-bg: rgb(35 39 45 / 90%); --on-green: #12301C; } }
 /* 14 dec: twee lettertypen in de app (standaard en handschrift); de serif van 13 dec is weg */
 /* 14 dec (rolmodellen 8.2, 2.5): groene ring om de avatar zolang de persoon actief is; alleen het groen ademt (schaal), de dekking blijft gelijk */
-.ov-ring { position: relative; }
-.ov-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ov-green); pointer-events: none;
-  animation: ovBreath 2.4s ease-in-out infinite; }
-@keyframes ovBreath { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.08); } }
+/* fixes v3 (14): de puls zit absoluut op de avatar zelf (zelfde maat, rond) en begint op de rand: schaal 1 → 1,3 met afnemende dekking */
+.ov-ring { position: relative; align-self: center; line-height: 0; }
+.ov-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--ov-green); pointer-events: none; }
+.ov-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ov-green); pointer-events: none; box-sizing: border-box;
+  animation: ovPulse 2s ease-out infinite; }
+@keyframes ovPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
 /* statusicoon (geen knop): aan = groen gevuld met wit icoon, uit = grijs omlijnd */
 .ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
   border: 1.5px solid var(--muted); color: var(--muted); transition: color 400ms ease, background-color 400ms ease, border-color 400ms ease; }
@@ -644,7 +648,8 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
   align-items: center; justify-content: center; font-size: 10px; color: var(--muted); text-align: center; }
 .daybg-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .daybg-tile.now .daybg-img { box-shadow: 0 0 0 2px var(--ov-green); border-color: transparent; }
-.daybg-lbl { font-size: 11px; line-height: 14px; color: var(--muted); white-space: nowrap; }
+/* fixes v3 (K4): elk label precies zo breed als zijn vak, gecentreerd; past het niet, dan op twee regels (nooit over het buurlabel) */
+.daybg-lbl { width: 100%; font-size: 11px; line-height: 14px; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
 .daybg-tile.now .daybg-lbl { color: var(--ink); font-weight: 600; }
 .daybg-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .ov-ring::after { animation: none; } .ov-status, .pchev svg, .switch, .switch::after { transition: none; } }
@@ -661,9 +666,11 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 .persona-in { padding: 8px 0; }
 .persona-in.fading { opacity: 0; transition: opacity 150ms ease; }
 .persona-in.shown { animation: ovFade 150ms ease both; }
-.persona-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 10px 8px 12px; border-radius: 14px; background: var(--banner-bg);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.persona-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; color: var(--bar-text); }
+/* fixes v3 (9): geen vlak en geen binnenruimte achter de balk; de foto loopt door tot de rand. Avatar 58 (was 48). */
+.persona-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0; }
+.persona-text { align-self: center; }
+.persona-bar > .persona-btn { margin-left: auto; }
+.persona-text { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; color: var(--bar-text); }
 .persona-l1 { font-style: italic; font-size: 15px; line-height: 20px; }
 .persona-name { font-size: 16px; line-height: 21px; font-weight: 600; overflow-wrap: anywhere; }
 .persona-pillrow { display: flex; justify-content: flex-end; }
@@ -671,6 +678,10 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
   border-radius: 999px; background: var(--banner-bg); color: var(--bar-text); font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; cursor: pointer;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); max-width: 100%; }
 .persona-btn:disabled { cursor: default; }
+/* fixes v3 (10): lange namen blijven binnen de knop (tekst kort af met …), het pijltje krimpt nooit */
+.persona-btn { min-width: 0; box-sizing: border-box; }
+.persona-btn > svg { flex: 0 0 auto; }
+.persona-btn-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .persona-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* de groepen in Dag komen na een wissel na elkaar in beeld (30 ms verschil, 6 px omhoog) */
 .ov-in .today-list > * { animation: ovUp 400ms ease-out both; animation-delay: calc(250ms + var(--i, 0) * 30ms); }
@@ -760,10 +771,7 @@ html.has-bg body { background: transparent; }
 .grip.held { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); }
 .grip-space { width: 36px; flex: 0 0 auto; }
 .habitrow.tab { padding: 4px 6px 4px 0; min-height: 52px; }
-.rowicon { width: 44px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; margin-right: 4px; background: none; border: 0; border-radius: 50%; }
-.rowicon-disc { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; letter-spacing: 0; }
-.rowicon:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.rowicon { width: 40px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; margin-right: 2px; font-size: 22px; line-height: 1; letter-spacing: 0; }
 .daysline.one { font-size: 12px; line-height: 18px; padding: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .today-pill { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; line-height: 16px;
   background: color-mix(in srgb, var(--ov-green) 20%, transparent); color: var(--ink); }
@@ -820,7 +828,10 @@ html.has-bg body { background: transparent; }
 .bged-img.full { border-style: solid; }
 .bged-tile.drop .bged-img { outline: 2px solid var(--acc); }
 .bged-tile:focus-visible .bged-img { outline: 2px solid var(--ink); outline-offset: 2px; }
-.bged-lbl { font-size: 12px; color: var(--ink); }
+.bged-lbl { width: 100%; font-size: 12px; line-height: 15px; color: var(--ink); text-align: center; overflow-wrap: anywhere; }
 .bged-links { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 6px; }
 .bged-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 .bged-hint { color: var(--muted); font-size: 12px; line-height: 17px; }
+/* fixes v3 (17): avatar op de persoonskaart is een knop (icoonkiezer) */
+.pavatar-btn { display: flex; flex: 0 0 auto; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.pavatar-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

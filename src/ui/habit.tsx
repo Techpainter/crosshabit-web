@@ -76,10 +76,11 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const now = today()
   const marked = tab ? db.scheduledOn(h, now) && !(h.times.length > 0 ? h.times : [null]).some(t => db.isChecked(h.id, now, t)) : h.active
   const content = (
-    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow' + (tab ? ' tab' : '')} style={{ background: fill,
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill,
       border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...rowHandle?.style }}>
       {grip != null && <Grip handle={grip.handle} onKey={grip.onKey} />}
-      {onIcon != null && <RowIcon emoji={h.icon} name={name} onPick={onIcon} />}
+      {/* fixes v3 (20): het icoon is alleen een icoon (geen rondje, tikken doet niets); kiezen gaat via Bewerken */}
+      {onIcon != null && <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>}
       <div class="grow" style={{ minWidth: 0 }}>
         <Body text={name} size={tab ? 15 : 16} weight={600} style={{ overflowWrap: 'anywhere', lineHeight: tab ? '20px' : undefined }} />
         {/* punt F: naam en doel altijd volledig (geen afkappen); lange teksten lopen door op meer regels */}
@@ -95,7 +96,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
               // 13 dec (11): staat er al tekst voor, dan een spatie ertussen (anders plakte "Alleen vandaag" eraan vast)
               <button type="button" class={'daysline' + (tab ? ' one' : '')} data-testid="dagen-regel" style={line != null && line !== '' ? { marginLeft: 6 } : undefined} onClick={e => { e.stopPropagation(); planLine.onClick() }}
                 onPointerDown={e => e.stopPropagation()} aria-label={`${planLine.text}${planLine.extra ? ' ' + planLine.extra : ''}. ${tr('edit')}: ${name}`}>
-                {planLine.text}{planLine.extra != null && <span class="today-pill" data-testid="vandaag-pil">{planLine.extra}</span>}
+                {planLine.text}{planLine.extra != null && <span class="today-pill" data-testid="vandaag-pil" style={planLine.text === "" ? { marginLeft: 0 } : undefined}>{planLine.extra}</span>}
               </button>
             )}
           </div>
@@ -107,21 +108,6 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   )
   if (onEdit != null || onDelete != null) return <SwipeCard onEdit={onEdit ?? (() => {})} onDelete={onDelete ?? (() => {})} deleteLabel={deleteLabel ?? tr('delete_0', name)} class={c} style={style}>{content}</SwipeCard>
   return <div class={c} style={style}>{content}</div>
-}
-
-/** 14 dec (D3): icoonknop op de habitkaart (44 × 44, icoon in een cirkel van 32). Eén tik opent de icoonkiezer; kiezen = meteen bewaren. */
-function RowIcon({ emoji, name, onPick }: { emoji: string | null; name: string; onPick: (e: string | null) => void }) {
-  const [open, setOpen] = useState(false)
-  const empty = emoji == null || emoji === ''
-  return (
-    <>
-      <button type="button" class="rowicon" data-testid="habit-icoonknop" aria-label={empty ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)}
-        onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setOpen(true) }}>
-        <span class="rowicon-disc">{empty ? <SmileyPlus size={22} /> : Emoji.show(emoji, '')}</span>
-      </button>
-      {open && <EmojiSheet clearable={!empty} onDismiss={() => setOpen(false)} onPick={e => { onPick(e); setOpen(false) }} />}
-    </>
-  )
 }
 
 /** Invulveld om een bestaande habit uit Habits te kiezen (geen dubbel exemplaar); resultaten onder het veld. */

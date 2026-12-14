@@ -88,13 +88,13 @@ export function PersonaBar({ person, last, lang, onMe, onBack }: { person: Perso
           {shown.mode === 'bar'
             ? (
               <div class="persona-bar" data-testid="leef-als-balk">
-                <PersonAvatar person={p} lang={lang} size={48} />
-                <div class="persona-text" data-testid="leef-als-tekst">
+                <PersonAvatar person={p} lang={lang} size={58} />
+                <div class="persona-text onbg" data-testid="leef-als-tekst">
                   <span class="persona-l1">{tr('ov_bar_line1')}</span>
                   <span class="persona-name">{p.name(lang)}</span>
                 </div>
                 <button type="button" class="persona-btn" data-testid="mezelf" aria-label={tr('ov_me_description')} disabled={busy || fading} onClick={onMe}>
-                  {tr('ov_me')}
+                  <span class="persona-btn-t">{tr('ov_me')}</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </button>
               </div>
@@ -102,7 +102,7 @@ export function PersonaBar({ person, last, lang, onMe, onBack }: { person: Perso
             : (
               <div class="persona-pillrow">
                 <button type="button" class="persona-btn" data-testid="leef-als-terug" aria-label={tr('ov_back_description_0', p.name(lang))} disabled={busy || fading} onClick={onBack}>
-                  {tr('ov_back_0', backName(p, lang))}
+                  <span class="persona-btn-t">{tr('ov_back_0', backName(p, lang))}</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </button>
               </div>

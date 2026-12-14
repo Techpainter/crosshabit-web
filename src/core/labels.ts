@@ -38,7 +38,8 @@ export function daysLineParts(h: Habit, db: Db, date: string, lang: string): { t
   const weekly = h.active && h.days.size > 0
   const extra = h.onceDates.includes(date) && !db.weeklyOn(h, date)
   const times = h.times.join(', ')
-  if (!weekly) return extra ? { text: [times, trl(lang, 'habit_planned_once')].filter(x => x !== '').join(' · '), extra: null } : null
+  // fixes v3 (11): "Alleen vandaag" staat in dezelfde lichtgroene pil als "+ vandaag"
+  if (!weekly) return extra ? { text: times, extra: trl(lang, 'habit_planned_once') } : null
   const d = [...h.days].sort((a, b) => a - b)
   const days = d.length === 7 ? trl(lang, 'habit_planned_every_day') : d.map(x => dayLetters(lang)[x - 1]).join(' · ')
   const line = [times, days].filter((x): x is string => x != null && x !== '').join(' · ')

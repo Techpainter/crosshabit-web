@@ -13,7 +13,7 @@ import { addMonthsKey, dayLetters, daysInMonth, firstOfMonth, keyOf, parseKey, t
 import { I18n } from '../core/i18n'
 import { firstDayOfWeek, formatPercent } from '../core/monthstats'
 import { monthMatches } from '../core/search'
-import { FilterButton, FilterChip, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect, safeTop, reducedMotion } from '../ui'
+import { FilterButton, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect } from '../ui'
 import type { DragHandle } from '../ui'
 import { ArchiveHeader, Expand, FoldAllButton, MonthCard, MonthKeep, MonthPurging, MonthRename, NavBtn, monthTitle, weekHeads } from './month-card'
 
@@ -38,14 +38,7 @@ export function MonthScreen() {
   const now = todayKey(); const first = addMonthsKey(firstOfMonth(now), off)
   const n = daysInMonth(first); const nowDay = parseKey(now)[2]; const upto = off === 0 ? nowDay : n
 
-  // 5.6: tik op het zoekveld of kies een categorie: de pagina schuift vloeiend omhoog. 5.9 (2.2): de zoekbalk komt op dezelfde
-  // hoogte als in Habits en Inspiratie (onder de veilige zone plus 8 px), nooit onder de statusbalk of het cameragat.
   const header = useRef<HTMLDivElement>(null); const searchRow = useRef<HTMLDivElement>(null)
-  const toTop = () => setTimeout(() => {
-    const el = searchRow.current; if (!el || !el.isConnected) return
-    const delta = el.getBoundingClientRect().top - viewportRect().top - Math.max(0, safeTop() - viewportRect().top) - 8
-    if (Math.abs(delta) > 1) scrollByPx(delta, !reducedMotion())
-  }, 60)
 
   // 5.3: zoekbalk met het filter erin (5.4) en rechts ernaast alles in-/uitklappen en het sorteericoon
   const [query, setQuery] = useState('');
@@ -67,7 +60,8 @@ export function MonthScreen() {
     if (!a.el.isConnected) return
     const dy = a.el.getBoundingClientRect().top - a.top; if (Math.abs(dy) > .5) scrollByPx(dy, false)
   }, [filterKey])
-  useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; if (skipTop.current) skipTop.current = false; else toTop() } }, [filterKey])
+  // fixes v3 (26): een filter kiezen laat de lijst staan (geen scroll naar boven)
+  useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; skipTop.current = false } }, [filterKey])
 
   const [renaming, setRenaming] = useState<string | null>(null); const [renameText, setRenameText] = useState('')
   // briefing 10: habits zonder afvinkingen zijn verborgen; "Tonen" geldt tot je de tab verlaat (alleen componentstaat)
@@ -113,7 +107,7 @@ export function MonthScreen() {
         }} />
         <SortIcon current={db.settings.monthSort} iconSize={26} options={MONTH_SORTS} def="color" onPick={k => AppStore.dbRaw.setMonthSort(k)} />
       </div>
-      <FilterChip tabKey="month" />
+      {/* fixes v3 (25): geen pil met kruisje meer onder de zoekbalk; het filter zelf blijft (filtericoon en de rij Mappen) */}
     </>
   )
   // zolang je zoekt, blijft de zoekbalk bovenaan staan: genoeg ruimte eronder, ook bij weinig of geen treffers

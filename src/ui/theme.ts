@@ -4,7 +4,8 @@
  * In code: usePal() geeft het actieve palet (voor canvas, pastel() en berekende kleuren).
  */
 import { effect } from '@preact/signals'
-import { LightPal, DarkPal, pastel as pastelCore } from '../core/colors'
+import { LightPal, DarkPal, SCRIM_ALPHA, pastel as pastelCore, textOn } from '../core/colors'
+export { textOn } from '../core/colors'
 import type { Pal } from '../core/colors'
 import { Ui, AppStore } from '../state'
 import type { Habit } from '../core/model'
@@ -42,6 +43,8 @@ export function alpha(hex: string, a: number): string {
 export function applyPal(p: Pal): void {
   const root = document.documentElement
   for (const [k, v] of Object.entries(PAL_VARS)) root.style.setProperty(v, (p as unknown as Record<string, string>)[k])
+  // fixes v3 (13): tekst direct op een foto staat op een egale scrim in de kaartkleur; de tekstkleur volgt uit textOn()
+  root.style.setProperty('--onbg-scrim', alpha(p.surface, SCRIM_ALPHA)); root.style.setProperty('--onbg-ink', textOn(p.surface))
   root.dataset.theme = p.dark ? 'dark' : 'light'
   root.style.colorScheme = p.dark ? 'dark' : 'light'
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute('content', p.bg); m.removeAttribute('media') })

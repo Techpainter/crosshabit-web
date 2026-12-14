@@ -11,7 +11,7 @@ import { LANGS, pickableLangs, tr } from '../core/i18n'
 import { sortLabel } from '../core/labels'
 import { pastelName } from '../core/colors'
 import { CHECK, CHEVRON_DOWN, FILTER, FOLDER, SEARCH_ICON, SORT } from './icons'
-import { Muted, Portal, SmileyPlus, SvgPaths } from './basics'
+import { Muted, Portal, SvgPaths } from './basics'
 import { pastel, usePal } from './theme'
 import { scrollByPx, swallowNextClick, viewportRect } from './dom'
 import { MENU_GAP, MENU_MARGIN, MENU_MIN, MENU_ROW, MenuDebug, choiceNeed, menuFit } from './menufit'
@@ -237,7 +237,8 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   const [open, setOpen] = useState(false); const [fit, setFit] = useState<MenuFit | null>(null)
   const multi = tabKey === 'insp' || tabKey === 'month' || tabKey === 'today'      // 13 dec (7.1): Dag gebruikt dezelfde keuze (categorieën en mappen)
   const filter = Ui.filter(tabKey)
-  const items: Choice[] = db.categories.map(c => ({ id: c.id, label: (c.icon ? c.icon + '  ' : '') + c.name(db.lang) }))
+  // fixes v3 (23): in de categoriekeuze alleen de namen (geen icoontjes, geen smiley met plus)
+  const items: Choice[] = db.categories.map(c => ({ id: c.id, label: c.name(db.lang) }))
   const count = multi ? Ui.habitFilterCount() : 0
   const on = multi ? count > 0 : filter !== ALL
   const rows = multi ? db.categories.length + db.folders.length + 2 : items.length
@@ -300,7 +301,7 @@ function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | 
       <div class="menu-scroll">
         {cats.length > 0 && <MenuHeading text={tr('categories')} />}
         {cats.map(c => <CheckRow key={c.id} label={c.name(db.lang)} checked={f.cats.includes(c.id)} onClick={() => Ui.toggleHabitFilter('cat', c.id)}
-          lead={<span aria-hidden="true" style={{ width: 26, flex: '0 0 auto', display: 'flex', alignItems: 'center' }}>{c.emoji ? c.icon : <SmileyPlus size={20} />}</span>} />)}
+          lead={<span aria-hidden="true" style={{ width: 26, flex: '0 0 auto', display: 'flex', alignItems: 'center' }}>{c.emoji ? c.icon : null}</span>} />)}
         {cats.length > 0 && folders.length > 0 && <MenuDivider />}
         {folders.length > 0 && <MenuHeading text={tr('filter_folders')} />}
         {folders.map(x => <CheckRow key={x.id} label={x.name(db.lang)} checked={f.folders.includes(x.id)} onClick={() => Ui.toggleHabitFilter('folder', x.id)}

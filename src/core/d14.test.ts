@@ -94,14 +94,14 @@ describe('D4: rolmodellen via het zoekveld', () => {
     expect(roleModelHits(list, own, 'ANNE FRANK', 'nl').exact).toBe(true)
     expect(roleModelHits(list, [], 'jane goodall', 'nl').exact).toBe(true)
   })
-  it('addRoleModel: onderaan, geen dubbele, standaardpersoon komt terug met habits', () => {
+  it('addRoleModel: bovenaan (fixes v3, 18), geen dubbele, standaardpersoon komt terug met habits', () => {
     const d = Db.seeded()
     const p = d.addRoleModel('Oma Riek', '')!
-    expect(d.persons[d.persons.length - 1]).toBe(p); expect(p.about('nl')).toBe(''); expect(p.customEmoji).toBe('')
+    expect(d.persons[0]).toBe(p); expect(p.about('nl')).toBe(''); expect(p.customEmoji).toBe('')
     expect(d.addRoleModel('oma riek', '')).toBeNull()
     const kant = d.persons.find(x => x.key === 'kant')!; d.deletePerson(kant.id)
     const back = d.addRoleModel('Immanuel Kant', 'Filosoof, 1724–1804')!
-    expect(back.key).toBe('kant'); expect(back.habitIds.length).toBeGreaterThan(0)
+    expect(back.key).toBe('kant'); expect(d.persons[0]).toBe(back); expect(back.habitIds.length).toBeGreaterThan(0)
   })
   it('de ingebouwde lijst heeft 500 personen met een rol in vijf talen en een alias', async () => {
     const all = await loadRoleModels()

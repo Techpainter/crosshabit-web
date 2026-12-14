@@ -13,7 +13,7 @@ import { HabitLinks } from '../core/links'
 import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, DeviceHints, EmojiButton, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, DeviceHints, EmojiButton, EmojiSheet, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, LOCK, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -161,6 +161,7 @@ function NameRoleEditor({ initName, initRole, onCancel, onSave, keepOpen = false
 function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEditDone, onDelete }: {
   person: Person; isOpen: boolean; isEditing: boolean; handle?: DragHandle; onToggle: () => void; onEdit: () => void; onEditDone: () => void; onDelete: () => void }) {
   const db = AppStore.db; const name = person.name(db.lang); const about = person.about(db.lang); const emoji = person.emoji()
+  const [picking, setPicking] = useState(false)
   const habits = person.habitIds.map(id => db.habit(id)).filter((h): h is Habit => h != null)
   // D (11 dec): deze persoon wordt vandaag uitgeprobeerd (altijd de echte vandaag)
   const trying = db.overridePerson(today())?.id === person.id
@@ -209,9 +210,13 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
             <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} data-testid="persoon-kop" onClick={onToggle}
               class="row" style={{ width: '100%', background: 'var(--surface)', padding: '8px 6px', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', ...handle?.style }}>
               {/* 14 dec (2.7): een tik op de avatar klapt de kaart uit of in, net als de rest van de kop */}
-              <span class={trying ? 'ov-ring' : undefined} style={{ display: 'flex', flex: '0 0 auto', borderRadius: '50%' }} data-testid="persoon-avatar">
+              {/* fixes v3 (17): een tik op het icoon opent de bestaande icoonkiezer; de keuze wordt meteen bewaard */}
+              <button type="button" class={'pavatar-btn' + (trying ? ' ov-ring' : '')} data-testid="persoon-avatar" aria-label={tr('person_icon_pick_description')}
+                onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setPicking(true) }}>
                 <PersonAvatar person={person} lang={db.lang} size={40} />
-              </span>
+              </button>
+              {picking && <EmojiSheet clearable={person.emoji() !== ''} onDismiss={() => setPicking(false)}
+                onPick={e => { AppStore.dbRaw.setPersonEmoji(person.id, e); Ui.commit(); setPicking(false) }} />}
               <div class="grow" style={{ paddingLeft: 10, minWidth: 0 }}>
                 <Body text={name} size={17} weight={700} />
                 {about !== '' && <Muted text={about} size={13} />}
