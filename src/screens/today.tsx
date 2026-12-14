@@ -346,6 +346,20 @@ const DoneMove = {
     // 13 dec (5): afvinken laat de regel eerst DM.HOLD ms staan (de afgeronde status is dan goed te zien); terugvinken gaat meteen
     const timer = window.setTimeout(() => { if (this.pending.has(key)) this.move(key) }, (nowDone ? DM.HOLD : 0) + DM.LEAVE)
     this.pending.set(key, { undo: !nowDone, timer }); AppStore.bump()
+    // fixes v3 (1): terwijl de regel vervaagt, schuift de ruimte eronder al dicht (geen lege kaart); de band hoeft daarna alleen Gedaan te vullen
+    if (nowDone) window.setTimeout(() => { if (this.pending.get(key)?.undo === false) this.collapse(key.slice(key.indexOf('|') + 1)) }, DM.HOLD)
+  },
+  collapsing: new Set<Animation>(),
+  collapse(flipKey: string) {
+    const el = this.box?.querySelector<HTMLElement>(`[data-flip="${CSS.escape(flipKey)}"]`); if (!el || typeof el.animate !== 'function') return
+    const h = el.getBoundingClientRect().height
+    const a = el.animate([{ height: h + 'px', overflow: 'hidden' }, { height: '0px', overflow: 'hidden' }], { duration: DM.LEAVE, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+    this.collapsing.add(a)
+  },
+  /** Teller van Gedaan: telt een regel mee zodra hij is afgevinkt (en niet meer zodra hij is teruggevinkt), ook tijdens de overgang. */
+  pendingDelta(date: string): number {
+    let d = 0; for (const [k, p] of this.pending) if (k.startsWith(date + '|')) d += p.undo ? -1 : 1
+    return d
   },
   move(key: string) {
     this.before = this.measure()
@@ -373,6 +387,7 @@ const DoneMove = {
       this.before = null; return
     }
     const old = this.before; this.before = null
+    for (const a of this.collapsing) a.cancel(); this.collapsing.clear()
     if (!old) return
     // lopende bandbewegingen stoppen en vanaf de huidige (zichtbare) plek verder: geen sprongen bij snel achter elkaar tikken
     for (const a of [...this.running]) if ((a as Animation & { dmBand?: boolean }).dmBand) a.cancel()
@@ -594,7 +609,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           )
         } else if (b === 'done') {
           const open = DoneMove.open
-          const n = done.length + doneTasks.length
+          const n = Math.max(0, done.length + doneTasks.length + DoneMove.pendingDelta(date))
           const now = today()
           content = (
             <div {...outer}>

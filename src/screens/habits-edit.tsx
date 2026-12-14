@@ -30,13 +30,26 @@ export function deleteWithUndo(id: string): void {
  */
 export function PlanToggle({ h }: { h: Habit }) {
   const db = AppStore.db; const now = today()
-  const on = db.scheduledOn(h, now)
-  const inDone = h.times.length > 0 ? h.times.some(t => db.isChecked(h.id, now, t)) : db.isChecked(h.id, now, null)
+  const scheduled = db.scheduledOn(h, now)
+  const doneTimes = (h.times.length > 0 ? h.times : [null]).filter(t => db.isChecked(h.id, now, t))
+  // fixes v3 (2): plus of min hangt af van "staat nu open in Dag". Een gedane habit (in Gedaan) toont plus: tikken zet hem weer open in Dag.
+  const inDone = doneTimes.length > 0
+  const on = scheduled && !inDone
   const name = h.name(db.lang)
   const label = tr(on ? 'habit_remove_today_description' : 'habit_add_today_description')
   const tap = () => {
-    if (on && inDone) return
-    const before = AppStore.dbRaw.setInToday(h.id, !on, now); if (!before) return
+    const d = AppStore.dbRaw
+    if (inDone) {
+      const before = d.setInToday(h.id, true, now); if (!before) return
+      for (const t of doneTimes) d.toggleCheck(h.id, now, t)
+      Ui.commit(); Feedback.haptic(); Ui.circle(0)
+      void Ui.toast(tr('habit_added_today'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => {
+        if (!undo) return
+        const x = AppStore.dbRaw; x.restoreToday(h.id, before); for (const t of doneTimes) if (!x.isChecked(h.id, now, t)) x.toggleCheck(h.id, now, t); Ui.commit()
+      })
+      return
+    }
+    const before = d.setInToday(h.id, !on, now); if (!before) return
     Ui.commit(); Feedback.haptic()
     if (!on) Ui.circle(0)                      // 5.5: handgetekende groene cirkel om Dag
     void Ui.toast(tr(on ? 'habit_removed_today' : 'habit_added_today'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => {
@@ -44,8 +57,7 @@ export function PlanToggle({ h }: { h: Habit }) {
     })
   }
   return (
-    <button type="button" class={'planswitch' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} title={label} aria-disabled={on && inDone ? 'true' : undefined}
-      disabled={on && inDone} onClick={tap} data-testid="daglijst-knop">
+    <button type="button" class={'planswitch' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} title={label} onClick={tap} data-testid="daglijst-knop">
       <span class="planswitch-ring" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 14 14"><path d={on ? 'M1 7H13' : 'M1 7H13M7 1V13'} /></svg>
       </span>

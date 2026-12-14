@@ -181,7 +181,6 @@ export function MonthScreen() {
       </p>
       <MonthLegend first={first} onFolder={el => { skipTop.current = true; anchor.current = { el, top: el.getBoundingClientRect().top } }} />
       {q === '' && live.length > 0 && visible.length === 0 && <div data-testid="maand-leeg"><Muted text={tr('month_empty_state')} size={15} style={{ padding: '8px 4px' }} /></div>}
-      {q !== '' && rows.length === 0 && goneRows.length === 0 && <Muted text={tr('no_habit_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       {/* 5.5: bij "Handmatig" (en niet zoekend) lang indrukken en slepen om de volgorde te veranderen; die volgorde blijft bewaard */}
       {db.settings.monthSort === 'manual' && q === ''
         ? <ReorderColumn items={rows} keyOf={r => r.habitId} onMove={(from, to) => { AppStore.dbRaw.moveInMonth(rows.map(r => r.habitId), from, to); Ui.commit() }}

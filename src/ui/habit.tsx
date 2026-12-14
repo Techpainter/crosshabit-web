@@ -12,6 +12,7 @@ import { tr } from '../core/i18n'
 import { planLabel, planSummary } from '../core/labels'
 import { SUGGESTION_LIMIT, norm, wordStartAt } from '../core/personsearch'
 import { Emoji } from '../core/emoji'
+import { today } from '../core/dates'
 import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, WeekdayPicker } from './basics'
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
@@ -71,9 +72,12 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const line = dayTag == null ? plain : [...(plain ? plain.split(' · ') : []), dayTag].map(x => x.replace(/ /g, '\u00a0')).join(' · ')
   const small = !tab && (showPlan || planLine !== undefined) && h.icon ? h.icon : null
   const rowHandle = grip == null ? handle : undefined
+  // fixes v3 (7, 19): in de tab Habits hangt de blauwe rand af van "staat nu open in Dag" (zelfde regel als plus/min), in dezelfde render
+  const now = today()
+  const marked = tab ? db.scheduledOn(h, now) && !(h.times.length > 0 ? h.times : [null]).some(t => db.isChecked(h.id, now, t)) : h.active
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow' + (tab ? ' tab' : '')} style={{ background: fill,
-      border: h.active ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...rowHandle?.style }}>
+      border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '1px solid var(--line)', ...rowHandle?.style }}>
       {grip != null && <Grip handle={grip.handle} onKey={grip.onKey} />}
       {onIcon != null && <RowIcon emoji={h.icon} name={name} onPick={onIcon} />}
       <div class="grow" style={{ minWidth: 0 }}>

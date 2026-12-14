@@ -38,9 +38,8 @@ export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
   const [editing, setEditing] = useState<string | null>(null)              // inline: alleen naam en rol
   const [query, setQuery] = useState('')
-  // tijdens zoeken staan de treffers uitgeklapt; wat je dan zelf inklapt, onthouden we tot de zoekterm verandert
-  const [foldedInSearch, setFoldedInSearch] = useState<ReadonlySet<string>>(new Set())
-  const onQuery = (v: string) => { setQuery(v); setFoldedInSearch(new Set()) }
+  // fixes v3 (8): zoeken toont treffers, maar laat dichte personen dicht en open personen open
+  const onQuery = (v: string) => { setQuery(v) }
   const [searchFocused, setSearchFocused] = useState(false)
   const [showHint] = useState(() => DeviceHints.firstOpenings('hint-people'))   // eigen teller, los van die in Habits
   const q = query.trim()
@@ -53,7 +52,7 @@ export function PeopleScreen() {
       <div class="search-sticky" style={{ width: '100%', paddingBottom: 8 }}>
         <RoleModelSearch query={query} onQuery={onQuery} onFocus={setSearchFocused} icons={<>
           {/* 5.8 (punt 15): alle personen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}
-          <FoldAllButton anyOpen={shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id))} enabled={q === ''} testId="personen-alles" onClick={() => {
+          <FoldAllButton anyOpen={shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id))} enabled testId="personen-alles" onClick={() => {
             const open = shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id)); shown.forEach(p => Ui.setPersonOpen(p.id, !open))
           }} />
           <SortIcon current={db.settings.personSort} onPick={k => db.setPersonSort(k)} />
@@ -65,11 +64,8 @@ export function PeopleScreen() {
       {q !== '' && shown.length === 0 && !searchFocused && <Muted text={tr('no_people_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       <ReorderColumn items={shown} keyOf={p => p.id} onMove={reorder} render={(person, _dragging, handle) => (
         <div ref={el => { if (el && JustAddedPerson.id === person.id) { JustAddedPerson.id = null; playArrive(el) } }}>
-        <PersonCard person={person} isOpen={q !== '' ? !foldedInSearch.has(person.id) : Ui.isPersonOpen(person.id)} isEditing={editing === person.id} handle={q === '' ? handle : undefined}
-          onToggle={() => {
-            if (q === '') { Ui.togglePerson(person.id); return }
-            const n = new Set(foldedInSearch); if (n.has(person.id)) n.delete(person.id); else n.add(person.id); setFoldedInSearch(n)
-          }} onEdit={() => setEditing(person.id)} onEditDone={() => setEditing(null)}
+        <PersonCard person={person} isOpen={Ui.isPersonOpen(person.id)} isEditing={editing === person.id} handle={q === '' ? handle : undefined}
+          onToggle={() => Ui.togglePerson(person.id)} onEdit={() => setEditing(person.id)} onEditDone={() => setEditing(null)}
           onDelete={() => {
             const d = AppStore.dbRaw; const name = person.name(d.lang); const removed = d.deletePerson(person.id); if (removed == null) return; Ui.commit()
             // H: de eigen achtergrondfoto gaat mee, maar pas als Ongedaan maken voorbij is

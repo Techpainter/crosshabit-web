@@ -123,7 +123,7 @@ export function CheckCard(pr: CheckCardProps) {
   const d = DayTokens.of(s.dayView)
   const task = style === 'task' || style === 'archived'
   const fontSize = (task ? d.taskSp : d.nameSp) * DayFonts.scale(s.dayFont)
-  const lineSp = fontSize + 4
+  const lineSp = Math.ceil(fontSize * 1.3)   // fixes v3 (6): ruimte voor hoge letters en staarten (gjpy)
   // 14 dec: in Standaard met Groot zijn de iconen even groot als bij het handschrift (anders werden ze te klein)
   const emojiSp = s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : fontSize * d.iconFactor
   // 14 dec (4): kan het handschrift niet alle tekens tonen, dan staat het hele item in het standaardlettertype

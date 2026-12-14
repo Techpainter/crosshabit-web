@@ -108,7 +108,6 @@ export function InspoScreen() {
     if (dragging != null && frozen.current == null) frozen.current = live
     if (dragging == null) frozen.current = null
     const order = frozen.current ?? live
-    if (withHits.length === 0) sections.push(<Muted key="leeg" text={tr('no_habit_found_for_0', q)} size={13} style={{ paddingLeft: 4, paddingBottom: 8 }} />)
     for (const k of order) {
       const f = db.folder(k); if (!f) continue
       const open = searchOpen[k] ?? withHits.includes(k)
