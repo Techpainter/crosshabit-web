@@ -687,14 +687,9 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 .persona-btn > svg { flex: 0 0 auto; }
 .persona-btn-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .persona-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* de groepen in Dag komen na een wissel na elkaar in beeld (30 ms verschil, 6 px omhoog) */
-.ov-in .today-list > * { animation: ovUp 400ms ease-out both; animation-delay: calc(250ms + var(--i, 0) * 30ms); }
-.ov-in .today-list > :nth-child(2) { --i: 1; } .ov-in .today-list > :nth-child(3) { --i: 2; } .ov-in .today-list > :nth-child(4) { --i: 3; } .ov-in .today-list > :nth-child(5) { --i: 4; }
-@keyframes ovUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes ovFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .persona-wrap { transition: none; } .persona-in.shown { animation: ovFade 150ms ease both; }
-  .ov-in .today-list > * { animation: ovFade 150ms ease both; animation-delay: 0ms; }
 }
 
 /* 11 dec: achtergrondafbeelding achter de app (alleen de laag wordt doorzichtig, nooit de inhoud).
@@ -703,8 +698,14 @@ html.has-bg body { background: transparent; }
 .app-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; contain: strict; }
 .app-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 2500ms ease-in-out; }
 .app-bg img.on { opacity: 1; }
-.app-bg.out img, .app-bg.switch img { transition-duration: 800ms; transition-timing-function: ease-in-out; }
-@media (prefers-reduced-motion: reduce) { .app-bg img, .app-bg.out img { transition: none; } }
+.app-bg.out img { transition-duration: 800ms; transition-timing-function: ease-in-out; }
+/* fixes v3 (36): wisselen tussen jezelf en een persoon: cross-dissolve van 700 ms, de nieuwe foto zoomt van 1,04 naar 1 */
+.app-bg.switch img { transform: scale(1.04); transition: opacity 700ms ease-in-out, transform 700ms cubic-bezier(.22, 1, .36, 1); }
+.app-bg.switch img.on { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app-bg img, .app-bg.out img { transition: none; }
+  .app-bg.switch img, .app-bg.switch img.on { transform: none; transition: opacity 700ms ease-in-out; transition-duration: 700ms !important; }   /* alleen de cross-dissolve (ook tegen de algemene 1 ms-regel) */
+}
 
 /* 11 dec: kaart Transparantie & achtergrond */
 .pct input[type=range] { width: 100%; accent-color: var(--acc-btn); height: 32px; margin: 0; }

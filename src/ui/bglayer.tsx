@@ -18,7 +18,7 @@ import { OvClock } from './persona'
 export const BG_FADE_MS = 2500
 export const BG_OUT_MS = 800
 /** 14 dec (9.1): bij het wisselen tussen Leef-als en eigen dag vervaagt de achtergrond in 800 ms (anders, bij een nieuw dagdeel, in 2,5 s). */
-export const BG_SWITCH_MS = 800
+export const BG_SWITCH_MS = 700
 
 /** "HH:mm" nu (lokale tijd). */
 function nowHm(): string { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
@@ -85,8 +85,8 @@ export function BgLayer({ src }: { src: string | null }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => {
     const later = (f: () => void, ms: number) => { timers.current.push(setTimeout(f, ms)) }
-    const fast = reducedMotion()
     const sw = OvClock.busy(); setSwitching(sw)
+    const fast = reducedMotion() && !sw         // fixes v3 (36): de wissel houdt ook bij Verminder beweging de cross-dissolve
     if (src == null) {
       setLayers(l => l.map(x => ({ ...x, shown: false })))
       // 13 dec (3.4): bij uitzetten vervaagt de achtergrond meteen en snel; pas daarna gaat de laag weg

@@ -4,7 +4,7 @@
  * (3 s ingedrukt houden = regenboog) en de voortgang in cijfers. [onAllDone]: alles van vandaag gedaan (de app toont confetti).
  * Slepen: lang indrukken; het item volgt de vinger, een lijntje in de accentkleur toont de neerzetplek; bij de rand scrolt de pagina mee.
  */
-import type { JSX, VNode } from 'preact'
+import type { ComponentChildren, JSX, VNode } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { ALL, TodayParts, doneKeyHabit } from '../core/model'
@@ -100,10 +100,10 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
         <Muted text={!db.habits.some(h => h.active) ? tr('no_habits_planned_yet_pick_habits') : date === now ? tr('no_habits_planned_for_today') : tr('no_habits_planned_for_this_day')}
           size={15} style={{ padding: '12px 4px' }} />
       )}
-      <div key={trying ? 'p:' + trying.id : 'eigen'} class={OvSwitch.seen(trying?.id ?? null) ? undefined : 'ov-in'}>
+      <OvIn key={trying ? 'p:' + trying.id : 'eigen'} on={!OvSwitch.seen(trying?.id ?? null)}>
       <TodayList parts={open} full={parts} done={doneSlots} doneTasks={doneTasks} openTasks={openTasks} allTasks={dayTasks} date={date} canCheck={!future}
         toggled={toggled} taskToggled={(t, d) => { DoneMove.moved(date + '|task:' + t.id, d); Ui.commit() }} showTasks={date >= now} readOnly={trying != null} />
-      </div>
+      </OvIn>
       {/* 5.5: de uitleg staat er alleen tijdens de eerste 5 keer dat de app wordt geopend */}
       {AppStore.introThisOpening && <Muted text={tr('day_hint_short')} size={11} class="onbg" style={{ paddingTop: 6 }} />}
     </div>
@@ -111,6 +111,23 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
 }
 
 /** D: zachte overgang alleen als de weergave echt wisselt (niet bij het openen van het scherm). */
+/**
+ * fixes v3 (36): na het wisselen tussen jezelf en een persoon komen de kaarten in Dag één voor één in beeld (40 ms verschil, 6 px omhoog),
+ * terwijl de achtergrond in 700 ms overvloeit. Bij Verminder beweging vervaagt alleen de lijst als geheel.
+ */
+export const OV_CARD_STAGGER_MS = 40
+function OvIn({ on, children }: { on: boolean; children: ComponentChildren }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = ref.current; if (!on || !box || typeof box.animate !== 'function') return
+    if (reducedMotion()) { box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-in-out' }); return }
+    const cards = [...box.querySelectorAll<HTMLElement>('[data-flip]')].filter(el => el.querySelector('[data-flip]') == null)
+    cards.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 400, delay: 150 + i * OV_CARD_STAGGER_MS, easing: 'ease-out', fill: 'backwards' }))
+  }, [])
+  return <div ref={ref}>{children}</div>
+}
+
 const OvSwitch = {
   last: undefined as string | null | undefined,
   seen(id: string | null): boolean { const first = OvSwitch.last === undefined; const same = OvSwitch.last === id; OvSwitch.last = id; return first || same },
