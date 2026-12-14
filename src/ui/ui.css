@@ -741,7 +741,7 @@ html.has-bg body { background: transparent; }
 }
 
 /* 14 dec (Dag 5): knop "Taak toevoegen" in de kop van Taken: plusje met label, standaardlettertype */
-.addtask { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 0; background: none; color: var(--acc); font: 600 14px/18px var(--font); cursor: pointer; border-radius: 10px; }
+.addtask { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--acc); font: 600 14px/18px var(--font); cursor: pointer; border-radius: 10px; }
 .addtask:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* 14 dec (D3): tab Habits, zoekrij met dropdown, handvatten, mapkop en compacte habitkaart */

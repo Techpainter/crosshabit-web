@@ -78,9 +78,9 @@ export function reopenTaskNow(task: Task, now: string): void {
 function AddTaskButton({ onClick }: { onClick: () => void }) {
   const t = DayTokens.of(AppStore.db.settings.dayView)
   return (
-    // 14 dec (5): het plusje heeft een zichtbaar label "Taak toevoegen"
-    <button type="button" class="addtask" style={{ minHeight: t.touch }} data-testid="taak-toevoegen" onClick={onClick}>
-      <PlusMark size={18} stroke={2.6} color="var(--acc)" /><span>{tr('add_to_do')}</span>
+    // fixes 30: alleen het plusje; de tekst staat in aria-label en tooltip
+    <button type="button" class="addtask" style={{ minHeight: t.touch, minWidth: t.touch }} aria-label={tr('add_to_do')} title={tr('add_to_do')} data-testid="taak-toevoegen" onClick={onClick}>
+      <PlusMark size={18} stroke={2.6} color="var(--acc)" />
     </button>
   )
 }
