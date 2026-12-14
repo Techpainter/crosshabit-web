@@ -33,6 +33,8 @@ export function SettingsScreen() {
         <SCard>
           <LanguageDropdown row current={AppStore.db.lang} onPick={l => { AppStore.db.setLang(l); Ui.commit() }} />
         </SCard>
+        {/* fixes 34: Categorieën staat direct onder Taal */}
+        <CategoriesCard />
       </Group>
       <Group title={tr('settings_group_appearance')} testId="groep-weergave"><AppearanceCard /></Group>
       <Group title={tr('settings_group_day')} testId="groep-dag">
@@ -55,8 +57,6 @@ export function SettingsScreen() {
         <DataCard />
         <PersonsCard />
         <CleanupCard />
-        {/* 13 dec (9): Categorieën staat onder Opruimen */}
-        <CategoriesCard />
       </Group>
       <Group title={tr('settings_group_reset')} testId="groep-herstellen">
         <DefaultContentCard />
@@ -77,9 +77,9 @@ function Group({ title, danger = false, testId, children }: { title: string; dan
 }
 
 /** Kaart: titel (rood bij [danger]) als die iets toevoegt aan de groepskop, optionele uitleg (één zin), inhoud. */
-function SCard({ title, text, danger = false, testId, children }: { title?: string; text?: string; danger?: boolean; testId?: string; children?: ComponentChildren }) {
+function SCard({ title, text, danger = false, testId, compact = false, children }: { title?: string; text?: string; danger?: boolean; testId?: string; compact?: boolean; children?: ComponentChildren }) {
   return (
-    <section class="scard" data-testid={testId}>
+    <section class={'scard' + (compact ? ' scard-compact' : '')} data-testid={testId}>
       {title != null && <h3 class={'scard-title' + (danger ? ' danger' : '')}>{title}</h3>}
       {text != null && <p class="scard-text">{text}</p>}
       {children}
@@ -110,7 +110,7 @@ function TransparencyCard() {
   const s = AppStore.db.settings
   const set = (k: 'bgCards' | 'bgImage', v: number) => { AppStore.dbRaw.settings[k] = v; Ui.commit() }
   return (
-    <SCard text={tr('bg_card_sub')} testId="transparantie">
+    <SCard text={tr('bg_card_sub')} testId="transparantie" compact>
       <PctSlider id="bg-cards" label={tr('bg_cards_label')} desc={tr('bg_cards_desc')} value={s.bgCards} max={BG_CARDS_MAX} onValue={v => set('bgCards', v)} />
       <PctSlider id="bg-image" label={tr('bg_image_label')} desc={tr('bg_image_desc')} value={s.bgImage} max={100} onValue={v => set('bgImage', v)} />
       <p class="scard-text" style={{ margin: '8px 0 12px' }}>{tr('bg_when_note')}</p>

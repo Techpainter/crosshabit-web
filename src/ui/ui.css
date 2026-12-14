@@ -515,6 +515,13 @@ svg { display: block; }
 .sgroup.danger { margin-top: 24px; }
 .sgroup.danger .sgroup-title { color: var(--remove); }
 .scard + .scard { margin-top: 0; }
+/* fixes 35: kaart Transparantie & achtergrond kleiner */
+.scard.scard-compact { padding: 12px; }
+.scard-compact .scard-text { font-size: 13px; line-height: 18px; margin-bottom: 8px; }
+.scard-compact .pct { margin-bottom: 8px !important; }
+.scard-compact .pct label, .scard-compact .pct span { font-size: 14px !important; }
+.scard-compact .bged-grid { grid-template-columns: minmax(0, 64px) !important; }
+.scard-compact .bged-img { aspect-ratio: 9 / 16; }
 .scard-merged > .scard { border: 0; background: none; border-radius: 0; padding: 0 !important; margin: 0 0 20px; }
 .scard-merged > .scard:last-child { margin-bottom: 0; }
 
