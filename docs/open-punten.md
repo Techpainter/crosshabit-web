@@ -17,7 +17,7 @@ Android 5.10 (staat in `main` van `Techpainter/crosshabit`) bevat deze onderdele
 
 ## Nog niet op Android
 
-Vergeleken met web 5.15 (commits sinds `452435d`, de teksten in `src/i18n` en de schermen). Rik kiest per punt wat naar Android gaat.
+Vergeleken met web 5.15 (commits sinds `452435d`, de teksten in `src/i18n` en de schermen). Techpainter kiest per punt wat naar Android gaat.
 
 ### Habits
 
@@ -81,7 +81,7 @@ Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D
 
 ## Vragen die nog openstaan
 
-- De melding `import_done`: Rik koos een dubbele punt in plaats van het gedachtestreepje. Android heeft dat al, web nog niet.
+- De melding `import_done`: Techpainter koos een dubbele punt in plaats van het gedachtestreepje. Android heeft dat al, web nog niet.
 - Theodore Roosevelt en Pieter Zeeman staan in de rolmodellenlijst van Android, op web nog niet (`src/assets/rolemodels.json`).
 - Punt 41 van de laatste briefing: is met de blauwe stip de stip bij het sorteericoon bedoeld? Die verschijnt als je niet de standaardsortering gebruikt.
 - Punt 24 ontbreekt in de laatste briefing.

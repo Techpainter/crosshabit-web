@@ -1,6 +1,6 @@
 /*
  * Bibliotheekknop (LibraryToggle uit ScreenPeople.kt, 4.6 / 5.6.1): boekjes met rechtsonder een groen rondje met + (in Habits zetten).
- * Na een tik verandert het plusje met een korte, rustige animatie in een vinkje (ontwerp van Rik): een boogje draait om het rondje,
+ * Na een tik verandert het plusje met een korte, rustige animatie in een vinkje (ontwerp van Techpainter): een boogje draait om het rondje,
  * het rondje kleurt naar de kleur van de boeken, achter de boeken verschijnt een zacht rondje en er springen kort een paar streepjes weg.
  * Daarna (en als de habit al in Habits stond): boeken op een zacht rondje met een donker rondje met vinkje. Niet aan te tikken als hij
  * al in Habits staat. Met "animaties verwijderen" (prefers-reduced-motion) meteen de eindstand.

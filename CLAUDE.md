@@ -3,7 +3,7 @@
 CrossHabit is een rustige habit tracker. Deze repository is de webversie (PWA). De Android-app staat in `Techpainter/crosshabit`.
 Web loopt voor: web is versie 5.15, Android 5.10. Wat nog niet op Android staat, staat in `docs/open-punten.md`. Nieuwe functies komen eerst op web en daarna, na akkoord, op Android.
 
-Eigenaar: Rik (GitHub `Techpainter`). Vraag bij twijfel of iets verstandig is eerst aan hem voordat je verdergaat.
+Eigenaar: Techpainter (GitHub `Techpainter`). Vraag bij twijfel of iets verstandig is eerst aan hem voordat je verdergaat.
 
 ## Techniek
 
