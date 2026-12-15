@@ -72,12 +72,23 @@ Op web korter gemaakt, op Android nog de oude tekst (Briefing 6, B10, D6). Onder
 ### Web: tekst op een achtergrondfoto
 
 - Geen balkje meer achter de kopjes (Gepland, Ongepland, Gedaan, To-do's) en achter andere tekst op de foto (nu `html.has-bg .foldheader` en `.onbg` met `--onbg-scrim`).
-- In plaats daarvan kiest de app per foto de tekstkleur: wit of donkergrijs, afhankelijk van hoe licht de foto is op de plek van de tekst. Meet dat één keer per foto (en per uitsnede en dagdeel) met een kleine canvas-steekproef, niet bij elk scherm. Is de foto daar onrustig (veel licht en donker door elkaar), dan krijgt de tekst een zachte schaduw als vangnet, zodat het contrast 4,5:1 blijft.
+- In plaats daarvan kiest de app per foto de tekstkleur: wit of donkergrijs, afhankelijk van hoe licht de foto is op de plek van de tekst. Meet dat één keer per foto (en per uitsnede en dagdeel) met een kleine canvas-steekproef, niet bij elk scherm. Geen schaduw onder tekst (besluit Techpainter, 15 december).
 - Geldt alleen zolang er een achtergrondfoto is; zonder foto verandert niets. Android volgt pas als de achtergronden daar komen.
 
 ### Schakelaars
 
-- Afspraak: 44 bij 26 in de accentkleur. Web is 44 bij 26, maar aan is groen (`--ov-green`) en niet de accentkleur `--acc` (#7895AC). Android gebruikt de standaardschakelaar (52 bij 32) in de accentkleur. Kiezen welke kleur bedoeld is en beide gelijk maken.
+- Besluit: alle schakelaars 44 bij 26, aan in de accentkleur `--acc` (#7895AC), niet groen.
+- Web: nu is aan groen (`.switch.on` gebruikt `--ov-green`); wordt `--acc`.
+- Android: gebruikt al de accentkleur, maar de standaardmaat 52 bij 32; wordt 44 bij 26.
+
+### Leef vandaag als: theatericoon
+
+- Geen rondje meer om het theatericoon (nu `.ov-ring`).
+- Het icoon zelf wordt groen als Leef vandaag als voor die persoon aan staat; dat is de status.
+
+### Inspiratie: habits bij een persoon
+
+- De habits in de persoonskaart iets donkerder beige dan nu, zodat ze zichtbaar blijven als je de transparantie van de interface verandert.
 
 ### Bewust later
 
