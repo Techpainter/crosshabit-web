@@ -18,6 +18,7 @@ Eigenaar: Techpainter (GitHub `Techpainter`). Vraag bij twijfel of iets verstand
 npm ci
 npx tsc -b
 npx vitest run
+npx vitest run --config audit/web/vitest.config.ts
 npm run build
 ```
 
@@ -43,9 +44,26 @@ git push origin gh-pages
 
 ## Werkwijze en verslag
 
+- Draai voor elke commit beide testsets: `npx vitest run` en de audittests (`npx vitest run --config audit/web/vitest.config.ts`).
+- Teksten in vijf talen: bewerk de JSON-bestanden in `src/i18n/` met de hand. Er zijn geen hulpscripts in de repository.
+- Testen in de browser: Playwright in Chromium. Er is geen vaste set testgegevens in de repository; maak die zelf.
+- Stuur geen persoonlijke gegevens van de eigenaar naar externe diensten.
+- Geen concept-pull-requests. Op web werk je direct op `main`.
+
 - Noem na elk onderdeel wat er veranderd is en welke tests echt gedraaid zijn.
 - Claim geen browserfix die niet in die browser getest is. In een cloudsessie is alleen Chromium beschikbaar (Playwright); Safari, Firefox en echte telefoons niet.
 - Wijk je af van een briefing, zeg dat dan en waarom.
+
+## Ontwerpkeuzes die nergens in een briefing staan
+
+- Het label "Inschatting" staat alleen bij de habits van personen in Inspiratie, niet in Dag.
+- Plakken in Habits: een habit met een naam die al bestaat, wordt niet nog eens toegevoegd.
+- Plakken herkent alleen uitgeschreven dagen, geen afkortingen als "ma-vr" ("do" zou botsen met het Engelse woord).
+- De balk van Leef vandaag als verdwijnt in Dag als je een andere dag bekijkt.
+- Zet je bij een persoon de schakelaar Leef vandaag als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag.
+- De kopjes Gepland, Ongepland, Gedaan en To-do's hebben geen balkje erachter.
+- Schakelaars in Instellingen zijn 44 bij 26 en hebben de accentkleur.
+- In het Nederlands heet de knop ook "Reset app", net als in het Engels.
 
 ## Achtergrond
 

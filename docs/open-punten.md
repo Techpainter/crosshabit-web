@@ -73,7 +73,7 @@ Op web korter gemaakt, op Android nog de oude tekst (Briefing 6, B10, D6). Onder
 
 - Achtergronden: dagdeelbeelden van bekende personen, eigen foto's per persoon, app-achtergrond, transparantiekaart (5e8edeb, 1ce7cc5). Wacht op de afbeeldingen voor tablets en grote schermen.
 - Foto van Einstein, samen met de achtergronden.
-- Deadline voor to-do's: eerst op web.
+- Deadline voor to-do's: eerst op web (zie Beantwoord).
 
 ### Nog te controleren op een toestel
 
@@ -81,11 +81,16 @@ Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D
 
 ## Vragen die nog openstaan
 
-- De melding `import_done`: Techpainter koos een dubbele punt in plaats van het gedachtestreepje. Android heeft dat al, web nog niet.
 - Theodore Roosevelt en Pieter Zeeman staan in de rolmodellenlijst van Android, op web nog niet (`src/assets/rolemodels.json`).
-- Punt 41 van de laatste briefing: is met de blauwe stip de stip bij het sorteericoon bedoeld? Die verschijnt als je niet de standaardsortering gebruikt.
-- Punt 24 ontbreekt in de laatste briefing.
 - Releases 5.8 en 5.9 van Android: nagaan of ze op GitHub staan.
+
+## Beantwoord (15 december 2026)
+
+- Het gedachtestreepje mag uit de melding `import_done`: een dubbele punt. Android heeft dat al, web nog niet.
+- Een aparte deadline naast de dag van een taak: ja. Zonder melding, alleen een korte datum in rood, zodat je ziet wanneer hij af moet.
+- Punt 41 van de laatste briefing: de blauwe stip bij het sorteericoon laat zien dat de sortering niet op "Nieuw" staat.
+- Punt 24 ontbreekt in de laatste briefing: dat is niet erg.
+- Zet je bij een persoon de schakelaar Leef vandaag als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. Web 5.15 en Android 5.10 laten die knop nu nog staan.
 
 ## Niet getest
 
