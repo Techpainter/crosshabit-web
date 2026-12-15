@@ -69,6 +69,16 @@ Vergeleken met web 5.15 (commits sinds `452435d`, de teksten in `src/i18n` en de
 
 Op web korter gemaakt, op Android nog de oude tekst (Briefing 6, B10, D6). Onder andere: `search_your_habits` ("Zoek habits"), `sound_when_ticking_off`, `a_short_soft_strike_through_sound`, `a_moment_of_rest_no_notifications`, `battery_explain`, `cleanup_intro`, `reset_explain`, `restore_intro`, `theme_follows`, `only_for_the_day_tab`, `day_planner_font` ("Lettertype Dagoverzicht"), `export_first` ("Eerst back-up maken"), `press_hold_and_drag_onto_a`. Vergelijk `src/i18n/nl.json` met `app/src/main/resources/i18n/nl.json` voor de volledige lijst.
 
+### Web: tekst op een achtergrondfoto
+
+- Geen balkje meer achter de kopjes (Gepland, Ongepland, Gedaan, To-do's) en achter andere tekst op de foto (nu `html.has-bg .foldheader` en `.onbg` met `--onbg-scrim`).
+- In plaats daarvan kiest de app per foto de tekstkleur: wit of donkergrijs, afhankelijk van hoe licht de foto is op de plek van de tekst. Meet dat één keer per foto (en per uitsnede en dagdeel) met een kleine canvas-steekproef, niet bij elk scherm. Is de foto daar onrustig (veel licht en donker door elkaar), dan krijgt de tekst een zachte schaduw als vangnet, zodat het contrast 4,5:1 blijft.
+- Geldt alleen zolang er een achtergrondfoto is; zonder foto verandert niets. Android volgt pas als de achtergronden daar komen.
+
+### Schakelaars
+
+- Afspraak: 44 bij 26 in de accentkleur. Web is 44 bij 26, maar aan is groen (`--ov-green`) en niet de accentkleur `--acc` (#7895AC). Android gebruikt de standaardschakelaar (52 bij 32) in de accentkleur. Kiezen welke kleur bedoeld is en beide gelijk maken.
+
 ### Bewust later
 
 - Achtergronden: dagdeelbeelden van bekende personen, eigen foto's per persoon, app-achtergrond, transparantiekaart (5e8edeb, 1ce7cc5). Wacht op de afbeeldingen voor tablets en grote schermen.
