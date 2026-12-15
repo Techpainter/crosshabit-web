@@ -1,25 +1,92 @@
-# Open punten bij de overdracht (14 december 2026)
+# Open punten (bijgewerkt 15 december 2026)
 
-Stand: web 5.15, Android 5.9.
+Stand: web 5.15, Android 5.10.
 
-## Android loopt achter op web
+## Wat Android 5.10 al van web heeft
 
-Web 5.10 tot en met 5.15 zijn bewust nog niet naar Android gebracht: Rik bepaalt welke onderdelen overgaan. De lijst van webcommits sinds Android 5.9: `git log --oneline 452435d..HEAD`. Daarbij in elk geval:
+Android 5.10 (staat in `main` van `Techpainter/crosshabit`) bevat deze onderdelen van web 5.10 tot en met 5.15:
 
-- de migratie `famousDays1412`: nieuwe dagen voor de habits van beroemde personen (`src/core/famous-days.json`, `migrateFamousDays()` in `src/core/model.ts`);
-- het label "inschatting" bij geschatte dagen;
-- plakken van meerdere regels in het zoekveld van Habits en Inspiratie (`src/core/habitimport.ts`, `src/ui/importfield.tsx`).
+- dagen van beroemde personen (`famousDays1412`) en het label "Inschatting";
+- plakken van meerdere regels (Habits, personen en importeren);
+- velden uit de webversie blijven bewaard bij export en import;
+- Gedaan in Dag met to-do's (laatst afgevinkt bovenaan, "Terug naar Taken"), pauze per categorie, eenmalige en overgeslagen dagen, open to-do's rollen door, to-do-archief verwijderd;
+- rolmodellen zoeken in het zoekveld van Inspiratie (500 personen) met de 35 aangeleverde avatars;
+- Maand: kaarten met mapkleur, percentage over geplande dagen, statussen, mappen als knoppen met uitleg, lege habits verborgen, weekstart volgens taal;
+- Instellingen in groepen met koppen, back-up herinnering na exporteren;
+- Leef vandaag als: schakelaar op de persoonskaart, balk met avatar, Mezelf en wisselknop in Dag, tijdelijke vinkjes, verloopt na middernacht.
 
-Android `main` staat op 5.9 (`release-5.9` is samengevoegd). De releases 5.8 en 5.9 moeten nog met de hand op GitHub worden aangemaakt.
+## Nog niet op Android
+
+Vergeleken met web 5.15 (commits sinds `452435d`, de teksten in `src/i18n` en de schermen). Rik kiest per punt wat naar Android gaat.
+
+### Habits
+
+- Eén zoekveld "Zoek of typ habit" met een lijst treffers uit je habits en de bibliotheek, plus per treffer en de stippelrij "Habit toevoegen" (D3). Android heeft nog de aparte balk "Nieuwe habit" met groene knop, en een losse zoekbalk.
+- Handvatten om te slepen en compactere kaarten (D3).
+- Eén gecombineerd filter voor Habits en Maand: meerdere categorieën en mappen, cijferbolletje, menu blijft open, chips per keuze (E/B12).
+- Nieuwe map onder Ongesorteerd (422ab5e).
+- Categorie zonder eigen icoon toont het zaadplantje (B11).
+- Icoon links naast dagen en tijd onderin de habitkaart (U1).
+- Categorieën zonder menu: Bewerken en Verwijderen door te vegen, verwijderen altijd met bevestiging (Briefing 7, Briefing 17 punt 8).
+
+### Habit bewerken
+
+- Snel toevoegen zonder dagen ("Niet gepland, alleen in je bibliotheek"), knop Alles uit en Alles aan, samenvatting van dagen en tijd (Briefing 2).
+- Ongedaan maken na een wijziging (`habit_undo`).
+- Opslaan blijft in beeld na tijd of dag kiezen; Annuleren links, bevestigen rechts (B8, U9).
+
+### Inspiratie
+
+- Geen groene knop "Persoon toevoegen" meer: toevoegen gaat alleen via het zoekveld (D4). Android heeft de knop nog naast het zoekveld.
+- Eigen avatar voor eigen personen: foto kiezen, rond bijsnijden met verschuiven en zoomen; zonder avatar de initialen (aef8ab9).
+- Theatericoon als teken dat Leef vandaag als aan staat (117ed7a, ae5965f).
+- Label "Losse habits" en de melding "Voeg habits toe aan [naam]" na een nieuwe persoon (5317605).
+- Nieuwe persoon verschijnt met dezelfde animatie als een habit in Dag (57fe4f0).
+
+### Dag
+
+- Gedaan altijd zichtbaar, ook leeg ("Nog niets gedaan vandaag"), en zelf te verplaatsen (Briefing 11).
+- Plus en min bij een habit om hem alleen voor vandaag toe te voegen of weg te halen (f60d35a).
+- Melding "Gepland voor [datum]" met de knop Bekijk na een to-do voor een andere dag (Briefing 5).
+- Filter in Dag met categorieën en mappen (422ab5e).
+- Afgevinkte habits in de mapkleur (422ab5e).
+- Uitleg "Slepen en inklappen" één keer tonen (1adc5aa); Dag-uitleg kaart.
+- Quote als ballon en spiegelbeeldig; Today sluit met een tweede klik (fe932ae, e1443bf).
+- Afvinkanimatie met terugtrekken en landing met pop (Briefing 12, A1/A2).
+
+### Maand
+
+- Celtekst met de mapnaam voor de schermlezer (`month_cell_folder`).
+- Het gecombineerde filter (zie Habits).
+
+### Instellingen en gegevens
+
+- Zeven groepen in plaats van zes: een eigen groep "Habits en categorieën" (Briefing 8). Herstellen apart in rood: controleren.
+- Export en import met een kop, en duidelijke meldingen bij het verkeerde soort bestand (volledige back-up of personenbestand) of een fout wachtwoord (Briefing 9).
+- Taalkiezer toont alleen complete talen, Engels als vangnet (Briefing 1): controleren.
+
+### Teksten
+
+Op web korter gemaakt, op Android nog de oude tekst (Briefing 6, B10, D6). Onder andere: `search_your_habits` ("Zoek habits"), `sound_when_ticking_off`, `a_short_soft_strike_through_sound`, `a_moment_of_rest_no_notifications`, `battery_explain`, `cleanup_intro`, `reset_explain`, `restore_intro`, `theme_follows`, `only_for_the_day_tab`, `day_planner_font` ("Lettertype Dagoverzicht"), `export_first` ("Eerst back-up maken"), `press_hold_and_drag_onto_a`. Vergelijk `src/i18n/nl.json` met `app/src/main/resources/i18n/nl.json` voor de volledige lijst.
+
+### Bewust later
+
+- Achtergronden: dagdeelbeelden van bekende personen, eigen foto's per persoon, app-achtergrond, transparantiekaart (5e8edeb, 1ce7cc5). Wacht op de afbeeldingen voor tablets en grote schermen.
+- Foto van Einstein, samen met de achtergronden.
+- Deadline voor to-do's: eerst op web.
+
+### Nog te controleren op een toestel
+
+Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D6), contrast van zachte tekst 4,5:1 (Briefing 6), rustiger in- en uitklappen (U14/U15), slepen dat sneller start (G), toasts onderin (B9).
 
 ## Vragen die nog openstaan
 
-- De melding `import_done` bevat een gedachtestreepje uit de briefing ("Toegevoegd – personen: 2"). Liever zonder?
-- Taken hebben al een dag. Is er daarnaast een aparte deadline nodig?
-- Bron voor de foto van Einstein (Wikimedia was vanuit de cloudsessie niet bereikbaar).
+- De melding `import_done`: Rik koos een dubbele punt in plaats van het gedachtestreepje. Android heeft dat al, web nog niet.
+- Theodore Roosevelt en Pieter Zeeman staan in de rolmodellenlijst van Android, op web nog niet (`src/assets/rolemodels.json`).
 - Punt 41 van de laatste briefing: is met de blauwe stip de stip bij het sorteericoon bedoeld? Die verschijnt als je niet de standaardsortering gebruikt.
 - Punt 24 ontbreekt in de laatste briefing.
+- Releases 5.8 en 5.9 van Android: nagaan of ze op GitHub staan.
 
 ## Niet getest
 
-Alleen Chromium is gebruikt. Firefox, Safari, DuckDuckGo en een echte telefoon zijn niet getest.
+Web: alleen Chromium. Firefox, Safari, DuckDuckGo en een echte telefoon zijn niet getest.
