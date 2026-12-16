@@ -28,6 +28,7 @@ import { Expand, FoldAllButton } from './month-card'
 import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
+import { avatarUrl } from '../core/avatars'
 import { useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
@@ -114,7 +115,7 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
   }
   return (
     <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_type_role_model')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
-      hits={res.hits} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
+      hits={res.hits.map(h => ({ ...h, avatar: avatarUrl(h.name) }))} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
       onFocusChange={f => { onFocus(f); if (f) load() }}
       onAdd={h => { const m = res.hits.find(x => x.id === h.id)?.model; return m ? added(AppStore.dbRaw.addRoleModel(m.n, roleLine(m, AppStore.dbRaw.lang))) : null }}

@@ -9,7 +9,7 @@ import type { Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { PHOTO_MAX_MB } from '../core/backgrounds'
 import { Btn, Dialog, TextBtn } from '../ui'
-import { personAvatar, initials } from '../ui/persona'
+import { ownAvatar, initials } from '../ui/persona'
 
 export interface PendingPhoto { blob: Blob | null; url: string | null }
 export const AVATAR_PX = 512
@@ -17,7 +17,7 @@ const VIEW = 240
 
 export function AvatarRow({ person, pending, setPending }: { person: Person; pending: PendingPhoto | null; setPending: (v: PendingPhoto) => void }) {
   const name = person.name(AppStore.db.lang)
-  const url = pending != null ? pending.url : personAvatar(person)
+  const url = pending != null ? pending.url : ownAvatar(person)
   const file = useRef<HTMLInputElement>(null); const [ask, setAsk] = useState(false); const [crop, setCrop] = useState<string | null>(null)
   const pick = () => file.current?.click()
   const chosen = (f: File | undefined) => {

@@ -11,7 +11,7 @@ import { matchRange } from '../core/personsearch'
 import { Feedback, TextField } from '../ui'
 import { isMultiLine, runImport, type ImportMode } from '../ui/importfield'
 
-export interface AddHit { id: string; name: string; sub?: string | null; inList: boolean }
+export interface AddHit { id: string; name: string; sub?: string | null; inList: boolean; avatar?: string | null }
 
 function Name({ name, query }: { name: string; query: string }) {
   const r = matchRange(name, query)
@@ -33,6 +33,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
   const multi = importMode != null && isMultiLine(query)
   const q = multi ? '' : query.trim()
   const open = focused && q !== ''
+  const anyAvatar = hits.some(h => h.avatar != null)      // 5.16: een kolom met avatars zodra een treffer er een heeft (zoals Android)
   // de melding hoort bij de tekst waarvoor hij gold; verandert de tekst, dan verdwijnt hij
   const [errFor, setErrFor] = useState<{ text: string; msg: string } | null>(null)
   const err = errFor != null && errFor.text === query ? errFor.msg : null
@@ -89,6 +90,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
                 <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={h.inList || undefined}
                   class={'suggest-row' + (i === mark ? ' marked' : '')} style={{ animationDelay: `${i * 40}ms` }} data-testid="treffer"
                   onPointerDown={e => e.preventDefault()} onClick={() => add(h)}>
+                  {anyAvatar && <span class="suggest-av" aria-hidden="true">{h.avatar != null && <img src={h.avatar} alt="" width={36} height={36} loading="lazy" />}</span>}
                   <span class="grow" style={{ minWidth: 0 }}>
                     <span class="suggest-name"><Name name={h.name} query={q} /></span>
                     {h.sub != null && h.sub !== '' && <span class="suggest-sub">{h.sub}</span>}

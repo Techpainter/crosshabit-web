@@ -12,6 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { Photos, photoVersion } from '../core/photos'
+import { avatarUrl } from '../core/avatars'
 import { reducedMotion } from './theme'
 
 /** Duur van de hele wissel (tekst, achtergrond, habits). */
@@ -21,11 +22,14 @@ export const PERSONA_FADE_MS = 150
 /** Sleutel van de avatar van een persoon in de fotoopslag. */
 export const avatarKey = (personId: string): string => 'avatar:' + personId
 
-/** De avatar van [p] (eigen foto), of null. */
-export function personAvatar(p: Person): string | null {
+/** De eigen foto van [p] als avatar, of null. */
+export function ownAvatar(p: Person): string | null {
   void photoVersion.value
   return Photos.url(avatarKey(p.id))
 }
+
+/** 5.16: de avatar van [p]: eigen foto, anders de aangeleverde avatar bij de naam, of null. */
+export function personAvatar(p: Person, lang: string): string | null { return ownAvatar(p) ?? avatarUrl(p.name(lang)) }
 
 /** Twee letters: voornaam en achternaam (of de eerste twee letters van één woord). */
 export function initials(name: string): string {
@@ -35,9 +39,9 @@ export function initials(name: string): string {
   return (w[0][0] + w[w.length - 1][0]).toUpperCase()
 }
 
-/** Eén avatar voor overal (kaart en balk): eigen foto, anders het icoon, anders de initialen; altijd binnen de cirkel. */
+/** Eén avatar voor overal (kaart en balk): eigen foto, anders de aangeleverde avatar, anders het icoon, anders de initialen; altijd binnen de cirkel. */
 export function PersonAvatar({ person, lang, size }: { person: Person; lang: string; size: number }) {
-  const url = personAvatar(person); const emoji = person.emoji()
+  const url = personAvatar(person, lang); const emoji = person.emoji()
   return (
     <span class={'pavatar' + (url == null && emoji === '' ? ' ini' : '')} style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden="true">
       {url != null ? <img src={url} alt="" /> : emoji !== '' ? <span class="pavatar-emoji">{emoji}</span> : <span class="pavatar-ini" style={{ fontSize: Math.round(size * 0.36) }}>{initials(person.name(lang))}</span>}
