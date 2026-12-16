@@ -719,6 +719,7 @@
  "export_download_started": "Download gestartet.",
  "export_first": "Zuerst Backup erstellen",
  "export_import": "Exportieren / Importieren",
+ "export_photos_note": "Eigene Fotos bleiben auf diesem Gerät und sind nicht im Backup.",
  "export_plain_confirm": "Trotzdem unverschlüsselt",
  "export_plain_title": "Unverschlüsselt exportieren?",
  "export_plain_warning": "Die Datei ist dann nicht verschlüsselt. Wer sie in die Hände bekommt, kann deine Habits, Abhaken und To-dos lesen.",

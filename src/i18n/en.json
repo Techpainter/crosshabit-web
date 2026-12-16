@@ -719,6 +719,7 @@
  "export_download_started": "Download started.",
  "export_first": "Make a backup first",
  "export_import": "Export / Import",
+ "export_photos_note": "Your own photos stay on this device and are not in the backup.",
  "export_plain_confirm": "Export unencrypted",
  "export_plain_title": "Export without encryption?",
  "export_plain_warning": "The file will not be encrypted. Anyone who gets hold of it can read your habits, check-offs and to-dos.",

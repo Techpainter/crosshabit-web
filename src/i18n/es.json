@@ -719,6 +719,7 @@
  "export_download_started": "Descarga iniciada.",
  "export_first": "Hacer primero una copia",
  "export_import": "Exportar / Importar",
+ "export_photos_note": "Tus propias fotos se quedan en este dispositivo y no están en la copia de seguridad.",
  "export_plain_confirm": "Exportar sin cifrar",
  "export_plain_title": "¿Exportar sin cifrar?",
  "export_plain_warning": "El archivo no estará cifrado. Cualquiera que lo consiga podrá leer tus hábitos, marcas y tareas.",

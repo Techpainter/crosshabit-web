@@ -335,6 +335,7 @@ function DataCard() {
       </div>
       <p class="scard-text" data-testid="laatste-export" style={{ margin: '10px 0 0' }}>{when != null ? tr('last_export_0', when) : tr('last_export_never')}</p>
       <p class="scard-text" style={{ margin: '6px 0 0' }}>{tr('web_data_note')}</p>
+      <p class="scard-text" data-testid="export-fotos" style={{ margin: '6px 0 0' }}>{tr('export_photos_note')}</p>
     </SCard>
   )
 }

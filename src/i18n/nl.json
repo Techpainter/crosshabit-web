@@ -719,6 +719,7 @@
  "export_download_started": "Download gestart.",
  "export_first": "Eerst back-up maken",
  "export_import": "Exporteren / Importeren",
+ "export_photos_note": "Eigen foto's blijven op dit apparaat en zitten niet in de back-up.",
  "export_plain_confirm": "Toch onversleuteld",
  "export_plain_title": "Onversleuteld exporteren?",
  "export_plain_warning": "Het bestand is dan niet versleuteld. Iedereen die het in handen krijgt, kan je habits, afvinkingen en to-do's lezen.",

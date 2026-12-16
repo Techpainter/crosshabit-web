@@ -719,6 +719,7 @@
  "export_download_started": "Téléchargement lancé.",
  "export_first": "Faire d'abord une sauvegarde",
  "export_import": "Exporter / Importer",
+ "export_photos_note": "Vos propres photos restent sur cet appareil et ne sont pas dans la sauvegarde.",
  "export_plain_confirm": "Exporter sans chiffrement",
  "export_plain_title": "Exporter sans chiffrement ?",
  "export_plain_warning": "Le fichier ne sera pas chiffré. Toute personne qui le récupère peut lire tes habitudes, tes coches et tes tâches.",
