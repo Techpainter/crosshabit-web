@@ -782,7 +782,7 @@
  "icon_0_2": "Icon: {0}",
  "icon_for_0": "Icon for {0}",
  "import": "Import",
- "import_done": "Added – people: {p}, habits: {h}",
+ "import_done": "Added: people {p}, habits {h}",
  "import_done_habits": "{h} habits added",
  "import_file_unreadable": "This file can’t be read",
  "import_n_planned_habits.one": "Import {0} planned habit? This replaces your current data.",

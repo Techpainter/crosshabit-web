@@ -782,7 +782,7 @@
  "icon_0_2": "Icoon: {0}",
  "icon_for_0": "Icoon voor {0}",
  "import": "Importeren",
- "import_done": "Toegevoegd – personen: {p}, gewoonten: {h}",
+ "import_done": "Toegevoegd: personen {p}, gewoonten {h}",
  "import_done_habits": "{h} gewoonten toegevoegd",
  "import_file_unreadable": "Dit bestand kan niet worden gelezen",
  "import_n_planned_habits.one": "{0} geplande habit importeren? Dit vervangt je huidige gegevens.",

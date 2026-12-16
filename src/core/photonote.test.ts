@@ -14,3 +14,13 @@ describe('melding over foto\'s bij exporteren', () => {
     }
   })
 })
+
+/** 5.16: de melding na het plakken gebruikt een dubbele punt, gelijk aan Android. */
+describe('melding na plakken', () => {
+  it('heeft geen gedachtestreepje en behoudt beide getallen', () => {
+    for (const t of [nl, en, de, fr, es] as Record<string, string>[]) {
+      expect(t.import_done).not.toMatch(/[–—]/)
+      expect(t.import_done).toContain('{p}'); expect(t.import_done).toContain('{h}')
+    }
+  })
+})

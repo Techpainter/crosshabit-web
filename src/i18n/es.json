@@ -782,7 +782,7 @@
  "icon_0_2": "Icono: {0}",
  "icon_for_0": "Icono de {0}",
  "import": "Importar",
- "import_done": "Añadido – personas: {p}, hábitos: {h}",
+ "import_done": "Añadido: personas {p}, hábitos {h}",
  "import_done_habits": "{h} hábitos añadidos",
  "import_file_unreadable": "Este archivo no se puede leer",
  "import_n_planned_habits.one": "¿Importar {0} hábito planificado? Esto sustituye tus datos actuales.",
