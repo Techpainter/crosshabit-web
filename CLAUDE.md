@@ -65,6 +65,14 @@ git push origin gh-pages
 - Schakelaars in Instellingen zijn 44 bij 26 en hebben de accentkleur.
 - In het Nederlands heet de knop ook "Reset app", net als in het Engels.
 
+## Avatars
+
+- De 502 rolmodellen hebben een avatar in `public/avatars/` (webp, bestandsnaam is de naam van de persoon). Waterverf, gemaakt met Gemini.
+- Licentie CC0, zie `AVATARS-LICENSE.md`. Wie een avatar weg wil hebben, opent een issue in `Techpainter/crosshabit`; de avatar gaat er in de volgende versie uit.
+- Levende personen krijgen een avatar zonder gezicht: alleen motieven uit hun vak, in dezelfde stijl. Overleden personen mogen een portret hebben.
+- Nieuwe of vervangen avatars in dezelfde stijl, zonder logo's, merken, emblemen, teamwapens, rugnummers, bekers of beelden, figuren uit boeken, strips of films, kopieën van kunstwerken of tekst.
+- Bestandsnamen blijven gelijk. Vervang een avatar in beide apps.
+
 ## Achtergrond
 
 - Alle eerdere briefings staan in `docs/briefings/`, op datum. De laatste is `2026-12-14-crosshabit-web-fixes-claude-code4.md`.
