@@ -107,7 +107,7 @@ export function BgLayer({ src }: { src: string | null }) {
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
   if (!any) return null
   return (
-    <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' switch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
+    <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' bgswitch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
       {layers.map(x => <img key={x.id} src={x.src} alt="" class={x.shown ? 'on' : undefined} />)}
     </div>
   )

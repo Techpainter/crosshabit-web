@@ -702,11 +702,11 @@ html.has-bg body { background: transparent; }
 .app-bg img.on { opacity: 1; }
 .app-bg.out img { transition-duration: 800ms; transition-timing-function: ease-in-out; }
 /* fixes v3 (36): wisselen tussen jezelf en een persoon: cross-dissolve van 700 ms, de nieuwe foto zoomt van 1,04 naar 1 */
-.app-bg.switch img { transform: scale(1.04); transition: opacity 700ms ease-in-out, transform 700ms cubic-bezier(.22, 1, .36, 1); }
-.app-bg.switch img.on { transform: none; }
+.app-bg.bgswitch img { transform: scale(1.04); transition: opacity 700ms ease-in-out, transform 700ms cubic-bezier(.22, 1, .36, 1); }
+.app-bg.bgswitch img.on { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .app-bg img, .app-bg.out img { transition: none; }
-  .app-bg.switch img, .app-bg.switch img.on { transform: none; transition: opacity 700ms ease-in-out; transition-duration: 700ms !important; }   /* alleen de cross-dissolve (ook tegen de algemene 1 ms-regel) */
+  .app-bg.bgswitch img, .app-bg.bgswitch img.on { transform: none; transition: opacity 700ms ease-in-out; transition-duration: 700ms !important; }   /* alleen de cross-dissolve (ook tegen de algemene 1 ms-regel) */
 }
 
 /* 11 dec: kaart Transparantie & achtergrond */
