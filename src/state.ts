@@ -28,6 +28,10 @@ let saveWarned = false
 let onSaveFailed: () => void = () => { /* gezet door de UI */ }
 export function setSaveFailedHandler(f: () => void): void { onSaveFailed = f }
 
+/** 5.16 (audit W-01): de gegevens van vóór de laatste import (één reserve; de volgende import vervangt hem). */
+export const IMPORT_UNDO_KEY = 'crosshabit-voor-import'
+let importUndo: string | null = null
+
 export const AppStore = {
   KEY: STORE_KEY,
   /** Telt op bij elke wijziging; lezen (via [db]) laat een component opnieuw tekenen. */
@@ -50,6 +54,7 @@ export const AppStore = {
     // 5.5: nieuwe installatie volgt de taal van het toestel (anders Engels).
     // 5.8 (audit AUD-003): onleesbare opslag (kapot, of van een nieuwere versie) wordt eerst als reservekopie bewaard en gemeld,
     // pas daarna begint de app opnieuw met de standaardinhoud. Zo gaat er nooit stil iets verloren.
+    store.remove(IMPORT_UNDO_KEY); importUndo = null                         // 5.16: de reserve van een import geldt alleen tot de app opnieuw start (opslag is beperkt)
     const st = loadStored(store)
     if (st.problem != null && st.raw != null) {
       const key = rescueKey(Date.now())
@@ -107,7 +112,17 @@ export const AppStore = {
    */
   importText(text: string): boolean {
     const d = Json.parseImport(text); if (!d) return false
+    // 5.16 (audit W-01): eerst de huidige gegevens als reserve bewaren, zodat de import ongedaan kan worden.
+    const prev = JSON.stringify(Json.writeV2(_db)); kv?.set(IMPORT_UNDO_KEY, prev); importUndo = prev
     AppStore.replaceDb(d); AppStore.rt = new Runtime({ cursor: Date.now() })
+    AppStore.commit(); return true
+  },
+  /** 5.16: de laatste import terugdraaien (de gegevens van vlak ervoor). false = er is niets om terug te zetten. */
+  undoImport(): boolean {
+    const raw = importUndo ?? kv?.get(IMPORT_UNDO_KEY) ?? null; if (raw == null) return false
+    let d: Db | null = null; try { d = Json.readV2(JSON.parse(raw)) } catch { d = null }
+    if (!d) return false
+    AppStore.replaceDb(d); AppStore.rt = new Runtime({ cursor: Date.now() }); importUndo = null; kv?.remove(IMPORT_UNDO_KEY)
     AppStore.commit(); return true
   },
   /** Nieuwe dag? Open to-do's van eerdere dagen schuiven door naar vandaag (G1, idempotent). Ook: de klok tikt (Ui.clock). */

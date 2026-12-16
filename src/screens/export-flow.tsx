@@ -13,6 +13,7 @@ import { decryptExport, encryptExport, envelopeHeader, ExportCryptoError, isEnve
 import { exportPersonsText, ownCounts, parsePersonsFile, type PersonsFile } from '../core/persons-share'
 import { Body, BottomSheet, Dialog, EYE, EYE_OFF, SvgPaths, TextBtn } from '../ui'
 import { WarningSign, downloadText, exportFileName, pickTextFile, shareExport } from './settings-parts'
+import { IMPORT_UNDO_MS } from '../ui/importfield'
 
 type Mode = 'download' | 'share'
 /** Briefing 9: één exportflow en één importflow; `scope` bepaalt inhoud, kop en bestandsnaam. */
@@ -238,7 +239,9 @@ function ImportConfirm({ text, onClose }: { text: string; onClose: () => void })
       <TextBtn text={tr('cancel')} onClick={onClose} />
       <TextBtn text={tr('import')} testId="import-ja" onClick={() => {
         onClose()
-        if (AppStore.importText(text)) { Ui.resetFilters(); Ui.fb = tr('imported') } else Ui.fb = tr('this_file_can_t_be_imported')
+        if (!AppStore.importText(text)) { Ui.fb = tr('this_file_can_t_be_imported'); return }
+        Ui.resetFilters()
+        void Ui.toast(tr('imported'), tr('undo'), IMPORT_UNDO_MS).then(undo => { if (undo && AppStore.undoImport()) Ui.resetFilters() })
       }} />
     </>}>
       <div style={{ color: 'var(--ink)' }}>{trn('import_n_planned_habits', d.habits.filter(h => h.active).length)}</div>
