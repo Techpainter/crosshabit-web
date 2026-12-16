@@ -39,6 +39,7 @@ git push origin gh-pages
 - Respecteer "minder beweging" (prefers-reduced-motion).
 - Geen klikanimaties of ripples.
 - Geen modelnamen of andere AI-kenmerken in commits, code of documentatie.
+- Commits en publicaties altijd op naam van de eigenaar: `git -c user.name=Techpainter -c user.email=Techpainter@users.noreply.github.com commit ...`. Geen andere auteur en geen `Co-Authored-By`- of sessieregels in de commitboodschap.
 - Teksten in de app: kort en duidelijk, zonder gedachtestreepjes.
 - Verander de versie in `package.json` en `WEB_VERSION` in `src/screens/settings-parts.tsx` bij een nieuwe versie.
 
