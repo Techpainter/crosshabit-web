@@ -70,6 +70,8 @@ export const NEW_FOLDER = 'folder:new'
 export interface HabitFilter { cats: readonly string[]; folders: readonly string[] }
 /** Eén categorie (Dag) of een gecombineerd filter (Habits, Maand). */
 export type FilterArg = string | HabitFilter
+/** Habits: '' = alles, 'active' = ingepland en niet gepauzeerd, 'paused' = in een gepauzeerde categorie. */
+export type HabitStatus = '' | 'active' | 'paused'
 export function catPass(f: FilterArg, categoryId: string | null): boolean {
   return typeof f === 'string' ? f === ALL || categoryId === f : f.cats.length === 0 || (categoryId != null && f.cats.includes(categoryId))
 }
@@ -1083,6 +1085,9 @@ export class Db {
   /** Staat deze categorie op pauze? Habits zonder categorie vallen nooit onder een pauze. */
   isCategoryPaused(id: string | null | undefined): boolean { return id != null && this.settings.pausedCategories.has(id) }
   isPausedHabit(h: Habit): boolean { return this.isCategoryPaused(h.categoryId) }
+  statusPass(h: Habit, s: HabitStatus): boolean {
+    return s === '' || (s === 'paused' ? this.isPausedHabit(h) : h.active && !this.isPausedHabit(h))
+  }
   setCategoryPaused(id: string, on: boolean): void {
     if (this.category(id) == null) return
     if (on) this.settings.pausedCategories.add(id); else this.settings.pausedCategories.delete(id)

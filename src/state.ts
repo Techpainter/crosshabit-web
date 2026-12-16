@@ -6,7 +6,7 @@
  */
 import { signal } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
-import { Db, ALL, type HabitFilter } from './core/model'
+import { Db, ALL, type HabitFilter, type HabitStatus } from './core/model'
 import { Json, BrowserStore, MemoryStore, STORE_KEY, loadStored, rescueKey, writeStored } from './core/store'
 import type { KeyValueStore, MigrationReport, StoredProblem } from './core/store'
 import { Runtime } from './core/planner'
@@ -165,6 +165,8 @@ const filters: Record<string, string> = { today: ALL, insp: ALL, month: ALL }
 const openPersons: string[] = []
 /** E (11 dec): één gecombineerd filter, gedeeld door Habits en Maand. */
 const hf: { cats: string[]; folders: string[] } = { cats: [], folders: [] }
+/** Habits: alleen actieve of alleen gepauzeerde habits ('' = alles). Geldt alleen in Habits. */
+let habitStatus: HabitStatus = ''
 const open: Record<string, boolean> = {}
 
 function endToast(acted: boolean): void {
@@ -251,7 +253,7 @@ export const Ui = {
   /** Filters die op deze (verwijderde) categorie stonden, terug naar Alles. */
   resetFilters(categoryId?: string): void {
     Object.keys(filters).forEach(k => { if (categoryId === undefined || filters[k] === categoryId) filters[k] = ALL })
-    if (categoryId === undefined) { hf.cats = []; hf.folders = [] } else hf.cats = hf.cats.filter(x => x !== categoryId)
+    if (categoryId === undefined) { hf.cats = []; hf.folders = []; habitStatus = '' } else hf.cats = hf.cats.filter(x => x !== categoryId)
     Ui.touch()
   },
   /** E: het gecombineerde filter van Habits en Maand (categorieën OF, mappen OF, ertussen EN). */
@@ -262,7 +264,11 @@ export const Ui = {
     const k = kind === 'cat' ? 'cats' : 'folders'
     hf[k] = hf[k].includes(id) ? hf[k].filter(x => x !== id) : [...hf[k], id]; Ui.touch()
   },
-  clearHabitFilter(): void { hf.cats = []; hf.folders = []; Ui.touch() },
+  /** [status] false: Maand laat de keuze Actief of Gepauzeerd van Habits staan. */
+  clearHabitFilter(status: boolean = true): void { hf.cats = []; hf.folders = []; if (status) habitStatus = ''; Ui.touch() },
+  /** Actief of Gepauzeerd in Habits; nog eens kiezen zet hem uit. */
+  habitStatus(): HabitStatus { void uiVersion.value; return habitStatus },
+  toggleHabitStatus(s: Exclude<HabitStatus, ''>): void { habitStatus = habitStatus === s ? '' : s; Ui.touch() },
   /** Een verwijderde map uit het filter halen. */
   dropFolderFilter(folderId: string): void { if (hf.folders.includes(folderId)) { hf.folders = hf.folders.filter(x => x !== folderId); Ui.touch() } },
   /** 5.6: welke personen zijn uitgeklapt (meerdere tegelijk). */

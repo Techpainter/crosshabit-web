@@ -205,17 +205,19 @@ export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls
   const db = AppStore.db
   // E (11 dec): in Habits en Maand één chip per gekozen categorie of map (✕ haalt alleen die weg)
   if (tabKey === 'insp' || tabKey === 'month' || tabKey === 'today') {
-    const hf = Ui.habitFilter()
-    const chips = [
-      ...hf.cats.map(id => { const cat = db.category(id); return cat ? { kind: 'cat' as const, id, text: (cat.icon ? cat.icon + ' ' : '') + cat.name(db.lang) } : null }),
-      ...hf.folders.map(id => { const fo = db.folder(id); return fo ? { kind: 'folder' as const, id, text: '📁 ' + fo.name(db.lang) } : null }),
-    ].filter((x): x is { kind: 'cat' | 'folder'; id: string; text: string } => x != null)
+    const hf = Ui.habitFilter(); const st = tabKey === 'insp' ? Ui.habitStatus() : ''
+    type Chip = { kind: 'cat' | 'folder' | 'status'; id: string; text: string }
+    const chips: Chip[] = [
+      ...(st === '' ? [] : [{ kind: 'status' as const, id: st, text: tr(st === 'active' ? 'filter_active' : 'filter_paused') }]),
+      ...hf.cats.flatMap(id => { const cat = db.category(id); return cat ? [{ kind: 'cat' as const, id, text: (cat.icon ? cat.icon + ' ' : '') + cat.name(db.lang) }] : [] }),
+      ...hf.folders.flatMap(id => { const fo = db.folder(id); return fo ? [{ kind: 'folder' as const, id, text: '📁 ' + fo.name(db.lang) }] : [] }),
+    ]
     if (chips.length === 0) return null
     return (
       <div class={cx('filterchips', c)} style={style} data-testid="filter-chips">
         {chips.map(x => (
-          <button key={x.kind + x.id} type="button" class="filterchip" style={{ marginBottom: 0 }} aria-label={tr('clear_filter_0', x.text.slice(x.text.indexOf(' ') + 1))}
-            onClick={() => Ui.toggleHabitFilter(x.kind, x.id)}>
+          <button key={x.kind + x.id} type="button" class="filterchip" style={{ marginBottom: 0 }} aria-label={tr('clear_filter_0', x.kind === 'status' ? x.text : x.text.slice(x.text.indexOf(' ') + 1))}
+            onClick={() => x.kind === 'status' ? Ui.toggleHabitStatus(x.id as 'active' | 'paused') : Ui.toggleHabitFilter(x.kind, x.id)}>
             <span class="ellipsis">{x.text}</span><span style={{ fontWeight: 700 }}>&nbsp;&nbsp;✕</span>
           </button>
         ))}

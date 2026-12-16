@@ -239,9 +239,10 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   const filter = Ui.filter(tabKey)
   // fixes v3 (23): in de categoriekeuze alleen de namen (geen icoontjes, geen smiley met plus)
   const items: Choice[] = db.categories.map(c => ({ id: c.id, label: c.name(db.lang) }))
-  const count = multi ? Ui.habitFilterCount() : 0
+  const withStatus = tabKey === 'insp'                 // Actief en Gepauzeerd alleen in Habits
+  const count = multi ? Ui.habitFilterCount() + (withStatus && Ui.habitStatus() !== '' ? 1 : 0) : 0
   const on = multi ? count > 0 : filter !== ALL
-  const rows = multi ? db.categories.length + db.folders.length + 2 : items.length
+  const rows = multi ? db.categories.length + db.folders.length + 2 + (withStatus ? 2 : 0) : items.length
   const desc = multi ? (count === 0 ? tr('all') : tr('filters_active_0', String(count))) : db.categoryName(on ? filter : null) ?? tr('all')
   return (
     <span style={{ display: 'inline-block', flex: '0 0 auto', position: 'relative' }}>
@@ -251,7 +252,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
       </button>
       {count > 0 && <span class="filter-badge" aria-hidden="true" data-testid="filter-teller">{count}</span>}
       {open && fit && (multi
-        ? <MultiFilterPopup anchor={ref.current} fit={fit} maxW={menuWidth(ref.current, 16, 180, 260)} onDismiss={() => setOpen(false)} />
+        ? <MultiFilterPopup anchor={ref.current} withStatus={withStatus} fit={fit} maxW={menuWidth(ref.current, 16, 180, 260)} onDismiss={() => setOpen(false)} />
         : <ChoicePopup anchor={ref.current} fit={fit} maxW={menuWidth(ref.current, 16, 160, 240)} pinned={{ id: ALL, label: tr('all') }} items={items}
           selected={filter} searchPlaceholder={tr('search_category')} emptyText={tr('no_categories_found')} tag="filtermenu"
           onDismiss={() => setOpen(false)} onPick={id => Ui.setFilter(tabKey, id ?? ALL)} />)}
@@ -283,7 +284,7 @@ function CheckRow({ label, lead, checked, onClick, testId }: { label: string; le
  * Mappen, elk met meerdere keuzes. Binnen een groep OF, tussen de groepen EN. Een tik werkt meteen en het menu blijft open;
  * het sluit door erbuiten (of opnieuw op het icoon) te tikken. Vlak, zonder schaduw, zoals de andere menu's.
  */
-function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | null; fit: MenuFit; maxW: number; onDismiss: () => void }) {
+function MultiFilterPopup({ anchor, withStatus, fit, maxW, onDismiss }: { anchor: Element | null; withStatus: boolean; fit: MenuFit; maxW: number; onDismiss: () => void }) {
   const db = AppStore.db; const p = usePal()
   const [query, setQuery] = useState(''); const [closing, close] = useClosing()
   const f = Ui.habitFilter()
@@ -291,12 +292,16 @@ function MultiFilterPopup({ anchor, fit, maxW, onDismiss }: { anchor: Element | 
   const hit = (label: string) => !searchable || q === '' || label.toLowerCase().includes(q)
   const cats = db.categories.filter(c => hit(c.name(db.lang)))
   const folders = db.folders.filter(x => hit(x.name(db.lang)))
-  const none = f.cats.length === 0 && f.folders.length === 0
+  const status = withStatus ? Ui.habitStatus() : ''
+  const none = f.cats.length === 0 && f.folders.length === 0 && status === ''
+  const statuses = withStatus ? (['active', 'paused'] as const).filter(x => hit(tr(x === 'active' ? 'filter_active' : 'filter_paused'))) : []
   return (
     <MenuPopup anchor={anchor} up={fit.up} onDismiss={() => close(onDismiss)} closing={closing} testId="filtermenu"
       style={{ minWidth: 180, maxWidth: maxW, maxHeight: fit.height }}>
       {searchable && <MenuSearch value={query} placeholder={tr('filter_search')} onValue={setQuery} />}
-      <CheckRow label={tr('all')} checked={none} onClick={() => Ui.clearHabitFilter()} testId="filter-alles" />
+      <CheckRow label={tr('all')} checked={none} onClick={() => Ui.clearHabitFilter(withStatus)} testId="filter-alles" />
+      {statuses.map(x => <CheckRow key={x} label={tr(x === 'active' ? 'filter_active' : 'filter_paused')} checked={status === x}
+        onClick={() => Ui.toggleHabitStatus(x)} testId={x === 'active' ? 'filter-actief' : 'filter-gepauzeerd'} />)}
       <MenuDivider />
       <div class="menu-scroll">
         {cats.length > 0 && <MenuHeading text={tr('categories')} />}

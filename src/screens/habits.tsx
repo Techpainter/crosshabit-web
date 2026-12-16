@@ -40,8 +40,10 @@ interface DragCtx {
 export function InspoScreen() {
   const db = AppStore.db
   // E (11 dec): gecombineerd filter (categorieën en mappen), gedeeld met Maand. Met een mappenfilter staan alleen die mappen er.
-  const filter = Ui.habitFilter()
+  const filter = Ui.habitFilter(); const status = Ui.habitStatus()
   const showFolder = (id: string) => folderPass(filter, id)
+  /** Habits van een map met het filter, ook Actief of Gepauzeerd. */
+  const inFolder = (id: string) => db.sortHabits(db.folderHabits(id, filter).filter(h => db.statusPass(h, status)))
   const [query, setQuery] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [addingFolder, setAddingFolder] = useState(false)
@@ -88,7 +90,7 @@ export function InspoScreen() {
     // "Ongesorteerd" staat altijd bovenaan; de eigen mappen daaronder herorden je door lang indrukken op de naam
     const unsorted = db.folders.find(f => f.system)!
     const mine = db.userFolders().filter(f => showFolder(f.id))
-    if (showFolder(unsorted.id)) sections.push(<FolderSection key={unsorted.id} f={unsorted} habits={db.sortHabits(db.folderHabits(NEW_FOLDER, filter))} expanded={unsorted.expanded}
+    if (showFolder(unsorted.id)) sections.push(<FolderSection key={unsorted.id} f={unsorted} habits={inFolder(NEW_FOLDER)} expanded={unsorted.expanded}
       onToggle={() => { unsorted.expanded = !unsorted.expanded; Ui.commit() }} searchLabel={null} filter={filter} ctx={ctx}
       renaming={false} setRenaming={() => {}} />)
     const moveFolder = (from: number, to: number) => {
@@ -96,13 +98,13 @@ export function InspoScreen() {
       const all = db.userFolders(); db.moveFolder(all.indexOf(mine[from]), all.indexOf(mine[to])); Ui.commit() }
     sections.push(<ReorderColumn key="mappen" items={mine} keyOf={f => f.id} handleOnly onMove={moveFolder}
       render={(f, _d, handle) => (
-        <FolderSection f={f} habits={db.sortHabits(db.folderHabits(f.id, filter))} expanded={f.expanded} onToggle={() => { f.expanded = !f.expanded; Ui.commit() }}
+        <FolderSection f={f} habits={inFolder(f.id)} expanded={f.expanded} onToggle={() => { f.expanded = !f.expanded; Ui.commit() }}
           searchLabel={null} filter={filter} ctx={ctx} handle={handle} onKeyMove={dir => { const i = mine.indexOf(f); moveFolder(i, i + dir) }}
           renaming={renaming === f.id} setRenaming={on => setRenaming(on ? f.id : null)} />
       )} />)
   } else {
     // zoeken: mappen met een treffer bovenaan en open, de rest ingeklapt; volgorde bevroren tijdens slepen
-    const hits = (folderId: string) => db.sortHabits(db.folderHabits(folderId, filter)).filter(h => SpotSearch.match(h.id, h.name(db.lang), q) != null)
+    const hits = (folderId: string) => inFolder(folderId).filter(h => SpotSearch.match(h.id, h.name(db.lang), q) != null)
     const keys = db.folders.map(f => f.id).filter(showFolder)
     const withHits = keys.filter(k => hits(k).length > 0)
     const live = [...withHits, ...keys.filter(k => !withHits.includes(k))]
@@ -234,7 +236,7 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx
       {/* 5.9 (1.3): zelfde in- en uitklapanimatie als in Maand */}
       <Expand open={expanded && !renaming}>
         <div style={{ paddingTop: 6, paddingLeft: 10 }}>
-          {habits.length === 0 && <Muted text={filter.cats.length === 0 ? tr('empty_drag_a_habit_here') : tr('no_habits_in_this_category')} size={13} style={{ padding: 6 }} />}
+          {habits.length === 0 && <Muted text={Ui.habitStatus() !== '' ? tr('no_habits_with_this_filter') : filter.cats.length === 0 ? tr('empty_drag_a_habit_here') : tr('no_habits_in_this_category')} size={13} style={{ padding: 6 }} />}
           <HabitList habits={habits} searchLabel={searchLabel} ctx={ctx} />
         </div>
       </Expand>
