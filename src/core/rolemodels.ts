@@ -9,7 +9,7 @@ import { norm, wordStartAt } from './personsearch'
 export interface RoleModel { n: string; b: number; d: number | null; c: string; nl?: boolean; a: string[]; r: Record<string, string> }
 
 /** Aantal personen in de ingebouwde lijst (één plek om dat later te wijzigen). */
-export const ROLE_MODEL_COUNT = 500
+export const ROLE_MODEL_COUNT = 502
 /** Zoveel treffers in de dropdown. */
 export const ROLE_MODEL_HITS = 5
 

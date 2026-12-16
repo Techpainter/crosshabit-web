@@ -498,5 +498,7 @@
 {"n":"Janusz Korczak","b":1878,"d":1942,"c":"other","a":["Korczak"],"r":{"nl":"Pedagoog","en":"Educator","de":"Pädagoge","fr":"Pédagogue","es":"Pedagogo"}},
 {"n":"Johann Heinrich Pestalozzi","b":1746,"d":1827,"c":"other","a":["Pestalozzi"],"r":{"nl":"Pedagoog","en":"Educator","de":"Pädagoge","fr":"Pédagogue","es":"Pedagogo"}},
 {"n":"Ruby Bridges","b":1954,"d":null,"c":"other","a":["Bridges"],"r":{"nl":"Burgerrechtenactiviste","en":"Civil rights activist","de":"Bürgerrechtlerin","fr":"Militante des droits civiques","es":"Activista de derechos civiles"}},
-{"n":"Temple Grandin","b":1947,"d":null,"c":"other","a":["Grandin"],"r":{"nl":"Dierwetenschapper","en":"Animal scientist","de":"Tierwissenschaftlerin","fr":"Zootechnicienne","es":"Zootecnista"}}
+{"n":"Temple Grandin","b":1947,"d":null,"c":"other","a":["Grandin"],"r":{"nl":"Dierwetenschapper","en":"Animal scientist","de":"Tierwissenschaftlerin","fr":"Zootechnicienne","es":"Zootecnista"}},
+{"n":"Theodore Roosevelt","b":1858,"d":1919,"c":"pol","a":["Roosevelt","Teddy Roosevelt"],"r":{"nl":"Amerikaanse president","en":"American president","de":"Präsident der USA","fr":"Président américain","es":"Presidente estadounidense"}},
+{"n":"Pieter Zeeman","b":1865,"d":1943,"c":"sci","nl":true,"a":["Zeeman"],"r":{"nl":"Natuurkundige","en":"Physicist","de":"Physiker","fr":"Physicien","es":"Físico"}}
 ]

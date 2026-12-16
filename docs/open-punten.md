@@ -102,7 +102,6 @@ Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D
 
 ## Vragen die nog openstaan
 
-- Theodore Roosevelt en Pieter Zeeman staan in de rolmodellenlijst van Android, op web nog niet (`src/assets/rolemodels.json`).
 - Releases 5.8 en 5.9 van Android: nagaan of ze op GitHub staan.
 
 ## Beantwoord (15 december 2026)
