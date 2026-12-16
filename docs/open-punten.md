@@ -106,11 +106,11 @@ Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D
 
 ## Beantwoord (15 december 2026)
 
-- Het gedachtestreepje mag uit de melding `import_done`: een dubbele punt. Android heeft dat al, web nog niet.
+- Het gedachtestreepje mag uit de melding `import_done`: een dubbele punt. Gedaan in web 5.16.
 - Een aparte deadline naast de dag van een taak: ja. Zonder melding, alleen een korte datum in rood, zodat je ziet wanneer hij af moet.
 - Punt 41 van de laatste briefing: de blauwe stip bij het sorteericoon laat zien dat de sortering niet op "Nieuw" staat.
 - Punt 24 ontbreekt in de laatste briefing: dat is niet erg.
-- Zet je bij een persoon de schakelaar Leef vandaag als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. Web 5.15 en Android 5.10 laten die knop nu nog staan.
+- Zet je bij een persoon de schakelaar Leef vandaag als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. Gedaan in web 5.16 en Android 5.11.
 
 ## Niet getest
 
