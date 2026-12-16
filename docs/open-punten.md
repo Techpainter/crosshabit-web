@@ -1,4 +1,4 @@
-# Open punten (bijgewerkt 15 december 2026)
+# Open punten (bijgewerkt 16 december 2026)
 
 Stand: web 5.15, Android 5.10.
 
@@ -95,6 +95,9 @@ Op web korter gemaakt, op Android nog de oude tekst (Briefing 6, B10, D6). Onder
 - Achtergronden: dagdeelbeelden van bekende personen, eigen foto's per persoon, app-achtergrond, transparantiekaart (5e8edeb, 1ce7cc5). Wacht op de afbeeldingen voor tablets en grote schermen.
 - Foto van Einstein, samen met de achtergronden.
 - Deadline voor to-do's: eerst op web (zie Beantwoord).
+
+### Avatars
+- Web heeft nieuwe avatars (16 december 2026, 84 bestanden): de 60 levende personen hebben een tegel zonder gezicht, met alleen motieven uit hun vak, en 35 avatars zijn opnieuw gemaakt zonder logo's, merken, beschermde figuren of kunstwerken. Android `release-5.11` moet ze nog krijgen, onder dezelfde bestandsnamen.
 
 ### Nog te controleren op een toestel
 
