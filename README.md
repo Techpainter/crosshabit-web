@@ -31,3 +31,4 @@ De site gebruikt relatieve paden, dus hij werkt onder elk adres (bijv. `…githu
 
 ## Licentie
 Lettertype Caveat: SIL Open Font License (zie `public/fonts/caveat-OFL.txt`).
+Avatars: CC0 1.0, verwijderen op verzoek (zie `AVATARS-LICENSE.md`).
