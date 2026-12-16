@@ -59,8 +59,8 @@ export function wrongTypeText(other: Scope): string { return tr(other === 'full'
  * voor personen [onPersons] (het overzicht vooraf op de kaart Personen). Er verandert niets vóór die bevestiging.
  */
 export function startImport(scope: Scope = 'full', onPersons?: (file: PersonsFile) => void): void {
-  pickTextFile(text => {
-    if (text == null) { Ui.fb = tr('import_file_unreadable'); return }
+  pickTextFile((text, tooLarge) => {
+    if (text == null) { Ui.fb = tr(tooLarge ? 'this_file_can_t_be_imported' : 'import_file_unreadable'); return }
     const c = classifyImport(text, scope)
     if (c.kind === 'unreadable') { Ui.fb = tr('import_file_unreadable'); return }
     if (c.kind === 'wrong') { Ui.fb = wrongTypeText(c.other); return }

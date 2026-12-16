@@ -115,13 +115,19 @@ export async function saveCalendar(): Promise<boolean> {
   } catch { Ui.fb = tr('saving_failed'); return false }
 }
 
+/** 5.16 (audit W-11): grotere bestanden worden niet gelezen (een volledige back-up is ruim kleiner). */
+export const MAX_IMPORT_BYTES = 20 * 1024 * 1024
+/** Te groot om te importeren? */
+export function importTooLarge(size: number): boolean { return size > MAX_IMPORT_BYTES }
+
 /** Bestand kiezen en als tekst lezen. */
-export function pickTextFile(onText: (text: string | null) => void): void {
+export function pickTextFile(onText: (text: string | null, tooLarge?: boolean) => void): void {
   const input = document.createElement('input')
   input.type = 'file'; input.accept = 'application/json,text/plain,application/octet-stream,.json,.txt,.crosshabit'; input.style.display = 'none'
   input.addEventListener('change', () => {
     const f = input.files?.[0]; input.remove()
     if (!f) return
+    if (importTooLarge(f.size)) { onText(null, true); return }
     f.text().then(t => onText(t), () => onText(null))
   })
   input.addEventListener('cancel', () => input.remove())
