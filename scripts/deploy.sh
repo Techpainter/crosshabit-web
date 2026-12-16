@@ -4,7 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-npx tsc -b && npx vitest run && npm run build
+if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "Er zijn wijzigingen die niet gecommit zijn. Commit eerst, dan publiceren." >&2
+  exit 1
+fi
+npx tsc -b && npx vitest run && npx vitest run --config audit/web/vitest.config.ts && npm run build
 touch dist/.nojekyll
 git fetch -q origin gh-pages:gh-pages 2>/dev/null || true
 TMP=$(mktemp -d)
