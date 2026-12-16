@@ -762,8 +762,9 @@ export class Db {
     return prev
   }
   /** Terug naar het eigen schema; de tijdelijke vinkjes van vandaag blijven bewaard. */
-  endOverride(): DayOverride | null {
+  endOverride(clearLast: boolean = false): DayOverride | null {
     const prev = this.copyOverride(); if (this.dayOverride != null) this.dayOverride = { ...this.dayOverride, personId: null }
+    if (clearLast) this.lastPersonId = null              // 5.16: uitgezet bij de persoon = ook de wisselknop in Dag weg; "Mezelf" in Dag houdt hem
     return prev
   }
   restoreOverride(prev: DayOverride | null): void { this.dayOverride = prev == null ? null : { ...prev, done: { ...prev.done } } }

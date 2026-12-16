@@ -274,7 +274,7 @@ function OvSwitchRow({ person, on, canTry }: { person: Person; on: boolean; canT
   const name = person.name(AppStore.db.lang)
   const flip = () => {
     const d = AppStore.dbRaw
-    if (on) { OvClock.at = Date.now(); d.endOverride(); Ui.commit(); void Ui.toast(tr('ov_toast_off')); return }
+    if (on) { OvClock.at = Date.now(); d.endOverride(true); Ui.commit(); void Ui.toast(tr('ov_toast_off')); return }
     if (!canTry) return
     OvClock.at = Date.now(); const prev = d.startOverride(person.id, today()); Ui.commit()
     void Ui.toast(tr('ov_toast_on_0', person.shortName(d.lang)), tr('undo')).then(undo => { if (undo) { AppStore.dbRaw.restoreOverride(prev); Ui.commit() } })
