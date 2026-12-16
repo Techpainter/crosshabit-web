@@ -19,6 +19,8 @@ else
 fi
 ( cd "$TMP" && git rm -rqf . >/dev/null 2>&1 || true
   cp -a "$ROOT/dist/." . && git add -A
-  git commit -qm "Publicatie $(git -C "$ROOT" rev-parse --short HEAD)" || echo "Geen wijzigingen." )
+  # Publicaties altijd op naam van de eigenaar, ongeacht wie of wat het script draait
+  git -c user.name=Techpainter -c user.email=Techpainter@users.noreply.github.com \
+    commit -qm "Publicatie $(git -C "$ROOT" rev-parse --short HEAD)" || echo "Geen wijzigingen." )
 git worktree remove --force "$TMP"
 echo "Klaar: branch gh-pages bijgewerkt. Publiceren: git push origin gh-pages"
