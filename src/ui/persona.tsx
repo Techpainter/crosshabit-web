@@ -92,7 +92,7 @@ export function PersonaBar({ person, last, lang, onMe, onBack }: { person: Perso
           {shown.mode === 'bar'
             ? (
               <div class="persona-bar" data-testid="leef-als-balk">
-                <PersonAvatar person={p} lang={lang} size={58} />
+                <PersonAvatar person={p} lang={lang} size={64} />
                 <div class="persona-text onbg" data-testid="leef-als-tekst">
                   <span class="persona-l1">{tr('ov_bar_line1')}</span>
                   <span class="persona-name">{p.name(lang)}</span>
