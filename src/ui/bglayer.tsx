@@ -8,7 +8,8 @@ import type { JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
-import { famousImages, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgPick } from '../core/backgrounds'
+import { signal } from '@preact/signals'
+import { chosenIndex, famousImages, isWide, makeChoice, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
 import { ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
@@ -47,11 +48,21 @@ function useScreen(): [number, number] {
   return s
 }
 
-/** Beeld voor deze persoon nu (bekend: het beeld van deze 10 minuten; eigen: de uitsnede van dit dagdeel voor dit scherm), of null. */
+/** 18 dec: het beeld dat je zelf koos in de persoonskaart (geldt 10 minuten). Alleen in het geheugen. */
+export const bgChoice = signal<BgChoice | null>(null)
+/** Kies beeld [i] uit de rij van bekende persoon [key] voor dit scherm. */
+export function chooseBg(key: string, i: number): void { bgChoice.value = makeChoice(key, isWide(window.innerWidth, window.innerHeight), i) }
+/** Plek van het gekozen beeld voor [key] op dit scherm, of -1. */
+export function chosenFor(key: string | null | undefined, w: number, h: number, n: number): number { return chosenIndex(bgChoice.value, key, isWide(w, h), n) }
+
+/** Beeld voor deze persoon nu (bekend: zelf gekozen, anders het beeld van deze 10 minuten; eigen: de uitsnede van dit dagdeel voor dit scherm), of null. */
 export function personBg(p: Person | null, minute: number, w: number, h: number): BgPick | null {
   if (p == null) return null
   const fam = famousImages(p.key)
-  if (fam != null) return pickFamous(fam, minute, w, h, window.devicePixelRatio || 1)
+  if (fam != null) {
+    const n = isWide(w, h) ? (fam.l.length || fam.p.length) : (fam.p.length || fam.l.length)
+    return pickFamous(fam, minute, w, h, window.devicePixelRatio || 1, chosenFor(p.key, w, h, n))
+  }
   return own(ownBg(p.id, slotOfMinute(minute), w, h, p.id))
 }
 const own = (src: string | null): BgPick | null => (src == null ? null : { src, pos: POS_CENTER })

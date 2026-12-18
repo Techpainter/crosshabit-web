@@ -655,6 +655,9 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 /* fixes v3 (K4): elk label precies zo breed als zijn vak, gecentreerd; past het niet, dan op twee regels (nooit over het buurlabel) */
 .daybg-lbl { width: 100%; font-size: 11px; line-height: 14px; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
 .daybg-tile.now .daybg-lbl { color: var(--ink); font-weight: 600; }
+/* 18 dec: een beeld van een bekende persoon is aan te tikken (zonder klikanimatie) */
+.daybg-pick { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 8px; }
+.daybg-pick:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* 18 dec: liggende rij (tablet en computer) van een bekende persoon */
 .daybg-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; }
 .daybg-grid.wide .daybg-img { aspect-ratio: 16 / 10; }

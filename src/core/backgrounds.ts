@@ -58,9 +58,18 @@ export function famousRow(fb: FamousBg, wide: boolean): BgPick[] {
   return wide ? (l.length > 0 ? l : p) : (p.length > 0 ? p : l)
 }
 
-/** Het beeld van een bekende persoon voor dit scherm op minuut [minute]. Hoog scherm (meer dan 2424 beeldpunten): de staande foto van 1440 breed. */
-export function pickFamous(fb: FamousBg, minute: number, width: number, height: number, dpr: number = 1): BgPick | null {
-  const row = famousRow(fb, isWide(width, height)); const i = rotationAt(minute, row.length)
+/** 18 dec: zelf gekozen beeld in de persoonskaart. Het geldt [BG_ROTATE_MIN] minuten vanaf het kiezen; daarna wisselt het weer op de klok. */
+export interface BgChoice { key: string; wide: boolean; i: number; until: number }
+export function makeChoice(key: string, wide: boolean, i: number, nowMs: number = Date.now()): BgChoice { return { key, wide, i, until: nowMs + BG_ROTATE_MIN * 60_000 } }
+
+/** Plek van het zelf gekozen beeld in de rij van [key] voor dit scherm, of -1 als er geen (geldige) keuze is. */
+export function chosenIndex(c: BgChoice | null, key: string | null | undefined, wide: boolean, n: number, nowMs: number = Date.now()): number {
+  return c != null && c.key === key && c.wide === wide && nowMs < c.until && c.i < n ? c.i : -1
+}
+
+/** Het beeld van een bekende persoon voor dit scherm op minuut [minute], of op plek [chosen] als die zelf gekozen is. Hoog scherm (meer dan 2424 beeldpunten): de staande foto van 1440 breed. */
+export function pickFamous(fb: FamousBg, minute: number, width: number, height: number, dpr: number = 1, chosen: number = -1): BgPick | null {
+  const row = famousRow(fb, isWide(width, height)); const i = chosen >= 0 && chosen < row.length ? chosen : rotationAt(minute, row.length)
   if (i < 0) return null
   const pk = row[i]
   return !isWide(width, height) && height * dpr > 2424 ? { ...pk, src: pk.src.replace(/-1080\.webp$/, '-1440.webp') } : pk

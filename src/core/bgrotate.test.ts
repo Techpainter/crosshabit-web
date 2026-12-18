@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BG_ROTATE_MIN, famousRow, pickFamous, rotationAt } from './backgrounds'
+import { BG_ROTATE_MIN, chosenIndex, famousRow, makeChoice, pickFamous, rotationAt } from './backgrounds'
 import { FAMOUS_BG } from './famous-bg'
 import spec from '../../scripts/backgrounds.json'
 import nl from '../i18n/nl.json'
@@ -24,6 +24,16 @@ describe('achtergronden van bekende personen', () => {
     expect(pickFamous(fb, 10, 390, 844, 2)).toEqual({ src: 'c-1080.webp', pos: '50% 50%' })
     expect(famousRow({ l: [], p: ['c-1080.webp'] }, true)).toEqual([{ src: 'c-1080.webp', pos: '50% 50%' }])
   })
+  it('een zelf gekozen beeld geldt 10 minuten, daarna weer op de klok', () => {
+    const fb = { l: [{ src: 'a.webp', focus: 'left' as const }, { src: 'b.webp', focus: 'right' as const }, { src: 'c.webp', focus: 'center' as const }], p: [] }
+    const t0 = 1_000_000; const c = makeChoice('kant', true, 2, t0)
+    expect(chosenIndex(c, 'kant', true, 3, t0 + 60_000)).toBe(2)
+    expect(pickFamous(fb, 0, 1440, 900, 1, chosenIndex(c, 'kant', true, 3, t0 + 60_000))?.src).toBe('c.webp')
+    expect(chosenIndex(c, 'kant', true, 3, t0 + 10 * 60_000)).toBe(-1)          // na 10 minuten voorbij
+    expect(chosenIndex(c, 'darwin', true, 3, t0)).toBe(-1)                    // andere persoon
+    expect(chosenIndex(c, 'kant', false, 3, t0)).toBe(-1)                     // ander scherm (staand)
+    expect(pickFamous(fb, 0, 1440, 900, 1, -1)?.src).toBe('a.webp')
+  })
   it('volgt scripts/backgrounds.json en alle bestanden bestaan', () => {
     const s = spec as Record<string, { l: unknown[]; p: unknown[] }>
     expect(Object.keys(FAMOUS_BG).sort()).toEqual(Object.keys(s).sort())
@@ -34,7 +44,10 @@ describe('achtergronden van bekende personen', () => {
     }
     expect(FAMOUS_BG.murakami).toBeUndefined()
   })
-  it('tekst in vijf talen, zonder gedachtestreepje', () => {
-    for (const t of [nl, en, de, fr, es] as Record<string, string>[]) { expect(t.daybg_every_10_min).toMatch(/10/); expect(t.daybg_every_10_min).not.toMatch(/[–—]/) }
+  it('tekst in vijf talen, zonder gedachtestreepje; geen tekst "Vergrendeld" meer', () => {
+    for (const t of [nl, en, de, fr, es] as Record<string, string>[]) {
+      expect(t.choose_background_0).toContain('{0}'); expect(t.choose_background_0).not.toMatch(/[–—]/)
+      expect(t.daybg_every_10_min).toBeUndefined(); expect(t.daybg_locked).toBeUndefined()
+    }
   })
 })

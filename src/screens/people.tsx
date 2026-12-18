@@ -15,7 +15,7 @@ import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, DeviceHints, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, LOCK, SEARCH_ICON, TheaterIcon, useEscape,
+  TextField, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -30,7 +30,7 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { useMinute, useSlot } from '../ui/bglayer'
+import { chooseBg, chosenFor, useMinute, useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
@@ -301,28 +301,31 @@ export function personDayBgs(person: Person): (string | null)[] | null {
 
 /**
  * Rolmodellen 8.2: de vakjes onder de schakelaar (alleen als hij aan staat en er achtergronden zijn). Het huidige beeld heeft "· nu" en een
- * groene ring. 18 dec: bekende personen tonen hun rij voor dit scherm (liggend of staand) in vaste volgorde, met "Vergrendeld, wisselt elke
- * 10 minuten" en een slotje; eigen personen houden hun vier dagdelen zonder slotje.
+ * groene ring. 18 dec: bekende personen tonen hun rij voor dit scherm (liggend of staand) in vaste volgorde; een tik kiest een beeld
+ * (10 minuten, daarna weer op de klok). Eigen personen houden hun vier dagdelen.
  */
 function DayBgRow({ person }: { person: Person }) {
   const fam = famousImages(person.key)
-  return fam != null ? <FamousBgRow fam={fam} /> : <OwnBgRow person={person} />
+  return fam != null && person.key != null ? <FamousBgRow fam={fam} personKey={person.key} /> : <OwnBgRow person={person} />
 }
 
-function FamousBgRow({ fam }: { fam: FamousBg }) {
-  const minute = useMinute(); const wide = isWide(window.innerWidth, window.innerHeight)
-  const row = famousRow(fam, wide); const now = rotationAt(minute, row.length)
+/** 18 dec: een tik op een beeld toont dat beeld nu; na 10 minuten wisselt het weer vanzelf op de klok. */
+function FamousBgRow({ fam, personKey }: { fam: FamousBg; personKey: string }) {
+  const minute = useMinute(); const w = window.innerWidth; const h = window.innerHeight; const wide = isWide(w, h)
+  const row = famousRow(fam, wide); const chosen = chosenFor(personKey, w, h, row.length)
+  const now = chosen >= 0 ? chosen : rotationAt(minute, row.length)
   return (
     <div class="daybg" data-testid="dagdeel-achtergronden">
       <div class={'daybg-grid' + (wide ? ' wide' : '')}>
         {row.map((pk, i) => (
-          <div key={pk.src} class={'daybg-tile' + (i === now ? ' now' : '')} data-testid={i === now ? 'achtergrond-nu' : undefined}>
+          <button type="button" key={pk.src} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
+            aria-label={tr('choose_background_0', i + 1)} data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)}
+            onClick={() => chooseBg(personKey, i)}>
             <div class="daybg-img"><img src={pk.src} alt="" loading="lazy" style={{ objectPosition: pk.pos }} /></div>
             <span class="daybg-lbl">{i === now ? tr('daypart_now') : ''}</span>
-          </div>
+          </button>
         ))}
       </div>
-      <div class="daybg-note"><SvgPaths paths={LOCK} size={14} color="var(--muted)" />{tr('daybg_every_10_min')}</div>
     </div>
   )
 }
