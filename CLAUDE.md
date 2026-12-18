@@ -74,6 +74,15 @@ git push origin gh-pages
 - Nieuwe of vervangen avatars in dezelfde stijl, zonder logo's, merken, emblemen, teamwapens, rugnummers, bekers of beelden, figuren uit boeken, strips of films, kopieën van kunstwerken of tekst.
 - Bestandsnamen blijven gelijk. Vervang een avatar in beide apps.
 
+## Achtergronden van bekende personen
+
+- In `public/imageviewer/img/`, per persoon vier beelden (staand voor telefoon, liggend voor tablet en computer). `src/core/famous-bg.ts` wordt gemaakt met `node scripts/gen-backgrounds.mjs` uit `public/imageviewer/manifest.json`.
+- Gemaakt met Gemini. Licentie CC0, zie `BACKGROUNDS-LICENSE.md`; verwijderen op verzoek.
+- Alleen overleden personen. Murakami is er daarom uit (18 december 2026).
+- Einstein en Dalí blijven met gezicht, ook al worden voor hun portret in sommige landen nog rechten geclaimd.
+- Geen logo's, merknamen, emblemen of kopieën van beschermde kunstwerken. Nog te vervangen: Dalí 1 staand (schilderij op de ezel) en Dalí 2 liggend en 4 staand (smeltende klokken). Beethoven 4 (merknaam op de piano) bewerkt Techpainter zelf.
+- Armstrong krijgt echte NASA-foto's in plaats van AI-beelden. NASA-foto's zijn vrij; noem NASA als bron, gebruik geen foto's met het NASA-logo en suggereer geen steun van NASA.
+
 ## Achtergrond
 
 - Alle eerdere briefings staan in `docs/briefings/`, op datum. De laatste is `2026-12-14-crosshabit-web-fixes-claude-code4.md`.
