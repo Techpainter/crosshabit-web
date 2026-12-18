@@ -99,7 +99,7 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
   einstein: {
     l: [
       { src: "imageviewer/img/einstein-l1-05602b39.webp", focus: "left" },
-      { src: "imageviewer/img/einstein-l2-95e5e7f3.webp", focus: "center" },
+      { src: "imageviewer/img/einstein-l2-6f0db6a4.webp", focus: "left" },
       { src: "imageviewer/img/einstein-l3-92ad6ad4.webp", focus: "left" },
       { src: "imageviewer/img/einstein-l4-1f7059e8.webp", focus: "left" },
     ],

@@ -454,7 +454,7 @@
  {
   "id": "dahl-p2",
   "name": "dahl staand 2",
-  "original": "repo:imageviewer/img/dahl-p1-7f6498f1-1080.webp",
+  "original": "repo:imageviewer/img/dahl-p2-7f6498f1-1080.webp",
   "alpha": false,
   "quality": 80,
   "variants": [
@@ -1045,17 +1045,17 @@
  },
  {
   "id": "einstein-l2",
-  "name": "einstein liggend 2 (focus center)",
-  "original": "repo:imageviewer/img/einstein-l2-95e5e7f3.webp",
+  "name": "einstein liggend 2 (focus left)",
+  "original": "Einstein1HQ.png",
   "alpha": false,
   "quality": 80,
   "variants": [
    {
     "tag": "m",
-    "file": "img/einstein-l2-95e5e7f3.webp",
-    "w": 1920,
+    "file": "img/einstein-l2-6f0db6a4.webp",
+    "w": 2133,
     "h": 1200,
-    "bytes": 178252
+    "bytes": 164114
    }
   ]
  },
