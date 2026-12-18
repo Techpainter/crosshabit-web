@@ -76,12 +76,13 @@ git push origin gh-pages
 
 ## Achtergronden van bekende personen
 
-- In `public/imageviewer/img/`, per persoon vier beelden (staand voor telefoon, liggend voor tablet en computer). `src/core/famous-bg.ts` wordt gemaakt met `node scripts/gen-backgrounds.mjs` uit `public/imageviewer/manifest.json`.
+- In `public/imageviewer/img/`. Per persoon een rij liggende beelden (tablet en computer, 1200 hoog, met focus links, midden of rechts) en een rij staande (telefoon, 1080 en 1440 breed), elk in een vaste volgorde. De rijen en focus staan in `scripts/backgrounds.json`; `python3 scripts/build-backgrounds.py --bron MAP` maakt daaruit de beelden, `src/core/famous-bg.ts` en `public/imageviewer/manifest.json`, en haalt ongebruikte beelden weg.
+- Bekende personen wisselen elke 10 minuten van beeld, op de klok (:00, :10, :20 ...), in die volgorde. Eigen personen houden hun foto per dagdeel.
 - Gemaakt met Gemini. Licentie CC0, zie `BACKGROUNDS-LICENSE.md`; verwijderen op verzoek.
 - Alleen overleden personen. Murakami is er daarom uit (18 december 2026).
 - Einstein en Dalí blijven met gezicht, ook al worden voor hun portret in sommige landen nog rechten geclaimd.
-- Geen logo's, merknamen, emblemen of kopieën van beschermde kunstwerken. Nog te vervangen: Dalí 1 staand (schilderij op de ezel) en Dalí 2 liggend en 4 staand (smeltende klokken). Beethoven 4 (merknaam op de piano) bewerkt Techpainter zelf.
-- Armstrong krijgt echte NASA-foto's in plaats van AI-beelden. NASA-foto's zijn vrij; noem NASA als bron, gebruik geen foto's met het NASA-logo en suggereer geen steun van NASA.
+- Geen logo's, merknamen, emblemen of kopieën van beschermde kunstwerken.
+- Armstrong heeft echte NASA-foto's (AS11-40-5878, AS11-40-5927, AS11-44-6550). NASA-foto's zijn vrij; noem NASA als bron, gebruik geen foto's met het NASA-logo en suggereer geen steun van NASA.
 
 ## Achtergrond
 
