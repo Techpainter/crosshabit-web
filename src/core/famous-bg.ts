@@ -42,7 +42,8 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
     p: [
       "imageviewer/img/beethoven-p1-4b6b07a7-1080.webp",
       "imageviewer/img/beethoven-p2-a2638c2c-1080.webp",
-      "imageviewer/img/beethoven-p3-2bd254e8-1080.webp",
+      "imageviewer/img/beethoven-p3-93a0ea02-1080.webp",
+      "imageviewer/img/beethoven-p4-2bd254e8-1080.webp",
     ],
   },
   dahl: {

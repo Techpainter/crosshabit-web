@@ -27,7 +27,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/babbage2-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/babbage-l2-41061150.webp",
     "right"
    ],
    [
@@ -35,14 +35,14 @@
     "right"
    ],
    [
-    "repo:imageviewer/img/babbage4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/babbage-l4-523d0d11.webp",
     "center"
    ]
   ],
   "p": [
-   "repo:imageviewer/img/babbage2-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/babbage1-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/babbage3-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/babbage-p1-76b8ac2f-1080.webp",
+   "repo:imageviewer/img/babbage-p2-45c43cd0-1080.webp",
+   "repo:imageviewer/img/babbage-p3-02f83195-1080.webp",
    "Baggage Staand.png"
   ]
  },
@@ -66,8 +66,9 @@
    ]
   ],
   "p": [
-   "repo:imageviewer/img/beethoven2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/beethoven-p1-4b6b07a7-1080.webp",
    "Beethoven Staand.png",
+   "Beethoven3.png",
    "Beethoven3HQStaand.png"
   ]
  },
@@ -83,7 +84,7 @@
    ]
   ],
   "p": [
-   "repo:imageviewer/img/dahl2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/dahl-p1-7f6498f1-1080.webp",
    "Dahl4.png"
   ]
  },
@@ -94,7 +95,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/dali4-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/dali-l2-849ece76.webp",
     "center"
    ],
    [
@@ -123,7 +124,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/darwin4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/darwin-l4-24f7deee.webp",
     "left"
    ]
   ],
@@ -141,7 +142,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/davinci4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/davinci-l2-02e91998.webp",
     "left"
    ],
    [
@@ -149,14 +150,14 @@
     "right"
    ],
    [
-    "repo:imageviewer/img/davinci3-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/davinci-l4-75d13f4c.webp",
     "center"
    ]
   ],
   "p": [
    "DaVinci4.png",
-   "repo:imageviewer/img/davinci1-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/davinci2-topaz-standard-v2-4x-1080.webp"
+   "repo:imageviewer/img/davinci-p2-df19bf1a-1080.webp",
+   "repo:imageviewer/img/davinci-p3-ca1d2e4e-1080.webp"
   ]
  },
  "einstein": {
@@ -166,11 +167,11 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/einstein4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/einstein-l2-95e5e7f3.webp",
     "center"
    ],
    [
-    "repo:imageviewer/img/einstein2-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/einstein-l3-92ad6ad4.webp",
     "left"
    ],
    [
@@ -196,7 +197,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/franklin1-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/franklin-l3-bba253ce.webp",
     "left"
    ],
    [
@@ -207,7 +208,7 @@
   "p": [
    "Franklin4.png",
    "Franklin5.png",
-   "repo:imageviewer/img/franklin1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/franklin-p3-5fa9edcb-1080.webp",
    "Franklin2.png"
   ]
  },
@@ -226,15 +227,15 @@
     "right"
    ],
    [
-    "repo:imageviewer/img/gandhi4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/gandhi-l4-f422ee8f.webp",
     "left"
    ]
   ],
   "p": [
-   "repo:imageviewer/img/gandhi2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/gandhi-p1-cf1f2907-1080.webp",
    "Gandhi4.png",
    "Gandhi3.png",
-   "repo:imageviewer/img/gandhi1-topaz-standard-v2-4x-1080.webp"
+   "repo:imageviewer/img/gandhi-p4-bee92077-1080.webp"
   ]
  },
  "kafka": {
@@ -254,7 +255,7 @@
   ],
   "p": [
    "Kafka3.png",
-   "repo:imageviewer/img/kafka1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/kafka-p2-68ebd80f-1080.webp",
    "Kafka4.png"
   ]
  },
@@ -269,7 +270,7 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/kant4-tablet-tl-1920.webp",
+    "repo:imageviewer/img/kant-l3-0954e546.webp",
     "center"
    ],
    [
@@ -280,7 +281,7 @@
   "p": [
    "Kant2.png",
    "Kant3.png",
-   "repo:imageviewer/img/kant1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/kant-p3-e6c4c984-1080.webp",
    "Kant4.png"
   ]
  },
@@ -301,8 +302,8 @@
   ],
   "p": [
    "Monet4.png",
-   "repo:imageviewer/img/monet2-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/monet1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/monet-p2-372c237c-1080.webp",
+   "repo:imageviewer/img/monet-p3-b1a8bc71-1080.webp",
    "Monet1.png"
   ]
  },
@@ -313,11 +314,11 @@
     "left"
    ],
    [
-    "repo:imageviewer/img/tesla1-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/tesla-l2-57fbdf21.webp",
     "right"
    ],
    [
-    "repo:imageviewer/img/tesla4-topaz-standard-v2-4x-tl-1920.webp",
+    "repo:imageviewer/img/tesla-l3-5c5bd5f8.webp",
     "left"
    ],
    [
@@ -326,10 +327,10 @@
    ]
   ],
   "p": [
-   "repo:imageviewer/img/tesla3-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/tesla1-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/tesla2-topaz-standard-v2-4x-1080.webp",
-   "repo:imageviewer/img/tesla4-topaz-standard-v2-4x-1080.webp"
+   "repo:imageviewer/img/tesla-p1-7624d832-1080.webp",
+   "repo:imageviewer/img/tesla-p2-8e9f8715-1080.webp",
+   "repo:imageviewer/img/tesla-p3-5fad50cd-1080.webp",
+   "repo:imageviewer/img/tesla-p4-499a557a-1080.webp"
   ]
  },
  "vangogh": {
