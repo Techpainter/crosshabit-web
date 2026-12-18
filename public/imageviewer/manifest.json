@@ -431,46 +431,46 @@
  {
   "id": "dahl-p1",
   "name": "dahl staand 1",
-  "original": "repo:imageviewer/img/dahl-p1-7f6498f1-1080.webp",
-  "alpha": false,
-  "quality": 80,
-  "variants": [
-   {
-    "tag": "l",
-    "file": "img/dahl-p1-7f6498f1-1440.webp",
-    "w": 1440,
-    "h": 3232,
-    "bytes": 299528
-   },
-   {
-    "tag": "m",
-    "file": "img/dahl-p1-7f6498f1-1080.webp",
-    "w": 1080,
-    "h": 2424,
-    "bytes": 201450
-   }
-  ]
- },
- {
-  "id": "dahl-p2",
-  "name": "dahl staand 2",
   "original": "Dahl4.png",
   "alpha": false,
   "quality": 80,
   "variants": [
    {
     "tag": "l",
-    "file": "img/dahl-p2-ac87c71f-1440.webp",
+    "file": "img/dahl-p1-ac87c71f-1440.webp",
     "w": 1440,
     "h": 3232,
     "bytes": 202710
    },
    {
     "tag": "m",
-    "file": "img/dahl-p2-ac87c71f-1080.webp",
+    "file": "img/dahl-p1-ac87c71f-1080.webp",
     "w": 1080,
     "h": 2424,
     "bytes": 140148
+   }
+  ]
+ },
+ {
+  "id": "dahl-p2",
+  "name": "dahl staand 2",
+  "original": "repo:imageviewer/img/dahl-p1-7f6498f1-1080.webp",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/dahl-p2-7f6498f1-1440.webp",
+    "w": 1440,
+    "h": 3232,
+    "bytes": 299528
+   },
+   {
+    "tag": "m",
+    "file": "img/dahl-p2-7f6498f1-1080.webp",
+    "w": 1080,
+    "h": 2424,
+    "bytes": 201450
    }
   ]
  },
@@ -845,6 +845,29 @@
     "w": 1080,
     "h": 2424,
     "bytes": 189592
+   }
+  ]
+ },
+ {
+  "id": "davinci-p4",
+  "name": "davinci staand 4",
+  "original": "DaVinci1.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/davinci-p4-1b9aff21-1440.webp",
+    "w": 1440,
+    "h": 3232,
+    "bytes": 399184
+   },
+   {
+    "tag": "m",
+    "file": "img/davinci-p4-1b9aff21-1080.webp",
+    "w": 1080,
+    "h": 2424,
+    "bytes": 257832
    }
   ]
  },
@@ -1719,29 +1742,6 @@
     "w": 1080,
     "h": 2424,
     "bytes": 354022
-   }
-  ]
- },
- {
-  "id": "monet-p4",
-  "name": "monet staand 4",
-  "original": "Monet1.png",
-  "alpha": false,
-  "quality": 80,
-  "variants": [
-   {
-    "tag": "l",
-    "file": "img/monet-p4-5df4a51d-1440.webp",
-    "w": 1440,
-    "h": 3232,
-    "bytes": 863584
-   },
-   {
-    "tag": "m",
-    "file": "img/monet-p4-5df4a51d-1080.webp",
-    "w": 1080,
-    "h": 2424,
-    "bytes": 538032
    }
   ]
  },

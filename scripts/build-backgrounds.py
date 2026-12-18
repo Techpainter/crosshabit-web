@@ -116,6 +116,12 @@ def main():
     spec = json.load(open(os.path.join(ROOT, 'scripts', 'backgrounds.json')))
     out, used = build(spec, a.bron)
     write_ts(out); write_manifest(out)
+    # een oud beeld ("repo:") kan een nieuwe naam gekregen hebben (andere plek in de rij): de lijst wijst daarna naar de nieuwe naam
+    for key, lists in spec.items():
+        for n, item in enumerate(lists['l']):
+            if item[0].startswith('repo:'): item[0] = 'repo:' + out[key]['l'][n]['src']
+        lists['p'] = [('repo:' + out[key]['p'][n]['src']) if src.startswith('repo:') else src for n, src in enumerate(lists['p'])]
+    json.dump(spec, open(os.path.join(ROOT, 'scripts', 'backgrounds.json'), 'w'), ensure_ascii=False, indent=1)
     gone = [f for f in os.listdir(IMG) if f not in used and not f.startswith(KEEP)]
     for f in gone: os.remove(os.path.join(IMG, f))
     print(f'{len(used)} bestanden, {len(gone)} oude weg')

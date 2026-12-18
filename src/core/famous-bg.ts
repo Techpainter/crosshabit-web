@@ -52,8 +52,8 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
       { src: "imageviewer/img/dahl-l2-b62dfc58.webp", focus: "right" },
     ],
     p: [
-      "imageviewer/img/dahl-p1-7f6498f1-1080.webp",
-      "imageviewer/img/dahl-p2-ac87c71f-1080.webp",
+      "imageviewer/img/dahl-p1-ac87c71f-1080.webp",
+      "imageviewer/img/dahl-p2-7f6498f1-1080.webp",
     ],
   },
   dali: {
@@ -93,6 +93,7 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
       "imageviewer/img/davinci-p1-c606fa47-1080.webp",
       "imageviewer/img/davinci-p2-df19bf1a-1080.webp",
       "imageviewer/img/davinci-p3-ca1d2e4e-1080.webp",
+      "imageviewer/img/davinci-p4-1b9aff21-1080.webp",
     ],
   },
   einstein: {
@@ -173,7 +174,6 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
       "imageviewer/img/monet-p1-da3ea87f-1080.webp",
       "imageviewer/img/monet-p2-372c237c-1080.webp",
       "imageviewer/img/monet-p3-b1a8bc71-1080.webp",
-      "imageviewer/img/monet-p4-5df4a51d-1080.webp",
     ],
   },
   tesla: {

@@ -84,8 +84,8 @@
    ]
   ],
   "p": [
-   "repo:imageviewer/img/dahl-p1-7f6498f1-1080.webp",
-   "Dahl4.png"
+   "Dahl4.png",
+   "repo:imageviewer/img/dahl-p2-7f6498f1-1080.webp"
   ]
  },
  "dali": {
@@ -157,7 +157,8 @@
   "p": [
    "DaVinci4.png",
    "repo:imageviewer/img/davinci-p2-df19bf1a-1080.webp",
-   "repo:imageviewer/img/davinci-p3-ca1d2e4e-1080.webp"
+   "repo:imageviewer/img/davinci-p3-ca1d2e4e-1080.webp",
+   "DaVinci1.png"
   ]
  },
  "einstein": {
@@ -303,8 +304,7 @@
   "p": [
    "Monet4.png",
    "repo:imageviewer/img/monet-p2-372c237c-1080.webp",
-   "repo:imageviewer/img/monet-p3-b1a8bc71-1080.webp",
-   "Monet1.png"
+   "repo:imageviewer/img/monet-p3-b1a8bc71-1080.webp"
   ]
  },
  "tesla": {
