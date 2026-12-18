@@ -81,12 +81,6 @@ export const FAMOUS_BG: Record<string, (BgImage | null)[]> = {
     { p: "imageviewer/img/monet3-topaz-standard-v2-4x-1080.webp", t: "imageviewer/img/monet3-topaz-standard-v2-4x-tl-1920.webp" },
     { p: null, t: "imageviewer/img/monet4-tablet-tl-1920.webp" },
   ],
-  murakami: [
-    { p: "imageviewer/img/marukami1-topaz-standard-v2-4x-1080.webp", t: "imageviewer/img/murakami1-tablet-tl-1920.webp" },
-    { p: null, t: "imageviewer/img/murakami2-tablet-tl-1920.webp" },
-    { p: null, t: "imageviewer/img/murakami3-tablet-tl-1920.webp" },
-    { p: null, t: "imageviewer/img/murakami4-tablet-tl-1920.webp" },
-  ],
   tesla: [
     { p: "imageviewer/img/tesla1-topaz-standard-v2-4x-1080.webp", t: "imageviewer/img/tesla1-topaz-standard-v2-4x-tl-1920.webp" },
     { p: "imageviewer/img/tesla2-topaz-standard-v2-4x-1080.webp", t: "imageviewer/img/tesla2-topaz-standard-v2-4x-tl-1920.webp" },

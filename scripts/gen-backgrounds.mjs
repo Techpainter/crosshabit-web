@@ -3,7 +3,7 @@
 // Gebruik: node scripts/gen-backgrounds.mjs
 import fs from 'node:fs'
 const m = JSON.parse(fs.readFileSync('public/imageviewer/manifest.json', 'utf8'))
-const ALIAS = { marukami: 'murakami' }
+const ALIAS = {}
 const out = {}
 for (const e of m) {
   const r = /^([a-z]+)([1-4])\b/.exec(e.id); if (!r) continue
