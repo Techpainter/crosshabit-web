@@ -32,4 +32,5 @@ De site gebruikt relatieve paden, dus hij werkt onder elk adres (bijv. `…githu
 ## Licentie
 Lettertype Caveat: SIL Open Font License (zie `public/fonts/caveat-OFL.txt`).
 Avatars: CC0 1.0, verwijderen op verzoek (zie `AVATARS-LICENSE.md`).
+Achtergronden: CC0 1.0, verwijderen op verzoek (zie `BACKGROUNDS-LICENSE.md`).
 CrossHabit is een onofficiële inspiratietool, zonder banden met de afgebeelde personen, hun nabestaanden, stichtingen of bedrijven.
