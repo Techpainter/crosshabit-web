@@ -18,7 +18,8 @@ import {
   TextField, LOCK, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
-import { famousImages } from '../core/backgrounds'
+import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
+import type { FamousBg } from '../core/famous-bg'
 import { today } from '../core/dates'
 import { playArrive } from './today'
 import type { DragHandle } from '../ui'
@@ -29,7 +30,7 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { useSlot } from '../ui/bglayer'
+import { useMinute, useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
@@ -292,22 +293,43 @@ function OvSwitchRow({ person, on, canTry }: { person: Person; on: boolean; canT
   )
 }
 
-/** De vier achtergronden van deze persoon (ochtend, middag, avond, nacht) of null als er geen zijn. */
+/** De vier achtergronden van een eigen persoon (ochtend, middag, avond, nacht) of null als er geen zijn. */
 export function personDayBgs(person: Person): (string | null)[] | null {
-  const fam = famousImages(person.key)
-  if (fam != null) return fam.map(im => im?.p ?? im?.t ?? null)
   const set = bgSetOf(person.id, person.id); if (set == null) return null
   return Array.from({ length: MOMENTS }, (_, i) => { const sl = set.slots[i]; return sl == null ? null : renderedCrop(sl.bron, sl.telefoon, PHONE_RATIO, 240) })
 }
 
 /**
- * Rolmodellen 8.2: de vier vakjes onder de schakelaar (alleen als hij aan staat en er achtergronden zijn). Het huidige dagdeel heeft "· nu" en een
- * groene ring. Bekende personen: "Vergrendeld, wisselt mee met de tijd" met een slotje; eigen personen zonder slotje.
+ * Rolmodellen 8.2: de vakjes onder de schakelaar (alleen als hij aan staat en er achtergronden zijn). Het huidige beeld heeft "· nu" en een
+ * groene ring. 18 dec: bekende personen tonen hun rij voor dit scherm (liggend of staand) in vaste volgorde, met "Vergrendeld, wisselt elke
+ * 10 minuten" en een slotje; eigen personen houden hun vier dagdelen zonder slotje.
  */
 function DayBgRow({ person }: { person: Person }) {
+  const fam = famousImages(person.key)
+  return fam != null ? <FamousBgRow fam={fam} /> : <OwnBgRow person={person} />
+}
+
+function FamousBgRow({ fam }: { fam: FamousBg }) {
+  const minute = useMinute(); const wide = isWide(window.innerWidth, window.innerHeight)
+  const row = famousRow(fam, wide); const now = rotationAt(minute, row.length)
+  return (
+    <div class="daybg" data-testid="dagdeel-achtergronden">
+      <div class={'daybg-grid' + (wide ? ' wide' : '')}>
+        {row.map((pk, i) => (
+          <div key={pk.src} class={'daybg-tile' + (i === now ? ' now' : '')} data-testid={i === now ? 'achtergrond-nu' : undefined}>
+            <div class="daybg-img"><img src={pk.src} alt="" loading="lazy" style={{ objectPosition: pk.pos }} /></div>
+            <span class="daybg-lbl">{i === now ? tr('daypart_now') : ''}</span>
+          </div>
+        ))}
+      </div>
+      <div class="daybg-note"><SvgPaths paths={LOCK} size={14} color="var(--muted)" />{tr('daybg_every_10_min')}</div>
+    </div>
+  )
+}
+
+function OwnBgRow({ person }: { person: Person }) {
   const imgs = personDayBgs(person); const slot = useSlot()
   if (imgs == null) return null
-  const famous = famousImages(person.key) != null
   const labels = [tr('daypart_morning'), tr('daypart_afternoon'), tr('daypart_evening'), tr('daypart_night')]
   return (
     <div class="daybg" data-testid="dagdeel-achtergronden">
@@ -319,7 +341,7 @@ function DayBgRow({ person }: { person: Person }) {
           </div>
         ))}
       </div>
-      <div class="daybg-note">{famous && <SvgPaths paths={LOCK} size={14} color="var(--muted)" />}{tr(famous ? 'daybg_locked' : 'daybg_dynamic')}</div>
+      <div class="daybg-note">{tr('daybg_dynamic')}</div>
     </div>
   )
 }

@@ -1,0 +1,356 @@
+{
+ "armstrong": {
+  "l": [
+   [
+    "Armstrong1HQTablet.png",
+    "right"
+   ],
+   [
+    "Armstrong2HQTablet.png",
+    "left"
+   ],
+   [
+    "Armstrong3HQTablet.png",
+    "center"
+   ]
+  ],
+  "p": [
+   "Armstrong1HQTelephone.png",
+   "Armstrong2HQTelephone.png",
+   "Armstrong3HQTelephone.png"
+  ]
+ },
+ "babbage": {
+  "l": [
+   [
+    "Babbage1HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/babbage2-topaz-standard-v2-4x-tl-1920.webp",
+    "right"
+   ],
+   [
+    "Babbage3HQ.png",
+    "right"
+   ],
+   [
+    "repo:imageviewer/img/babbage4-tablet-tl-1920.webp",
+    "center"
+   ]
+  ],
+  "p": [
+   "repo:imageviewer/img/babbage2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/babbage1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/babbage3-topaz-standard-v2-4x-1080.webp",
+   "Baggage Staand.png"
+  ]
+ },
+ "beethoven": {
+  "l": [
+   [
+    "BeethovenHQl.png",
+    "left"
+   ],
+   [
+    "Beethoven1HQ.png",
+    "right"
+   ],
+   [
+    "Beethoven2HQ.png",
+    "right"
+   ],
+   [
+    "Beethoven3HQLiggend.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "repo:imageviewer/img/beethoven2-topaz-standard-v2-4x-1080.webp",
+   "Beethoven Staand.png",
+   "Beethoven3HQStaand.png"
+  ]
+ },
+ "dahl": {
+  "l": [
+   [
+    "Dahl1HQ.png",
+    "left"
+   ],
+   [
+    "DahlWriterLiggend.png",
+    "right"
+   ]
+  ],
+  "p": [
+   "repo:imageviewer/img/dahl2-topaz-standard-v2-4x-1080.webp",
+   "Dahl4.png"
+  ]
+ },
+ "dali": {
+  "l": [
+   [
+    "Dali1HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/dali4-topaz-standard-v2-4x-tl-1920.webp",
+    "center"
+   ],
+   [
+    "Dali Painting outside Liggend.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Dali Standing Painting Fix.png",
+   "Dali2 Standing.png",
+   "Dali Painting outside staand.png"
+  ]
+ },
+ "darwin": {
+  "l": [
+   [
+    "Darwin1HQ.png",
+    "right"
+   ],
+   [
+    "Darwin2HQ.png",
+    "left"
+   ],
+   [
+    "Darwin3HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/darwin4-tablet-tl-1920.webp",
+    "left"
+   ]
+  ],
+  "p": [
+   "Darwin2 staand.png",
+   "Darwin4 staand.png",
+   "Darwin3 staand.png",
+   "Darwin1 staand.png"
+  ]
+ },
+ "davinci": {
+  "l": [
+   [
+    "DaVinci2HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/davinci4-tablet-tl-1920.webp",
+    "left"
+   ],
+   [
+    "DaVinci1HQ.png",
+    "right"
+   ],
+   [
+    "repo:imageviewer/img/davinci3-topaz-standard-v2-4x-tl-1920.webp",
+    "center"
+   ]
+  ],
+  "p": [
+   "DaVinci4.png",
+   "repo:imageviewer/img/davinci1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/davinci2-topaz-standard-v2-4x-1080.webp"
+  ]
+ },
+ "einstein": {
+  "l": [
+   [
+    "Einstein2HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/einstein4-tablet-tl-1920.webp",
+    "center"
+   ],
+   [
+    "repo:imageviewer/img/einstein2-topaz-standard-v2-4x-tl-1920.webp",
+    "left"
+   ],
+   [
+    "Einstein3HQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Einstein2 Staand.png",
+   "Einstein schoolbord Staand.png",
+   "Einstein3.png",
+   "Einstein5.png"
+  ]
+ },
+ "franklin": {
+  "l": [
+   [
+    "Franklin1HQ.png",
+    "left"
+   ],
+   [
+    "Babbage2HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/franklin1-topaz-standard-v2-4x-tl-1920.webp",
+    "left"
+   ],
+   [
+    "Franklin2HQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Franklin4.png",
+   "Franklin5.png",
+   "repo:imageviewer/img/franklin1-topaz-standard-v2-4x-1080.webp",
+   "Franklin2.png"
+  ]
+ },
+ "gandhi": {
+  "l": [
+   [
+    "Gandhi3HQ.png",
+    "right"
+   ],
+   [
+    "Gandhi2HQ.png",
+    "right"
+   ],
+   [
+    "Gandhi1HQ.png",
+    "right"
+   ],
+   [
+    "repo:imageviewer/img/gandhi4-tablet-tl-1920.webp",
+    "left"
+   ]
+  ],
+  "p": [
+   "repo:imageviewer/img/gandhi2-topaz-standard-v2-4x-1080.webp",
+   "Gandhi4.png",
+   "Gandhi3.png",
+   "repo:imageviewer/img/gandhi1-topaz-standard-v2-4x-1080.webp"
+  ]
+ },
+ "kafka": {
+  "l": [
+   [
+    "Kafka1HQ.png",
+    "left"
+   ],
+   [
+    "Kafka1 Liggend.png",
+    "center"
+   ],
+   [
+    "Kafka3HQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Kafka3.png",
+   "repo:imageviewer/img/kafka1-topaz-standard-v2-4x-1080.webp",
+   "Kafka4.png"
+  ]
+ },
+ "kant": {
+  "l": [
+   [
+    "Kant1HQ.png",
+    "left"
+   ],
+   [
+    "Kant2HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/kant4-tablet-tl-1920.webp",
+    "center"
+   ],
+   [
+    "Kant3HQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Kant2.png",
+   "Kant3.png",
+   "repo:imageviewer/img/kant1-topaz-standard-v2-4x-1080.webp",
+   "Kant4.png"
+  ]
+ },
+ "monet": {
+  "l": [
+   [
+    "Monet1HQ.png",
+    "left"
+   ],
+   [
+    "Monet2HQ.png",
+    "left"
+   ],
+   [
+    "Monet3HQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Monet4.png",
+   "repo:imageviewer/img/monet2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/monet1-topaz-standard-v2-4x-1080.webp",
+   "Monet1.png"
+  ]
+ },
+ "tesla": {
+  "l": [
+   [
+    "Tesla1HQ.png",
+    "left"
+   ],
+   [
+    "repo:imageviewer/img/tesla1-topaz-standard-v2-4x-tl-1920.webp",
+    "right"
+   ],
+   [
+    "repo:imageviewer/img/tesla4-topaz-standard-v2-4x-tl-1920.webp",
+    "left"
+   ],
+   [
+    "Tesla2HQ.png",
+    "right"
+   ]
+  ],
+  "p": [
+   "repo:imageviewer/img/tesla3-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/tesla1-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/tesla2-topaz-standard-v2-4x-1080.webp",
+   "repo:imageviewer/img/tesla4-topaz-standard-v2-4x-1080.webp"
+  ]
+ },
+ "vangogh": {
+  "l": [
+   [
+    "VanGogh2HQ.png",
+    "right"
+   ],
+   [
+    "VanGogh1TabletHQ.png",
+    "left"
+   ],
+   [
+    "VanGogh3TabletHQ.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "VanGogh4.png",
+   "VanGogh3.png",
+   "VanGogh3TelephonetHQ.png"
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 /**
  * 11 dec: achtergrondafbeelding achter de hele app, alleen zolang "Leef vandaag als" aan staat voor een persoon met een beeld:
- * een bekende persoon toont het beeld van het huidige dagdeel, een eigen persoon zijn eigen foto. Twee gestapelde lagen: de nieuwe
+ * een bekende persoon wisselt elke 10 minuten van beeld (18 dec), een eigen persoon toont zijn foto van het dagdeel. Twee gestapelde lagen: de nieuwe
  * laag vervaagt in 2,5 s over de oude (zonder flits); bij "Verminder beweging" wisselt hij meteen.
  * De zichtbaarheid (instelling "Achtergrondafbeelding") werkt alleen op deze laag, nooit op de inhoud.
  */
@@ -8,7 +8,7 @@ import type { JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
-import { famousImages, pickVariant, slotAt } from '../core/backgrounds'
+import { famousImages, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgPick } from '../core/backgrounds'
 import { ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
@@ -20,22 +20,24 @@ export const BG_OUT_MS = 800
 /** 14 dec (9.1): bij het wisselen tussen Leef-als en eigen dag vervaagt de achtergrond in 800 ms (anders, bij een nieuw dagdeel, in 2,5 s). */
 export const BG_SWITCH_MS = 700
 
-/** "HH:mm" nu (lokale tijd). */
-function nowHm(): string { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
-
-/** Het dagdeel, één keer per minuut bijgewerkt zolang de app zichtbaar is. */
-export function useSlot(): number {
-  const [slot, setSlot] = useState(() => slotAt(nowHm()))
+/** Minuut van de dag, één keer per minuut bijgewerkt zolang de app zichtbaar is. */
+export function useMinute(): number {
+  const [m, setM] = useState(() => minuteOfDay())
   useEffect(() => {
     let t: ReturnType<typeof setInterval> | null = null
-    const tick = () => setSlot(slotAt(nowHm()))
+    const tick = () => setM(minuteOfDay())
     const start = () => { if (t == null) t = setInterval(tick, 60_000) }
     const stop = () => { if (t != null) { clearInterval(t); t = null } }
     const vis = () => { if (document.visibilityState === 'visible') { tick(); start() } else stop() }
     vis(); document.addEventListener('visibilitychange', vis)
     return () => { stop(); document.removeEventListener('visibilitychange', vis) }
   }, [])
-  return slot
+  return m
+}
+
+/** Het dagdeel (voor eigen personen), afgeleid van de minuut. */
+export function useSlot(): number {
+  return slotOfMinute(useMinute())
 }
 
 /** Schermmaat (voor telefoon- of tabletvariant). */
@@ -45,13 +47,15 @@ function useScreen(): [number, number] {
   return s
 }
 
-/** Beeld voor deze persoon nu (bekend: dagdeel; eigen: de uitsnede van dit moment voor dit scherm), of null. */
-export function personBg(p: Person | null, slot: number, w: number, h: number): string | null {
+/** Beeld voor deze persoon nu (bekend: het beeld van deze 10 minuten; eigen: de uitsnede van dit dagdeel voor dit scherm), of null. */
+export function personBg(p: Person | null, minute: number, w: number, h: number): BgPick | null {
   if (p == null) return null
   const fam = famousImages(p.key)
-  if (fam != null) return pickVariant(fam[slot] ?? null, w, h, window.devicePixelRatio || 1)
-  return ownBg(p.id, slot, w, h, p.id)
+  if (fam != null) return pickFamous(fam, minute, w, h, window.devicePixelRatio || 1)
+  return own(ownBg(p.id, slotOfMinute(minute), w, h, p.id))
 }
+const own = (src: string | null): BgPick | null => (src == null ? null : { src, pos: POS_CENTER })
+const slotOfMinute = (m: number): number => slotAt(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 /** 14 dec (D5, 6.3): eigenaar van de app-achtergrond uit Instellingen (één foto, staand en liggend kader). */
 export const APP_BG = 'app'
 
@@ -59,10 +63,16 @@ export const APP_BG = 'app'
  * De bron van de achtergrond nu (of null als er geen is). Volgorde: persoon die je vandaag bent (met beeld voor dit moment),
  * dan de app-achtergrond uit Instellingen, anders geen.
  */
-export function useBgSource(): string | null {
+export function useBgSource(): BgPick | null {
   const db = AppStore.db; void Ui.clock
-  const slot = useSlot(); const [w, h] = useScreen()
-  return personBg(db.overridePerson(today()), slot, w, h) ?? ownBg(APP_BG, 0, w, h)
+  const minute = useMinute(); const [w, h] = useScreen()
+  const p = db.overridePerson(today())
+  // 18 dec: het volgende beeld van een bekende persoon wordt in de laatste minuut alvast geladen, zodat het wisselen niet hapert
+  useEffect(() => {
+    const fam = famousImages(p?.key); if (fam == null || minute % BG_ROTATE_MIN !== BG_ROTATE_MIN - 1) return
+    const next = pickFamous(fam, minute + 1, w, h, window.devicePixelRatio || 1); if (next != null) new Image().src = next.src
+  }, [minute, p?.key, w, h])
+  return personBg(p, minute, w, h) ?? own(ownBg(APP_BG, 0, w, h))
 }
 
 /** Kaarten en balkjes met [pct] % doorzichtigheid (alleen de vlakken, nooit de inhoud). */
@@ -74,11 +84,12 @@ export function cardVars(p: Pal, pct: number): JSX.CSSProperties {
   } as unknown as JSX.CSSProperties
 }
 
-interface Layer { id: number; src: string; shown: boolean }
+interface Layer { id: number; src: string; pos: string; shown: boolean }
 let seq = 0
 
-/** De vaste laag achter alles. [src] null = vervaagt weg. */
-export function BgLayer({ src }: { src: string | null }) {
+/** De vaste laag achter alles. [pick] null = vervaagt weg. */
+export function BgLayer({ pick }: { pick: BgPick | null }) {
+  const src = pick?.src ?? null; const pos = pick?.pos ?? POS_CENTER
   const [layers, setLayers] = useState<Layer[]>([])
   const [switching, setSwitching] = useState(false)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -95,7 +106,7 @@ export function BgLayer({ src }: { src: string | null }) {
     }
     const id = ++seq; const img = new Image()
     img.onload = () => {
-      setLayers(l => [...l.filter(x => x.shown).slice(-1), { id, src, shown: fast }])
+      setLayers(l => [...l.filter(x => x.shown).slice(-1), { id, src, pos, shown: fast }])
       if (!fast) requestAnimationFrame(() => requestAnimationFrame(() => setLayers(l => l.map(x => (x.id === id ? { ...x, shown: true } : x)))))
       later(() => setLayers(l => l.filter(x => x.id >= id)), fast ? 0 : (sw ? BG_SWITCH_MS : BG_FADE_MS) + 50)          // daarna alleen de nieuwe (of nog nieuwere)
     }
@@ -108,7 +119,7 @@ export function BgLayer({ src }: { src: string | null }) {
   if (!any) return null
   return (
     <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' bgswitch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">
-      {layers.map(x => <img key={x.id} src={x.src} alt="" class={x.shown ? 'on' : undefined} />)}
+      {layers.map(x => <img key={x.id} src={x.src} alt="" class={x.shown ? 'on' : undefined} style={{ objectPosition: x.pos }} />)}
     </div>
   )
 }

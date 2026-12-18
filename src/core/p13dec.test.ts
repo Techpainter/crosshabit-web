@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Person } from './model'
-import { pickVariant } from './backgrounds'
+import { pickFamous } from './backgrounds'
 
 describe('13 dec: persoonsmodus', () => {
   it('bekende personen tonen de achternaam, eigen personen de voornaam', () => {
@@ -11,9 +11,9 @@ describe('13 dec: persoonsmodus', () => {
     expect(new Person('e', { customName: '  Oma ' }).shortName('nl')).toBe('Oma')
   })
   it('een hoog telefoonscherm krijgt de hoge staande foto', () => {
-    const im = { p: 'img/x-1080.webp', t: 'img/x-tl-1920.webp' }
-    expect(pickVariant(im, 390, 844, 3)).toBe('img/x-1440.webp')
-    expect(pickVariant(im, 390, 844, 2)).toBe('img/x-1080.webp')
-    expect(pickVariant(im, 1280, 800, 2)).toBe('img/x-tl-1920.webp')
+    const fb = { l: [{ src: 'img/x-l1.webp', focus: 'left' as const }], p: ['img/x-1080.webp'] }
+    expect(pickFamous(fb, 0, 390, 844, 3)?.src).toBe('img/x-1440.webp')
+    expect(pickFamous(fb, 0, 390, 844, 2)?.src).toBe('img/x-1080.webp')
+    expect(pickFamous(fb, 0, 1280, 800, 2)?.src).toBe('img/x-l1.webp')
   })
 })

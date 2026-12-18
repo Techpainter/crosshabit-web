@@ -679,7 +679,7 @@
  "day_planner_view": "Day planner view",
  "day_today": "Today",
  "daybg_dynamic": "Changes with the time of day",
- "daybg_locked": "Locked, changes with the time of day",
+ "daybg_every_10_min": "Locked, changes every 10 minutes",
  "daypart_afternoon": "Afternoon",
  "daypart_evening": "Evening",
  "daypart_morning": "Morning",

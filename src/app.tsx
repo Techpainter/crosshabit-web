@@ -75,7 +75,7 @@ export function App() {
   const frameStyle = bgSrc != null ? cardVars(pal, AppStore.db.settings.bgCards) : undefined
   return (
     <>
-      <BgLayer src={bgSrc} />
+      <BgLayer pick={bgSrc} />
       <div class="frame" style={frameStyle} inert={overlay != null} aria-hidden={overlay != null ? 'true' : undefined}>
         <Header settingsOpen={tab === 4} onSettings={() => { setTab(4); leave() }} onDateChange={() => { if (tab !== 0) { setTab(0); Ui.openSwipe = null } }} />
         <QuoteBox />

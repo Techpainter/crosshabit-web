@@ -1,8 +1,9 @@
 /**
- * 11 dec: achtergronden. Bekende personen hebben vier vaste beelden per dagdeel (alleen zichtbaar zolang "Leef vandaag als" voor die
- * persoon aan staat); eigen personen kunnen een eigen foto krijgen (zie photos.ts). Alle grenzen en standaarden staan hier bij elkaar.
+ * 11 dec: achtergronden. Bekende personen hebben een vaste rij beelden (alleen zichtbaar zolang "Leef vandaag als" voor die persoon aan staat);
+ * 18 dec: die wisselen elke 10 minuten op de klok, met een eigen rij voor liggend en staand. Eigen personen hebben een eigen foto per dagdeel
+ * (zie photos.ts). Alle grenzen en standaarden staan hier bij elkaar.
  */
-import { FAMOUS_BG, type BgImage } from './famous-bg'
+import { FAMOUS_BG, type FamousBg, type BgFocus } from './famous-bg'
 
 /** Dagdelen (lokale tijd): beeld 1 = ochtend 05:00, 2 = middag 12:00, 3 = avond 17:00, 4 = nacht 21:00 (tot 04:59). */
 export const TIME_SLOTS = [
@@ -31,16 +32,38 @@ export const PHOTO_W = 1080
 export const PHOTO_H = 2400
 export const PHOTO_QUALITY = 0.8
 
-/** De vier beelden van een bekende persoon (of null). */
-export function famousImages(key: string | null | undefined): (BgImage | null)[] | null { return key != null ? FAMOUS_BG[key] ?? null : null }
+/** De beelden van een bekende persoon (of null). */
+export function famousImages(key: string | null | undefined): FamousBg | null { return key != null ? FAMOUS_BG[key] ?? null : null }
 
-/** Variant voor dit scherm: liggend en breder dan 900 px = tablet, anders telefoon (met de andere als terugval). */
-export function pickVariant(img: BgImage | null, width: number, height: number, dpr: number = 1): string | null {
-  if (img == null) return null
-  if (width > 900 && width > height) return img.t ?? img.p
-  // 13 dec (10): hoog scherm (meer dan 2424 beeldpunten hoog): de hoge staande foto (1440 breed)
-  if (img.p != null && height * dpr > 2424) return img.p.replace(/-1080\.webp$/, '-1440.webp')
-  return img.p ?? img.t
+/** 18 dec: bekende personen wisselen elke zoveel minuten van beeld, op de klok (:00, :10, :20 ...), in de vaste volgorde. */
+export const BG_ROTATE_MIN = 10
+
+/** Minuut van de dag (0 tot 1439, lokale tijd). */
+export function minuteOfDay(d: Date = new Date()): number { return d.getHours() * 60 + d.getMinutes() }
+
+/** Welk beeld van een rij van [n] op minuut [minute] aan de beurt is (-1 als de rij leeg is). */
+export function rotationAt(minute: number, n: number): number { return n > 0 ? Math.floor(minute / BG_ROTATE_MIN) % n : -1 }
+
+/** Liggend en breder dan 900 px = tablet of computer, anders telefoon. */
+export function isWide(width: number, height: number): boolean { return width > 900 && width > height }
+
+/** Eén getoond beeld: adres en welk deel zichtbaar blijft (CSS object-position). */
+export interface BgPick { src: string; pos: string }
+const POS: Record<BgFocus, string> = { left: '0% 50%', center: '50% 50%', right: '100% 50%' }
+export const POS_CENTER = POS.center
+
+/** De rij voor dit scherm (liggend of staand), met de andere als terugval als die rij leeg is. */
+export function famousRow(fb: FamousBg, wide: boolean): BgPick[] {
+  const l = fb.l.map(x => ({ src: x.src, pos: POS[x.focus] })); const p = fb.p.map(src => ({ src, pos: POS.center }))
+  return wide ? (l.length > 0 ? l : p) : (p.length > 0 ? p : l)
+}
+
+/** Het beeld van een bekende persoon voor dit scherm op minuut [minute]. Hoog scherm (meer dan 2424 beeldpunten): de staande foto van 1440 breed. */
+export function pickFamous(fb: FamousBg, minute: number, width: number, height: number, dpr: number = 1): BgPick | null {
+  const row = famousRow(fb, isWide(width, height)); const i = rotationAt(minute, row.length)
+  if (i < 0) return null
+  const pk = row[i]
+  return !isWide(width, height) && height * dpr > 2424 ? { ...pk, src: pk.src.replace(/-1080\.webp$/, '-1440.webp') } : pk
 }
 
 /** Procent naar een veilige stap tussen [lo] en [hi]. */
