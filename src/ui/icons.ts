@@ -58,4 +58,6 @@ export function markPath(kind: 'check' | 'plus', size: number = MARK.size): stri
 }
 
 /** Slotje (vaste achtergrond). */
+/** 18 dec: speldje voor een vastgezette achtergrond (lijnen, 24 x 24). */
+export const PIN = ['M9 3h6', 'M10 3v6l-3 4h10l-3-4V3', 'M12 13v8']
 export const LOCK = ['M7 11V8a5 5 0 0 1 10 0v3', 'M5.5 11h13a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z']

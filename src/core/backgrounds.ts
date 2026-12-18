@@ -58,9 +58,31 @@ export function famousRow(fb: FamousBg, wide: boolean): BgPick[] {
   return wide ? (l.length > 0 ? l : p) : (p.length > 0 ? p : l)
 }
 
-/** 18 dec: zelf gekozen beeld in de persoonskaart. Het geldt [BG_ROTATE_MIN] minuten vanaf het kiezen; daarna wisselt het weer op de klok. */
-export interface BgChoice { key: string; wide: boolean; i: number; until: number }
-export function makeChoice(key: string, wide: boolean, i: number, nowMs: number = Date.now()): BgChoice { return { key, wide, i, until: nowMs + BG_ROTATE_MIN * 60_000 } }
+/**
+ * 18 dec: zelf gekozen beeld in de persoonskaart. Het geldt [BG_ROTATE_MIN] minuten vanaf het kiezen; daarna wisselt het weer op de klok.
+ * Vastgezet ([pinned], tweede tik op het huidige beeld) geldt het tot middernacht of tot je het losmaakt.
+ */
+export interface BgChoice { key: string; wide: boolean; i: number; until: number; pinned?: boolean }
+export function makeChoice(key: string, wide: boolean, i: number, nowMs: number = Date.now(), pinned: boolean = false): BgChoice {
+  return { key, wide, i, until: pinned ? endOfDay(nowMs) : nowMs + BG_ROTATE_MIN * 60_000, ...(pinned ? { pinned: true } : {}) }
+}
+/** Middernacht (lokale tijd) na [ms]. */
+function endOfDay(ms: number): number { const d = new Date(ms); d.setHours(24, 0, 0, 0); return d.getTime() }
+
+/** Is beeld [i] vastgezet voor [key] op dit scherm? */
+export function isPinned(c: BgChoice | null, key: string | null | undefined, wide: boolean, n: number, nowMs: number = Date.now()): boolean {
+  return c?.pinned === true && chosenIndex(c, key, wide, n, nowMs) >= 0
+}
+
+/**
+ * De keuze na een tik op beeld [i] (de rij heeft [n] beelden, [nowI] is het huidige):
+ * een ander beeld = dat beeld 10 minuten (of vast, als er al iets vaststond); het huidige beeld = vastzetten, of losmaken als het al vaststond.
+ */
+export function tapChoice(c: BgChoice | null, key: string, wide: boolean, i: number, nowI: number, n: number, nowMs: number = Date.now()): BgChoice | null {
+  const pinned = isPinned(c, key, wide, n, nowMs)
+  if (i !== nowI) return makeChoice(key, wide, i, nowMs, pinned)
+  return pinned ? null : makeChoice(key, wide, i, nowMs, true)
+}
 
 /** Plek van het zelf gekozen beeld in de rij van [key] voor dit scherm, of -1 als er geen (geldige) keuze is. */
 export function chosenIndex(c: BgChoice | null, key: string | null | undefined, wide: boolean, n: number, nowMs: number = Date.now()): number {

@@ -77,7 +77,7 @@ git push origin gh-pages
 ## Achtergronden van bekende personen
 
 - In `public/imageviewer/img/`. Per persoon een rij liggende beelden (tablet en computer, 1200 hoog, met focus links, midden of rechts) en een rij staande (telefoon, 1080 en 1440 breed), elk in een vaste volgorde. De rijen en focus staan in `scripts/backgrounds.json`; `python3 scripts/build-backgrounds.py --bron MAP` maakt daaruit de beelden, `src/core/famous-bg.ts` en `public/imageviewer/manifest.json`, en haalt ongebruikte beelden weg.
-- Bekende personen wisselen elke 10 minuten van beeld, op de klok (:00, :10, :20 ...), in die volgorde. In de persoonskaart kun je zelf een beeld aantikken; dat blijft 10 minuten staan, daarna wisselt het weer op de klok. Geen tekst "Vergrendeld" en geen slotje. Eigen personen houden hun foto per dagdeel.
+- Bekende personen wisselen elke 10 minuten van beeld, op de klok (:00, :10, :20 ...), in die volgorde. In de persoonskaart kun je zelf een beeld aantikken; dat blijft 10 minuten staan, daarna wisselt het weer op de klok. Een tweede tik op het huidige beeld zet het vast tot middernacht (speldje, "vast"; bewaard in `localStorage` onder `crosshabit-achtergrond-vast`, niet in de export); nog een tik maakt het los. Geen tekst "Vergrendeld" en geen slotje. Eigen personen houden hun foto per dagdeel.
 - Gemaakt met Gemini. Licentie CC0, zie `BACKGROUNDS-LICENSE.md`; verwijderen op verzoek.
 - Alleen overleden personen. Murakami is er daarom uit (18 december 2026).
 - Einstein en Dalí blijven met gezicht, ook al worden voor hun portret in sommige landen nog rechten geclaimd.

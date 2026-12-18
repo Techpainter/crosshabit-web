@@ -15,7 +15,7 @@ import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, DeviceHints, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, SEARCH_ICON, TheaterIcon, useEscape,
+  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -30,7 +30,7 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { chooseBg, chosenFor, useMinute, useSlot } from '../ui/bglayer'
+import { tapBg, chosenFor, pinnedFor, useMinute, useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
@@ -309,20 +309,25 @@ function DayBgRow({ person }: { person: Person }) {
   return fam != null && person.key != null ? <FamousBgRow fam={fam} personKey={person.key} /> : <OwnBgRow person={person} />
 }
 
-/** 18 dec: een tik op een beeld toont dat beeld nu; na 10 minuten wisselt het weer vanzelf op de klok. */
+/**
+ * 18 dec: een tik op een beeld toont dat beeld nu; na 10 minuten wisselt het weer vanzelf op de klok. Een tweede tik op het huidige beeld
+ * zet het vast tot middernacht (speldje); nog een tik maakt het los.
+ */
 function FamousBgRow({ fam, personKey }: { fam: FamousBg; personKey: string }) {
   const minute = useMinute(); const w = window.innerWidth; const h = window.innerHeight; const wide = isWide(w, h)
   const row = famousRow(fam, wide); const chosen = chosenFor(personKey, w, h, row.length)
-  const now = chosen >= 0 ? chosen : rotationAt(minute, row.length)
+  const now = chosen >= 0 ? chosen : rotationAt(minute, row.length); const pinned = pinnedFor(personKey, w, h, row.length)
   return (
     <div class="daybg" data-testid="dagdeel-achtergronden">
       <div class={'daybg-grid' + (wide ? ' wide' : '')}>
         {row.map((pk, i) => (
           <button type="button" key={pk.src} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
-            aria-label={tr('choose_background_0', i + 1)} data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)}
-            onClick={() => chooseBg(personKey, i)}>
+            aria-label={tr(i !== now ? 'choose_background_0' : pinned ? 'unpin_background_0' : 'pin_background_0', i + 1)}
+            data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)} onClick={() => tapBg(personKey, i, now, row.length)}>
             <div class="daybg-img"><img src={pk.src} alt="" loading="lazy" style={{ objectPosition: pk.pos }} /></div>
-            <span class="daybg-lbl">{i === now ? tr('daypart_now') : ''}</span>
+            <span class="daybg-lbl">{i !== now ? '' : pinned
+              ? <span class="daybg-pin"><SvgPaths paths={PIN} size={12} color="var(--ink)" />{tr('background_pinned')}</span>
+              : tr('daypart_now')}</span>
           </button>
         ))}
       </div>

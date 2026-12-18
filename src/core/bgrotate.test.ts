@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BG_ROTATE_MIN, chosenIndex, famousRow, makeChoice, pickFamous, rotationAt } from './backgrounds'
+import { BG_ROTATE_MIN, chosenIndex, famousRow, isPinned, makeChoice, pickFamous, rotationAt, tapChoice } from './backgrounds'
 import { FAMOUS_BG } from './famous-bg'
 import spec from '../../scripts/backgrounds.json'
 import nl from '../i18n/nl.json'
@@ -34,6 +34,17 @@ describe('achtergronden van bekende personen', () => {
     expect(chosenIndex(c, 'kant', false, 3, t0)).toBe(-1)                     // ander scherm (staand)
     expect(pickFamous(fb, 0, 1440, 900, 1, -1)?.src).toBe('a.webp')
   })
+  it('tweede tik op het huidige beeld zet het vast tot middernacht, nog een tik maakt het los', () => {
+    const t0 = new Date(2026, 11, 18, 10, 5).getTime(); const mid = new Date(2026, 11, 19, 0, 0).getTime()
+    let c = tapChoice(null, 'kant', true, 2, 0, 4, t0)                 // ander beeld: 10 minuten
+    expect([c?.i, c?.pinned, c?.until]).toEqual([2, undefined, t0 + 10 * 60_000])
+    c = tapChoice(c, 'kant', true, 2, 2, 4, t0 + 1000)                  // hetzelfde beeld nog eens: vast
+    expect([c?.i, c?.pinned, c?.until]).toEqual([2, true, mid]); expect(isPinned(c, 'kant', true, 4, t0 + 3 * 3600_000)).toBe(true)
+    const moved = tapChoice(c, 'kant', true, 0, 2, 4, t0 + 2000)        // ander beeld terwijl iets vaststaat: het speldje verhuist
+    expect([moved?.i, moved?.pinned]).toEqual([0, true])
+    expect(tapChoice(c, 'kant', true, 2, 2, 4, t0 + 3000)).toBeNull()    // nog een tik: los, weer op de klok
+    expect(isPinned(c, 'kant', true, 4, mid)).toBe(false)               // na middernacht voorbij
+  })
   it('volgt scripts/backgrounds.json en alle bestanden bestaan', () => {
     const s = spec as Record<string, { l: unknown[]; p: unknown[] }>
     expect(Object.keys(FAMOUS_BG).sort()).toEqual(Object.keys(s).sort())
@@ -46,7 +57,8 @@ describe('achtergronden van bekende personen', () => {
   })
   it('tekst in vijf talen, zonder gedachtestreepje; geen tekst "Vergrendeld" meer', () => {
     for (const t of [nl, en, de, fr, es] as Record<string, string>[]) {
-      expect(t.choose_background_0).toContain('{0}'); expect(t.choose_background_0).not.toMatch(/[–—]/)
+      for (const k of ['choose_background_0', 'pin_background_0', 'unpin_background_0']) { expect(t[k]).toContain('{0}'); expect(t[k]).not.toMatch(/[–—]/) }
+      expect(t.background_pinned).toBeTruthy()
       expect(t.daybg_every_10_min).toBeUndefined(); expect(t.daybg_locked).toBeUndefined()
     }
   })

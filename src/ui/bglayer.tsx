@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
 import { signal } from '@preact/signals'
-import { chosenIndex, famousImages, isWide, makeChoice, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
+import { chosenIndex, famousImages, isWide, isPinned, tapChoice, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
 import { ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
@@ -48,10 +48,20 @@ function useScreen(): [number, number] {
   return s
 }
 
-/** 18 dec: het beeld dat je zelf koos in de persoonskaart (geldt 10 minuten). Alleen in het geheugen. */
-export const bgChoice = signal<BgChoice | null>(null)
-/** Kies beeld [i] uit de rij van bekende persoon [key] voor dit scherm. */
-export function chooseBg(key: string, i: number): void { bgChoice.value = makeChoice(key, isWide(window.innerWidth, window.innerHeight), i) }
+/** 18 dec: het beeld dat je zelf koos in de persoonskaart. Een vastgezet beeld wordt bewaard (los van je gegevens en de export) tot middernacht. */
+const PIN_KEY = 'crosshabit-achtergrond-vast'
+function loadPin(): BgChoice | null {
+  try { const c = JSON.parse(localStorage.getItem(PIN_KEY) ?? 'null') as BgChoice | null; return c != null && c.pinned === true && Date.now() < c.until ? c : null } catch { return null }
+}
+export const bgChoice = signal<BgChoice | null>(loadPin())
+/** Tik op beeld [i] uit de rij van bekende persoon [key] ([nowI] is het huidige, [n] beelden): kiezen, vastzetten of losmaken. */
+export function tapBg(key: string, i: number, nowI: number, n: number): void {
+  const c = tapChoice(bgChoice.value, key, isWide(window.innerWidth, window.innerHeight), i, nowI, n)
+  bgChoice.value = c
+  try { if (c?.pinned === true) localStorage.setItem(PIN_KEY, JSON.stringify(c)); else localStorage.removeItem(PIN_KEY) } catch { /* geen opslag: alleen in het geheugen */ }
+}
+/** Staat er voor [key] op dit scherm een beeld vast? */
+export function pinnedFor(key: string | null | undefined, w: number, h: number, n: number): boolean { return isPinned(bgChoice.value, key, isWide(w, h), n) }
 /** Plek van het gekozen beeld voor [key] op dit scherm, of -1. */
 export function chosenFor(key: string | null | undefined, w: number, h: number, n: number): number { return chosenIndex(bgChoice.value, key, isWide(w, h), n) }
 
