@@ -153,3 +153,18 @@ export const Days = {
   },
   shift(key: string, n: number): string { return addDaysKey(key, n) },
 }
+
+/**
+ * 19 dec (versie 25): een getypte tijd lezen. "930", "0930", "9:30", "9.30" en "9" (hele uren) worden "09:30" of "09:00".
+ * Geeft null als het geen geldige tijd is.
+ */
+export function parseTypedTime(raw: string): string | null {
+  const t = raw.trim().replace(/[.,;hHuU\s]+/g, ':').replace(/:+$/, '')
+  let h: number, m: number
+  const c = /^(\d{1,2}):(\d{1,2})$/.exec(t)
+  if (c) { h = +c[1]; m = +c[2] }
+  else if (/^\d{1,4}$/.test(t)) { if (t.length <= 2) { h = +t; m = 0 } else { h = +t.slice(0, -2); m = +t.slice(-2) } }
+  else return null
+  if (h > 23 || m > 59) return null
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}

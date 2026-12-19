@@ -12,13 +12,13 @@ import { tr } from '../core/i18n'
 import { planLabel, planSummary } from '../core/labels'
 import { SUGGESTION_LIMIT, norm, wordStartAt } from '../core/personsearch'
 import { Emoji } from '../core/emoji'
-import { today, dayLetters } from '../core/dates'
+import { today, dayLetters, parseTypedTime } from '../core/dates'
 import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, WeekdayPicker } from './basics'
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
 import { TextField } from './fields'
 import { habitBg, reducedMotion } from './theme'
-import { Feedback, pickTime } from './dom'
+import { Feedback } from './dom'
 import { OncePick } from './oncepick'
 import { DaysOpen } from './daysopen'
 import { webText } from './webtext'
@@ -132,7 +132,6 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const marked = db.inAgenda(h, now)
   // 19 dec (Rik): rechts alleen de tijden: de eerste twee en "+2" als er meer zijn; geen "Vandaag" of "Eenmalig"
   const times = [...h.times].sort()
-  const [sel, setSel] = useState<string | null>(null)
   const [open, setOpen] = useState(DaysOpen.all.value)
   const stamp = DaysOpen.stamp.value
   const first = useRef(true)
@@ -156,7 +155,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
       style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}
       // 19 dec (versie 25): een tik op de balk zelf klapt hem open of dicht (knoppen en de open inhoud doen hun eigen ding)
-      onClick={e => { if ((e.target as Element).closest('button, .hc-drawer, input, a')) return; setSel(null); setOpen(o => !o) }}>
+      onClick={e => { if ((e.target as Element).closest('button, .hc-drawer, input, a')) return; setOpen(o => !o) }}>
       {grip.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
@@ -168,16 +167,16 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       </div>
       <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times.slice(0, 2).join(', ')}{times.length > 2 && <span class="hc-more">{' +' + (times.length - 2)}</span>}</span>}</div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
-        onPointerDown={stop} onClick={e => { e.stopPropagation(); setSel(null); setOpen(o => !o) }}>
+        onPointerDown={stop} onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <div class="hc-agenda">{trailing}</div>
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
-        <div class="hc-inner" onPointerDown={stop} onClick={e => { if (sel != null && !(e.target as Element).closest('.hc-time, .wkbtns, .hc-addtime')) setSel(null) }}>
+        <div class="hc-inner" onPointerDown={stop}>
           {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
-          {open && <TimeChips h={h} sel={sel} setSel={setSel} />}
-          {open && <div class="hc-lbl">{sel != null ? tr('days_for_time_0', sel) : tr('weekdays')}</div>}
-          {open && <WeekButtons h={h} time={sel} />}
+          {open && <TimeChips h={h} onEdit={onEdit} />}
+          {open && <div class="hc-lbl">{tr('weekdays')}</div>}
+          {open && <WeekButtons h={h} />}
         </div>
       </div>
     </div>
@@ -185,12 +184,16 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   return <SwipeCard onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={style}>{content}</SwipeCard>
 }
 
+/** 19 dec (versie 25, Rik): wat Habit bewerken bij het openen meteen moet doen: deze tijd gekozen en klaar om te typen. */
+export const FormFocus: { time: string | null } = { time: null }
+
 /**
- * 19 dec (versie 25): de tijden in een open habitkaart als knopjes met een plus. Eerste tik: gekozen (rand en ✕), de dagbalk toont de dagen
- * van alleen die tijd. Nog een tik: de tijd wijzigen. ✕: weghalen (met Ongedaan). Plus: een nieuwe tijd, meteen gekozen.
+ * 19 dec (versie 25, Rik): in de open habitkaart staan de tijden alleen ter info. Een tik op een tijd opent Habit bewerken met die tijd
+ * gekozen; daar stel je tijden en dagen per tijd in. Geen plus en geen ✕ op de kaart.
  */
-function TimeChips({ h, sel, setSel }: { h: Habit; sel: string | null; setSel: (t: string | null) => void }) {
-  const db = AppStore.db; const times = [...h.times].sort(); const lang = db.lang; const letters = dayLetters(lang)
+function TimeChips({ h, onEdit }: { h: Habit; onEdit: (() => void) | null }) {
+  const db = AppStore.db; const times = [...h.times].sort(); const letters = dayLetters(db.lang)
+  if (times.length === 0) return null
   // dagen kort: drie of meer op een rij als "Ma–Vr", de rest los ("Ma–Vr Zo")
   const short = (ds: readonly number[]) => {
     const a = [...ds].sort((x, y) => x - y); const out: string[] = []
@@ -199,33 +202,21 @@ function TimeChips({ h, sel, setSel }: { h: Habit; sel: string | null; setSel: (
       i = j + 1 }
     return out.join(' ')
   }
-  const tapTime = (t: string) => {
-    if (sel !== t) { setSel(t); return }
-    pickTime(t, nv => { if (nv === t) return; if (AppStore.dbRaw.renameTime(h.id, t, nv)) { setSel(nv); Ui.commit() } else void Ui.toast(webText('time_exists', nv)) })
-  }
-  const remove = (t: string) => {
-    const d = AppStore.dbRaw; const before = { times: [...h.times], td: { ...h.timeDays } }
-    d.removeTime(h.id, t); setSel(null); Ui.commit()
-    void Ui.toast(tr('time_removed_0', t), tr('habit_undo')).then(undo => { if (undo) { const x = AppStore.dbRaw.habit(h.id); if (x) { x.times = before.times; x.timeDays = before.td; Ui.commit() } } })
-  }
-  const add = () => pickTime(suggestNextTime(h.times), nv => {
-    if (h.times.includes(nv)) { void Ui.toast(webText('time_exists', nv)); return }
-    AppStore.dbRaw.addTime(h.id, nv); setSel(nv); Ui.commit()
-  })
   return (
     <>
       <div class="hc-lbl">{tr('times')}</div>
       <div class="hc-times" data-testid="habit-tijden">
-        {times.map(t => (
-          <span key={t} class={'hc-time' + (sel === t ? ' sel' : '')}>
-            <button type="button" class="hc-tb" aria-pressed={sel === t} aria-label={sel === t ? tr('change_time_0', t) : tr('days_for_time_0', t)}
-              data-testid={'tijdknop-' + t} onClick={e => { e.stopPropagation(); tapTime(t) }}>
-              {t}{h.timeDays[t]?.length ? <i>{short(h.timeDays[t])}</i> : null}
-            </button>
-            {sel === t && <button type="button" class="hc-tx" aria-label={tr('remove_time_0', t)} data-testid="tijd-weg" onClick={e => { e.stopPropagation(); remove(t) }}>✕</button>}
-          </span>
-        ))}
-        <button type="button" class="hc-addtime" aria-label={tr('add_time')} data-testid="tijd-erbij" onClick={e => { e.stopPropagation(); add() }}>+</button>
+        {times.map(t => {
+          const label = <>{t}{h.timeDays[t]?.length ? <i>{short(h.timeDays[t])}</i> : null}</>
+          return (
+            <span key={t} class="hc-time">
+              {onEdit != null
+                ? <button type="button" class="hc-tb" aria-label={tr('change_time_0', t)} data-testid={'tijdknop-' + t}
+                    onClick={e => { e.stopPropagation(); FormFocus.time = t; onEdit() }}>{label}</button>
+                : <span class="hc-tb">{label}</span>}
+            </span>
+          )
+        })}
       </div>
     </>
   )
@@ -314,7 +305,9 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
   const [scheduled, setScheduled] = useState(() => initScheduled ?? initDays.size > 0)
   // 19 dec (versie 25): tik op een tijd = de dagenrij geldt voor alleen die tijd; nog een tik = de tijd wijzigen
   const [timeDays, setTimeDays] = useState<Record<string, number[]>>(() => Object.fromEntries(Object.entries(initTimeDays ?? {}).map(([k, v]) => [k, [...v]])))
-  const [selTime, setSelTime] = useState<string | null>(null)
+  // 19 dec (versie 25, Rik): uit de habitkaart komt de aangetikte tijd mee: die is meteen gekozen en klaar om te typen
+  const [selTime, setSelTime] = useState<string | null>(() => { const t = FormFocus.time; FormFocus.time = null; return t != null && initTimes.includes(t) ? t : null })
+  const [typeTime, setTypeTime] = useState<string | null>(selTime)
   const cleanTD = (td: Record<string, number[]>, ts: string[], ds: Set<number>) => {
     const out: Record<string, number[]> = {}
     for (const t of ts) { const v = (td[t] ?? []).filter(d => ds.has(d)).sort((a, b) => a - b); if (v.length > 0 && v.length < ds.size) out[t] = v }
@@ -357,21 +350,24 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         <div class="flow" style={{ paddingTop: 8 }}>
           {times.map(tm => (
             <span key={tm} class={'row timechip' + (selTime === tm ? ' sel' : '')} style={{ height: 40, borderRadius: 20, background: 'var(--chip-bg)' }}>
-              <button type="button" aria-pressed={selTime === tm} aria-label={selTime === tm ? tr('change_time_0', tm) : tr('days_for_time_0', tm)} data-testid={'tijdchip-' + tm}
-                onClick={() => {
-                  if (selTime !== tm) { setSelTime(tm); return }
-                  pickTime(tm, nv => {
-                    if (nv !== tm && times.includes(nv)) { say(webText('time_exists', nv)); return }
-                    set(times.map(x => x === tm ? nv : x)); setSelTime(nv)
-                    setTimeDays(td => { const n = { ...td }; if (n[tm]) { n[nv] = n[tm]; delete n[tm] } return n })
-                  })
-                }}
-                style={{ height: '100%', padding: '0 4px 0 12px', color: 'var(--chip-text)', fontSize: 15, fontWeight: 600 }}>{tm}</button>
+              {/* 19 dec (versie 25, Rik): eerste tik kiest de tijd (de dagenrij geldt dan voor die tijd); de gekozen tijd is een veld waarin je typt */}
+              {selTime === tm
+                ? <TimeInput value={tm} focus={typeTime === tm} onFocused={() => setTypeTime(null)}
+                    onCommit={nv => {
+                      if (nv === tm) return
+                      if (times.includes(nv)) { say(webText('time_exists', nv)); return }
+                      set(times.map(x => x === tm ? nv : x)); setSelTime(nv)
+                      setTimeDays(td => { const n = { ...td }; if (n[tm]) { n[nv] = n[tm]; delete n[tm] } return n })
+                    }}
+                    onInvalid={() => say(webText('time_invalid'))} />
+                : <button type="button" aria-pressed={false} aria-label={tr('days_for_time_0', tm)} data-testid={'tijdchip-' + tm}
+                    onClick={() => setSelTime(tm)}
+                    style={{ height: '100%', padding: '0 4px 0 12px', color: 'var(--chip-text)', fontSize: 15, fontWeight: 600 }}>{tm}</button>}
               <button type="button" class="iconbtn" aria-label={tr('remove_time_0', tm)} onClick={() => { setTimes(times.filter(x => x !== tm)); if (selTime === tm) setSelTime(null); setTimeDays(td => { const n = { ...td }; delete n[tm]; return n }) }}
                 style={{ width: 36, height: 36, color: 'var(--chip-text)', fontSize: 13 }}>✕</button>
             </span>
           ))}
-          <SmallChip text={'+ ' + tr('time')} description={tr('add_time')} enabled={!noDays} onClick={() => pickTime(suggestNextTime(times), nv => { if (times.includes(nv)) say(webText('time_exists', nv)); else set([...times, nv]) })} />
+          <SmallChip text={'+ ' + tr('time')} description={tr('add_time')} enabled={!noDays} onClick={() => { const nv = suggestNextTime(times) ?? '09:00'; if (times.includes(nv)) { say(webText('time_exists', nv)); return } set([...times, nv]); setSelTime(nv); setTypeTime(nv) }} />
         </div>
         <div role="status" aria-live="polite" data-testid="tijd-melding" style={{ color: 'var(--muted)', fontSize: 13, paddingTop: timeMsg ? 4 : 0 }}>{timeMsg}</div>
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
@@ -468,5 +464,30 @@ export function EstimateBadge() {
   return (
     <button type="button" class="estimate-badge" data-testid="inschatting" aria-label={tr('estimated_days') + '. ' + tr('estimated_days_hint')}
       onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); void Ui.toast(tr('estimated_days_hint')) }}><span>{tr('estimated_days')}</span></button>
+  )
+}
+
+/**
+ * 19 dec (versie 25, Rik): een tijd intypen in plaats van kiezen. Cijfertoetsenbord; "930" wordt 09:30. Enter of weg tikken bewaart,
+ * Esc zet de oude tijd terug. Een ongeldige tijd blijft de oude tijd (met een melding).
+ */
+function TimeInput({ value, focus, onFocused, onCommit, onInvalid }: {
+  value: string; focus: boolean; onFocused: () => void; onCommit: (hm: string) => void; onInvalid: () => void }) {
+  const ref = useRef<HTMLInputElement>(null); const cancel = useRef(false)
+  useEffect(() => { const el = ref.current; if (!focus || !el) return; el.focus(); el.select(); onFocused() }, [focus])
+  const done = () => {
+    const el = ref.current; if (!el) return
+    if (cancel.current) { cancel.current = false; el.value = value; return }
+    const raw = el.value.trim(); if (raw === '' || raw === value) { el.value = value; return }
+    const nv = parseTypedTime(raw)
+    if (nv == null) { el.value = value; onInvalid(); return }
+    el.value = nv; onCommit(nv)
+  }
+  return (
+    <input ref={ref} class="timeinput" type="text" inputMode="numeric" enterKeyHint="done" maxLength={5} autoComplete="off" defaultValue={value} key={value}
+      aria-label={tr('change_time_0', value)} data-testid={'tijdveld-' + value}
+      onFocus={e => (e.currentTarget as HTMLInputElement).select()}
+      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.currentTarget as HTMLInputElement).blur() } else if (e.key === 'Escape') { e.stopPropagation(); cancel.current = true; (e.currentTarget as HTMLInputElement).blur() } }}
+      onBlur={done} />
   )
 }

@@ -1194,5 +1194,6 @@
  "agenda_tap_0_1": "Afspraak uit je agenda, {0} tot {1}",
  "agenda_tap_at_0": "Afspraak uit je agenda, om {0}",
  "time_removed_0": "{0} weggehaald",
- "times": "Tijden"
+ "times": "Tijden",
+ "time_invalid": "Geen geldige tijd"
 }

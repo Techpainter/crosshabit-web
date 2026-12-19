@@ -1194,5 +1194,6 @@
  "agenda_tap_0_1": "Termin aus deinem Kalender, {0} bis {1}",
  "agenda_tap_at_0": "Termin aus deinem Kalender, um {0}",
  "time_removed_0": "{0} entfernt",
- "times": "Zeiten"
+ "times": "Zeiten",
+ "time_invalid": "Keine gültige Uhrzeit"
 }

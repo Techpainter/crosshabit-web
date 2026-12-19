@@ -1194,5 +1194,6 @@
  "agenda_tap_0_1": "Cita de tu calendario, de {0} a {1}",
  "agenda_tap_at_0": "Cita de tu calendario, a las {0}",
  "time_removed_0": "{0} eliminado",
- "times": "Horas"
+ "times": "Horas",
+ "time_invalid": "Hora no válida"
 }

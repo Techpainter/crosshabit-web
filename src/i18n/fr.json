@@ -1194,5 +1194,6 @@
  "agenda_tap_0_1": "Rendez-vous de ton agenda, de {0} à {1}",
  "agenda_tap_at_0": "Rendez-vous de ton agenda, à {0}",
  "time_removed_0": "{0} supprimé",
- "times": "Heures"
+ "times": "Heures",
+ "time_invalid": "Heure non valide"
 }

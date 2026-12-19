@@ -1194,5 +1194,6 @@
  "agenda_tap_0_1": "Appointment from your calendar, {0} to {1}",
  "agenda_tap_at_0": "Appointment from your calendar, at {0}",
  "time_removed_0": "{0} removed",
- "times": "Times"
+ "times": "Times",
+ "time_invalid": "Not a valid time"
 }

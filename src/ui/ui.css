@@ -1119,3 +1119,7 @@ html.has-bg .grip-count { color: var(--ink); background: color-mix(in srgb, var(
 .hcard .hc-addtime { width: 22px; height: 22px; font-size: 15px; line-height: 22px; }
 .hcard .hc-addtime::after { inset: -11px; }
 .hcard .hc-tb::after, .hcard .hc-tx::after { inset: -11px -2px; }
+/* 19 dec (versie 25, Rik): de gekozen tijd in Habit bewerken is een typveld */
+.timeinput { width: 66px; height: 100%; padding: 0 0 0 12px; border: 0; background: transparent; color: var(--chip-text); font: inherit; font-size: 16px; font-weight: 600;
+  font-variant-numeric: tabular-nums; outline: none; }
+.timechip:focus-within { box-shadow: inset 0 0 0 2px var(--acc); }
