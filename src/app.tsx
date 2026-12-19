@@ -64,8 +64,10 @@ export function App() {
   const go = Ui.goto
   useEffect(() => {
     if (go == null) return
-    setTab(4); Ui.fb = ''; Ui.openSwipe = null
-    const t = setTimeout(() => { document.querySelector(`[data-testid="${go}"]`)?.scrollIntoView({ block: 'start' }); Ui.goto = null }, 30)
+    // 19 dec: "habits:<testid>" opent de tab Habits (gepauzeerde mappen); anders Instellingen
+    const inHabits = go.startsWith('habits:'); const sel = inHabits ? go.slice(7) : go
+    setTab(inHabits ? 1 : 4); Ui.fb = ''; Ui.openSwipe = null
+    const t = setTimeout(() => { document.querySelector(`[data-testid="${sel}"]`)?.scrollIntoView({ block: 'center' }); Ui.goto = null }, 30)
     return () => clearTimeout(t)
   }, [go])
   const tabs = [tr('day'), tr('habits'), tr('inspiration'), tr('month')]

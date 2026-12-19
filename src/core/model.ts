@@ -780,9 +780,14 @@ export class Db {
   /** Na middernacht of als de persoon weg is: stil wissen. Geeft true als er iets veranderde. */
   expireOverride(today: string): boolean {
     const o = this.dayOverride; if (o == null) return false
-    if (o.date !== today || (o.personId != null && this.person(o.personId) == null)) { this.dayOverride = null; return true }
+    if (o.personId != null && this.person(o.personId) == null) { this.dayOverride = null; return true }
+    // 19 dec (Jobs wens): Leef als blijft aan tot je hem zelf uitzet: een nieuwe dag begint weer als die persoon (met lege vinkjes);
+    // had je op Mezelf getikt, dan begint de nieuwe dag in je eigen schema (de knop "Leef als" blijft)
+    if (o.date !== today) { this.dayOverride = o.personId != null && this.lastPersonId === o.personId ? { date: today, personId: o.personId, done: {} } : null; return true }
     return false
   }
+  /** 19 dec: de persoon wiens schakelaar Leef als aan staat (ook als je even je eigen dag bekijkt), of null. */
+  livePerson(): Person | null { return this.lastPerson() }
   /** Regels van Dag (één per tijdstip) in twee habitblokken; de volgorde van de blokken staat in settings.blocks. */
   todayParts(date: string, filter: FilterArg = ALL): TodayParts {
     // D: probeer-modus: alle habits van de persoon, ongeacht weekdag; zonder tijd = ongepland

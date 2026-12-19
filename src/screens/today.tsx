@@ -75,7 +75,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
       </div>
       {/* briefing 7: regel boven de voortgangsbalk als er vandaag habits van een gepauzeerde categorie verborgen zijn */}
       {pausedInfo && (
-        <button type="button" class="paused-line" data-testid="pauze-regel" onClick={() => { Ui.goto = 'categorieen' }}>
+        <button type="button" class="paused-line" data-testid="pauze-regel" onClick={() => { Ui.goto = 'habits:map-gepauzeerd' }}>
           {trn('category_paused_banner', pausedInfo.hidden, pausedInfo.names.join(', '))}
         </button>
       )}

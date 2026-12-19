@@ -162,8 +162,8 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   const db = AppStore.db; const name = person.name(db.lang); const about = person.about(db.lang); const emoji = person.emoji()
   const [picking, setPicking] = useState(false)
   const habits = person.habitIds.map(id => db.habit(id)).filter((h): h is Habit => h != null)
-  // D (11 dec): deze persoon wordt vandaag uitgeprobeerd (altijd de echte vandaag)
-  const trying = db.overridePerson(today())?.id === person.id
+  // 19 dec (Jobs wens): de schakelaar Leef als staat aan tot je hem zelf uitzet, ook als je via Mezelf even je eigen dag bekijkt
+  const trying = db.livePerson()?.id === person.id
   // H (11 dec): eigen achtergrondfoto (alleen eigen personen); pas bij Bevestigen opgeslagen. null = ongewijzigd, blob null = verwijderen
   // 14 dec (D5): vier achtergronden met eigen uitsnede, als concept tot Bevestigen
   const [bg, setBg] = useState<BgDraft | null>(null)

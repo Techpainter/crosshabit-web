@@ -34,4 +34,15 @@ describe('wensen van Job', () => {
     const o: any = JSON.parse(JSON.stringify(Json.writeV2(d))); delete o.tasks[0].deadline
     expect(Json.readV2(o)!.task(t.id)?.deadline).toBeNull()
   })
+
+  it('Leef als blijft aan tot je hem uitzet: Mezelf laat hem aan, een nieuwe dag gaat door, uitzetten haalt de knop weg', () => {
+    const d = Db.seeded('en'); const p = d.persons.find(x => d.personHabits(x).length > 0)!
+    d.startOverride(p.id, '2026-12-19')
+    d.endOverride()                                                     // Mezelf
+    expect(d.overridePerson('2026-12-19')).toBeNull(); expect(d.livePerson()?.id).toBe(p.id)
+    d.startOverride(p.id, '2026-12-19'); d.expireOverride('2026-12-20')  // nieuwe dag, nog steeds als die persoon
+    expect(d.overridePerson('2026-12-20')?.id).toBe(p.id)
+    d.endOverride(true)                                                 // schakelaar uit
+    expect(d.livePerson()).toBeNull()
+  })
 })
