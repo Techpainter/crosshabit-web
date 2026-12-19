@@ -1147,5 +1147,6 @@
  "chip_once": "Einmalig",
  "chip_once_sr": "Einmalig für heute hinzugefügt",
  "day_0_today": "{0}, heute",
- "schedule_off_remembered": "Nicht geplant, Tage gemerkt"
+ "schedule_off_remembered": "Nicht geplant, Tage gemerkt",
+ "schedule_off_days_0": "Nicht geplant. {0} gemerkt."
 }

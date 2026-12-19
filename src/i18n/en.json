@@ -1147,5 +1147,6 @@
  "chip_once": "Once",
  "chip_once_sr": "Added once for today",
  "day_0_today": "{0}, today",
- "schedule_off_remembered": "Not scheduled, days remembered"
+ "schedule_off_remembered": "Not scheduled, days remembered",
+ "schedule_off_days_0": "Not scheduled. {0} remembered."
 }

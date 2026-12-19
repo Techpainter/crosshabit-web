@@ -16,7 +16,6 @@ import { today, dayLetters } from '../core/dates'
 import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, WeekdayPicker } from './basics'
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
-import { CategoryDropdown } from './menus'
 import { TextField } from './fields'
 import { habitBg } from './theme'
 import { pickTime } from './dom'
@@ -166,14 +165,17 @@ export function HabitPicker({ exclude, onPick }: { exclude: readonly string[]; o
  * Habit bewerken, zo compact mogelijk: icoon + naam, Doel, tijden als chips (tik = wijzigen, ✕ = weg, "+ Tijd"), weekdagen, categorie
  * (en [extra], bijv. de mapkeuze). Opslaan blijft altijd eerst en in beeld. In een begrensde ouder scrollen alleen de velden.
  */
-export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, initCat = null, initGoal = null, initIcon = null, onCancel, extra, onSave, class: c, style }: {
+export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, initCat = null, initGoal = null, initIcon = null, onCancel, extra, onSave, class: c, style, scheduleSwitch = false, initScheduled }: {
   initName?: string; initTimes?: readonly string[]; initDays?: ReadonlySet<number>; initCat?: string | null; initGoal?: string | null; initIcon?: string | null
   onCancel?: () => void; extra?: ComponentChildren
-  onSave: (name: string, times: string[], days: Set<number>, cat: string | null, goal: string | null, icon: string | null) => void
+  /** 19 dec (Jobs wens): schakelaar Gepland in plaats van "Alles uit"; uit = de dagen blijven onthouden. */
+  scheduleSwitch?: boolean; initScheduled?: boolean
+  onSave: (name: string, times: string[], days: Set<number>, cat: string | null, goal: string | null, icon: string | null, scheduled: boolean) => void
   class?: string; style?: JSX.CSSProperties }) {
   const [name, setName] = useState(initName); const [times, setTimes] = useState<string[]>(() => normTimes(initTimes))
   const [icon, setIcon] = useState<string | null>(initIcon); const [days, setDays] = useState<Set<number>>(() => new Set(initDays))
-  const [cat, setCat] = useState<string | null>(initCat); const [goal, setGoal] = useState(initGoal ?? '')
+  const [cat] = useState<string | null>(initCat); const [goal, setGoal] = useState(initGoal ?? '')
+  const [scheduled, setScheduled] = useState(() => initScheduled ?? initDays.size > 0)
   const box = useRef<HTMLDivElement>(null); const [fixed, setFixed] = useState(false)
   // 5.4: categorie en map vast boven Opslaan zolang daar ruimte voor is (alleen in een begrensde ouder)
   useEffect(() => {
@@ -188,14 +190,18 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
   useEffect(() => () => window.clearTimeout(msgTimer.current), [])
   const pickers = (
     <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
-      {/* 5.9 (3.2): categorie en map even breed; lange tekst eindigt op "..", zonder inkrimpanimatie */}
-      <CategoryDropdown value={cat} includeAll={false} includeNone label={tr('category_2')} onChange={setCat} block />
+      {/* 19 dec (Jobs wens): geen categorie meer, alleen de map */}
       {extra}
     </div>
   )
   // briefing 2: alleen een lege naam blokkeert Opslaan; zonder dagen is de habit "Niet gepland"
   const ok = name.trim() !== ''
-  const noDays = days.size === 0
+  const noDays = scheduleSwitch ? !scheduled || days.size === 0 : days.size === 0
+  const letters = dayLetters(AppStore.db.lang)
+  const summary = scheduleSwitch && !scheduled
+    ? (days.size > 0 ? tr('schedule_off_days_0', [...days].sort((a, b) => a - b).map(d => letters[d - 1]).join(', ')) : tr('habit_not_scheduled'))
+    : planSummary(days, times, AppStore.db.lang)
+  const flip = () => { if (scheduled) setScheduled(false); else { setScheduled(true); if (days.size === 0) setDays(new Set(ALL_DAYS)) } }
   return (
     <div ref={box} class={c} style={{ display: 'flex', flexDirection: 'column', minHeight: 0, ...style }}>
       <div style={{ flex: '0 1 auto', minHeight: 0, overflowY: fixed ? 'auto' : undefined }}>
@@ -219,19 +225,25 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
         <div class="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 8 }}>
           <Legend text={tr('weekdays')} />
-          {/* 14 dec (3.2): na "Alles uit" wordt de knop "Alles aan" (alle dagen weer aan) */}
-          <button type="button" class="btn small" data-testid="dagen-alles-uit" style={{ minHeight: 48 }}
-            onClick={() => { if (noDays) setDays(new Set(ALL_DAYS)); else { setDays(new Set()); setTimes([]) } }}>{tr(noDays ? 'habit_days_all_on' : 'habit_days_all_off')}</button>
+          {scheduleSwitch
+            ? <button type="button" role="switch" aria-checked={scheduled} class="schedswitch" data-testid="gepland-schakelaar" onClick={flip}>
+                <span>{tr('scheduled')}</span><span class={'switch' + (scheduled ? ' on' : '')} aria-hidden="true" />
+              </button>
+            /* 14 dec (3.2): na "Alles uit" wordt de knop "Alles aan" (alle dagen weer aan) */
+            : <button type="button" class="btn small" data-testid="dagen-alles-uit" style={{ minHeight: 48 }}
+                onClick={() => { if (noDays) setDays(new Set(ALL_DAYS)); else { setDays(new Set()); setTimes([]) } }}>{tr(noDays ? 'habit_days_all_on' : 'habit_days_all_off')}</button>}
         </div>
-        <WeekdayPicker days={days} onChange={d => { setDays(d); if (d.size === 0) setTimes([]) }} />
-        <div role="status" aria-live="polite" data-testid="plan-samenvatting" style={{ color: 'var(--muted)', fontSize: 14, paddingTop: 6 }}>{planSummary(days, times, AppStore.db.lang)}</div>
+        {/* een dag aantikken terwijl het schema uit staat, zet het weer aan met die keuze (dat is dan het nieuwe schema) */}
+        <WeekdayPicker days={days} off={scheduleSwitch && !scheduled}
+          onChange={d => { if (scheduleSwitch) { if (!scheduled) setScheduled(true); setDays(d); if (d.size === 0) setScheduled(false) } else { setDays(d); if (d.size === 0) setTimes([]) } }} />
+        <div role="status" aria-live="polite" data-testid="plan-samenvatting" style={{ color: 'var(--muted)', fontSize: 14, paddingTop: 6 }}>{summary}</div>
         {!fixed && pickers}
       </div>
       {fixed && pickers}
       {/* U9 (11 dec): Annuleren links van Opslaan, beide rechts uitgelijnd */}
       <div class="flow" style={{ paddingTop: 10, justifyContent: 'flex-end' }}>
         {onCancel && <Btn text={tr('cancel')} onClick={onCancel} />}
-        <Btn text={'✓  ' + tr('save')} primary enabled={ok} onClick={() => onSave(name.trim(), times, days, cat, goal.trim() === '' ? null : goal.trim(), icon)} />
+        <Btn text={'✓  ' + tr('save')} primary enabled={ok} onClick={() => onSave(name.trim(), times, days, cat, goal.trim() === '' ? null : goal.trim(), icon, scheduleSwitch ? scheduled && days.size > 0 : days.size > 0)} />
       </div>
     </div>
   )

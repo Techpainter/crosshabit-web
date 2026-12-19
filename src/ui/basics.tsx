@@ -156,10 +156,11 @@ export function TimeField({ label, value, clearable = false, onPick }: { label: 
   )
 }
 /** Weekdagen ma t/m zo aan te tikken (1 = maandag … 7 = zondag). */
-export function WeekdayPicker({ days, onChange }: { days: ReadonlySet<number>; onChange: (d: Set<number>) => void }) {
+export function WeekdayPicker({ days, onChange, off = false }: { days: ReadonlySet<number>; onChange: (d: Set<number>) => void; off?: boolean }) {
   const letters = dayLetters(AppStore.db.lang)
+  // 19 dec (Jobs wens): [off] = schema uit; de onthouden dagen krijgen een grijsblauwe rand
   return (
-    <div class="weekdays">
+    <div class={'weekdays' + (off ? ' off' : '')}>
       {[1, 2, 3, 4, 5, 6, 7].map(d => {
         const on = days.has(d)
         return <button key={d} type="button" role="checkbox" aria-checked={on} class={on ? 'on' : ''} aria-label={letters[d - 1]}

@@ -175,6 +175,10 @@ svg { display: block; }
 .weekdays { display: flex; gap: 4px; }
 .weekdays > button { flex: 1 1 0; height: 40px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 600; }
 .weekdays > button.on { background: var(--acc-btn); border-color: var(--acc-btn); color: var(--on-btn); }
+/* 19 dec (Jobs wens): schema uit; onthouden dagen met een grijsblauwe rand, de rest vaag */
+.weekdays.off > button.on { background: var(--surface); border: 2.25px solid var(--acc-pressed); color: var(--ink); }
+.weekdays.off > button:not(.on) { opacity: .5; }
+.schedswitch { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 2px; background: none; border: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
 .bigadd { width: 100%; margin-bottom: 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); }
 .bigadd-head { width: 100%; display: flex; align-items: center; padding: 12px 16px; text-align: left; }
 .filterchip { min-height: 32px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-text); padding: 0 10px 0 12px; display: inline-flex; align-items: center;

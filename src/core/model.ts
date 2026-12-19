@@ -1161,6 +1161,21 @@ export class Db {
     if (!h.active) { h.startDate = h.startDate != null && h.startDate <= from ? h.startDate : from; h.active = true }
     h.inLibrary = true
   }
+  /**
+   * 19 dec (Jobs wens): schakelaar Gepland. Aan: gepland op [days] (nog nooit dagen gekozen = elke dag). Uit: niet gepland, maar de dagen blijven
+   * onthouden; weer aanzetten zet ze terug. Andere dagen kiezen is het nieuwe schema.
+   */
+  setSchedule(id: string, on: boolean, days: ReadonlySet<number>, from: string): void {
+    const h = this.habit(id); if (!h) return
+    if (days.size > 0) h.days = new Set(days)
+    if (on) {
+      if (h.days.size === 0) h.days = new Set(ALL_DAYS)
+      if (!h.active) { h.startDate = h.startDate != null && h.startDate <= from ? h.startDate : from; h.active = true }
+      h.inLibrary = true
+    } else h.active = false
+  }
+  /** Dagen die het bewerkscherm toont: gepland, of onthouden van een eerder schema (de habit was ooit gepland). Nooit gepland: geen. */
+  formDays(h: Habit): ReadonlySet<number> { return h.active || h.startDate != null ? h.days : new Set<number>() }
   /** Dagen zoals het bewerkscherm ze toont: alleen bij een geplande habit (een niet-geplande habit heeft geen dagen). */
   planDays(h: Habit): ReadonlySet<number> { return h.active ? h.days : new Set<number>() }
   /** 5.4: icoon van een habit (één emoji) of null = geen icoon. */

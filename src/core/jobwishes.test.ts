@@ -11,4 +11,17 @@ describe('wensen van Job', () => {
     expect(ds.active).toBe(true); expect([...ds.days].sort()).toEqual([1, 3])
     expect(none.active).toBe(false)
   })
+
+  it('schakelaar Gepland: uit onthoudt de dagen, aan zet ze terug, nooit gepland wordt elke dag', () => {
+    const d = Db.seeded('en')
+    const h = d.createHabit('Schema', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    expect(d.formDays(h).size).toBe(0)                                   // nooit gepland: geen dagen in het scherm
+    d.setSchedule(h.id, true, new Set(), '2026-12-19')
+    expect(h.active).toBe(true); expect(h.days.size).toBe(7)
+    d.setSchedule(h.id, true, new Set([1, 3, 5]), '2026-12-19')
+    d.setSchedule(h.id, false, new Set([1, 3, 5]), '2026-12-20')
+    expect(h.active).toBe(false); expect([...d.formDays(h)].sort()).toEqual([1, 3, 5])
+    d.setSchedule(h.id, true, new Set(), '2026-12-21')
+    expect(h.active).toBe(true); expect([...h.days].sort()).toEqual([1, 3, 5])
+  })
 })
