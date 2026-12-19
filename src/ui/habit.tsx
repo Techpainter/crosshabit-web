@@ -130,7 +130,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   subline?: string | null; trailing?: ComponentChildren; style?: JSX.CSSProperties }) {
   const db = AppStore.db; const name = h.name(db.lang); const now = today()
   const marked = db.inAgenda(h, now)
-  // 19 dec (Rik): rechts alleen de tijden: de eerste twee en "+2" als er meer zijn; geen "Vandaag" of "Eenmalig"
+  // 19 dec (Rik): rechts één tijd, met "+2" als er meer zijn; de open kaart toont alleen het doel en de dagknoppen (tijden in Habit bewerken)
   const times = [...h.times].sort()
   const [open, setOpen] = useState(DaysOpen.all.value)
   const stamp = DaysOpen.stamp.value
@@ -165,7 +165,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <span class="hc-title">{name}</span>
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
       </div>
-      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times.slice(0, 2).join(', ')}{times.length > 2 && <span class="hc-more">{' +' + (times.length - 2)}</span>}</span>}</div>
+      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span>}</div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
         onPointerDown={stop} onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -174,7 +174,6 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
           {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
-          {open && <TimeChips h={h} onEdit={onEdit} />}
           {open && <div class="hc-lbl">{tr('weekdays')}</div>}
           {open && <WeekButtons h={h} />}
         </div>
@@ -182,44 +181,6 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     </div>
   )
   return <SwipeCard onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={style}>{content}</SwipeCard>
-}
-
-/** 19 dec (versie 25, Rik): wat Habit bewerken bij het openen meteen moet doen: deze tijd gekozen en klaar om te typen. */
-export const FormFocus: { time: string | null } = { time: null }
-
-/**
- * 19 dec (versie 25, Rik): in de open habitkaart staan de tijden alleen ter info. Een tik op een tijd opent Habit bewerken met die tijd
- * gekozen; daar stel je tijden en dagen per tijd in. Geen plus en geen ✕ op de kaart.
- */
-function TimeChips({ h, onEdit }: { h: Habit; onEdit: (() => void) | null }) {
-  const db = AppStore.db; const times = [...h.times].sort(); const letters = dayLetters(db.lang)
-  if (times.length === 0) return null
-  // dagen kort: drie of meer op een rij als "Ma–Vr", de rest los ("Ma–Vr Zo")
-  const short = (ds: readonly number[]) => {
-    const a = [...ds].sort((x, y) => x - y); const out: string[] = []
-    for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++
-      if (j - i >= 2) out.push(letters[a[i] - 1] + '–' + letters[a[j] - 1]); else for (let k = i; k <= j; k++) out.push(letters[a[k] - 1])
-      i = j + 1 }
-    return out.join(' ')
-  }
-  return (
-    <>
-      <div class="hc-lbl">{tr('times')}</div>
-      <div class="hc-times" data-testid="habit-tijden">
-        {times.map(t => {
-          const label = <>{t}{h.timeDays[t]?.length ? <i>{short(h.timeDays[t])}</i> : null}</>
-          return (
-            <span key={t} class="hc-time">
-              {onEdit != null
-                ? <button type="button" class="hc-tb" aria-label={tr('change_time_0', t)} data-testid={'tijdknop-' + t}
-                    onClick={e => { e.stopPropagation(); FormFocus.time = t; onEdit() }}>{label}</button>
-                : <span class="hc-tb">{label}</span>}
-            </span>
-          )
-        })}
-      </div>
-    </>
-  )
 }
 
 /**
@@ -305,9 +266,8 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
   const [scheduled, setScheduled] = useState(() => initScheduled ?? initDays.size > 0)
   // 19 dec (versie 25): tik op een tijd = de dagenrij geldt voor alleen die tijd; nog een tik = de tijd wijzigen
   const [timeDays, setTimeDays] = useState<Record<string, number[]>>(() => Object.fromEntries(Object.entries(initTimeDays ?? {}).map(([k, v]) => [k, [...v]])))
-  // 19 dec (versie 25, Rik): uit de habitkaart komt de aangetikte tijd mee: die is meteen gekozen en klaar om te typen
-  const [selTime, setSelTime] = useState<string | null>(() => { const t = FormFocus.time; FormFocus.time = null; return t != null && initTimes.includes(t) ? t : null })
-  const [typeTime, setTypeTime] = useState<string | null>(selTime)
+  const [selTime, setSelTime] = useState<string | null>(null)
+  const [typeTime, setTypeTime] = useState<string | null>(null)
   const cleanTD = (td: Record<string, number[]>, ts: string[], ds: Set<number>) => {
     const out: Record<string, number[]> = {}
     for (const t of ts) { const v = (td[t] ?? []).filter(d => ds.has(d)).sort((a, b) => a - b); if (v.length > 0 && v.length < ds.size) out[t] = v }
