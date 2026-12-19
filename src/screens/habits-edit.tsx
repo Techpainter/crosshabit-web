@@ -9,7 +9,7 @@ import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
-import { Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
+import { DayChips, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
 import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
@@ -56,11 +56,25 @@ export function PlanToggle({ h }: { h: Habit }) {
       if (undo) { AppStore.dbRaw.restoreToday(h.id, before); Ui.commit() }
     })
   }
+  // 19 dec (Jobs wens): agenda met + (groen) of − (rood); uitleg als tooltip bij hover of lang indrukken
+  const [tip, setTip] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const long = useRef(false)
+  const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }
+  useEffect(() => clear, [])
   return (
-    <button type="button" class={'planswitch' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} title={label} onClick={tap} data-testid="daglijst-knop">
-      <span class="planswitch-ring" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 14 14"><path d={on ? 'M1 7H13' : 'M1 7H13M7 1V13'} /></svg>
-      </span>
+    <button type="button" class={'planswitch' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
+      onClick={() => { if (long.current) { long.current = false; return } setTip(false); tap() }}
+      onContextMenu={e => e.preventDefault()}
+      onMouseEnter={() => { clear(); timer.current = setTimeout(() => setTip(true), 450) }} onMouseLeave={() => { clear(); setTip(false) }}
+      onPointerDown={e => { if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = setTimeout(() => { long.current = true; setTip(true) }, 500) }}
+      onPointerUp={e => { if (e.pointerType === 'mouse') return; clear(); if (long.current) timer.current = setTimeout(() => setTip(false), 1500) }}
+      onPointerCancel={() => { clear(); setTip(false) }}>
+      <svg class="planicon" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.6" y="5" width="14.6" height="13.4" rx="2.4" /><path d="M2.6 9.4h14.6" /><path d="M6.6 2.9v4M13.2 2.9v4" />
+        <circle class="gap" cx="17.6" cy="17.6" r="5.6" /><circle class="badge" cx="17.6" cy="17.6" r="4.6" />
+        <path class="mark" d={on ? 'M15.3 17.6h4.6' : 'M15.3 17.6h4.6M17.6 15.3v4.6'} />
+      </svg>
+      {tip && <span class="plantip" aria-hidden="true">{label}</span>}
     </button>
   )
 }
@@ -78,7 +92,7 @@ export function planLineOf(h: Habit, split = false): { text: string; extra?: str
 
 /** Habit-kaart zonder gebaren (bijv. in lijsten elders): de gedeelde habitrij met de ronde knop. */
 export function LibraryCard({ h, bg }: { h: Habit; bg?: string }) {
-  return <HabitRow h={h} bg={bg} planLine={planLineOf(h)} trailing={<PlanToggle h={h} />} />
+  return <HabitRow h={h} bg={bg} showPlan={false} chips={<DayChips h={h} />} trailing={<PlanToggle h={h} />} />
 }
 
 /**

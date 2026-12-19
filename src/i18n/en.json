@@ -1143,5 +1143,9 @@
  "search_or_add_a_person": "Search or add a person…",
  "paste_hint_habits": "You can also paste habits with times and days.",
  "paste_hint_people": "You can also paste role model names followed by : and their habits, times and days.",
- "manual_sort_drag_hint": "Sorting is set to manual: hold a habit to drag it."
+ "manual_sort_drag_hint": "Sorting is set to manual: hold a habit to drag it.",
+ "chip_once": "Once",
+ "chip_once_sr": "Added once for today",
+ "day_0_today": "{0}, today",
+ "schedule_off_remembered": "Not scheduled, days remembered"
 }

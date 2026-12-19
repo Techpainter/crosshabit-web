@@ -1143,5 +1143,9 @@
  "search_or_add_a_person": "Zoek of voeg een persoon toe…",
  "paste_hint_habits": "Je kunt ook habits met tijden en dagen plakken.",
  "paste_hint_people": "Je kunt ook namen van rolmodellen plakken, gevolgd door : en hun habits, tijden en dagen.",
- "manual_sort_drag_hint": "Sortering staat op handmatig: houd een habit ingedrukt om te slepen."
+ "manual_sort_drag_hint": "Sortering staat op handmatig: houd een habit ingedrukt om te slepen.",
+ "chip_once": "Eenmalig",
+ "chip_once_sr": "Eenmalig toegevoegd voor vandaag",
+ "day_0_today": "{0}, vandaag",
+ "schedule_off_remembered": "Niet gepland, dagen onthouden"
 }

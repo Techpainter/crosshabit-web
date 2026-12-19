@@ -1143,5 +1143,9 @@
  "search_or_add_a_person": "Chercher ou ajouter une personne…",
  "paste_hint_habits": "Tu peux aussi coller des habitudes avec heures et jours.",
  "paste_hint_people": "Tu peux aussi coller des noms de modèles suivis de : et de leurs habitudes, heures et jours.",
- "manual_sort_drag_hint": "Tri manuel : maintiens une habitude pour la déplacer."
+ "manual_sort_drag_hint": "Tri manuel : maintiens une habitude pour la déplacer.",
+ "chip_once": "Une fois",
+ "chip_once_sr": "Ajoutée une fois pour aujourd'hui",
+ "day_0_today": "{0}, aujourd'hui",
+ "schedule_off_remembered": "Non planifiée, jours mémorisés"
 }

@@ -45,7 +45,8 @@ const css = (c: RGBA, alpha: number = c[3]) => `rgba(${Math.round(c[0] * 255)}, 
 
 /** Tekent stand [k] (0 = plus, 1 = vinkje) op [ctx]; [size] in CSS-px. */
 export function drawLibrary(ctx: CanvasRenderingContext2D, size: number, k: number, p: Pal): void {
-  const ink = rgba(p.ink), green = rgba(p.green), bg = rgba(p.bg)
+  // 19 dec (Jobs wens): in donker een lichter groen, net als het agenda-icoon in Habits
+  const ink = rgba(p.ink), green = rgba(p.dark ? '#4FAE6E' : p.green), bg = rgba(p.bg)
   const onBadge: RGBA = p.dark ? bg : [1, 1, 1, 1]
   const halo = lerp(bg, green, p.dark ? .28 : .16)
   const u = size / 24

@@ -12,7 +12,7 @@ import { tr } from '../core/i18n'
 import { planLabel, planSummary } from '../core/labels'
 import { SUGGESTION_LIMIT, norm, wordStartAt } from '../core/personsearch'
 import { Emoji } from '../core/emoji'
-import { today } from '../core/dates'
+import { today, dayLetters } from '../core/dates'
 import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, WeekdayPicker } from './basics'
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
@@ -60,10 +60,12 @@ export function Grip({ handle, onKey, label }: { handle: DragHandle; onKey?: (di
  * 14 dec (D3, tab Habits): met [grip] een handvat links (alleen dat sleept), met [onIcon] een icoonknop tussen handvat en tekst
  * (de icoonregel eronder vervalt), titel 15/600, Doel 13 en de planning op één regel met "+ vandaag" in een lichtgroene pil.
  */
-export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, badge, trailing, class: c, style }: {
+export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, badge, trailing, class: c, style, chips }: {
   h: Habit; handle?: DragHandle; grip?: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onIcon?: (e: string | null) => void
   bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
-  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; badge?: ComponentChildren; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties }) {
+  deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; badge?: ComponentChildren; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties
+  /** 19 dec (Jobs wens): statuschips met de dagen onder de habit (tab Habits). */
+  chips?: ComponentChildren }) {
   const db = AppStore.db; const name = h.name(db.lang); const fill = bg ?? habitBg(h)
   const tab = grip != null || onIcon != null
   const plain = subline ?? (showPlan ? planLabel(h, db.lang) : null)
@@ -77,8 +79,9 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const now = today()
   const marked = tab ? db.scheduledOn(h, now) && !(h.times.length > 0 ? h.times : [null]).some(t => db.isChecked(h.id, now, t)) : h.active
   const content = (
-    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill,
-      border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '2.5px solid transparent', ...rowHandle?.style }}>
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill, '--rowbg': fill,
+      // 19 dec (Jobs wens): staat hij vandaag in Dag, dan één dikke groene rand
+      border: marked ? (tab ? '3px solid var(--plan-green)' : '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)') : (tab ? '3px solid transparent' : '2.5px solid transparent'), ...rowHandle?.style } as JSX.CSSProperties}>
       {grip?.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
@@ -106,6 +109,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
             {badge}
           </div>
         )}
+        {chips}
       </div>
       <span style={{ width: tab ? 4 : 8, flex: '0 0 auto' }} />
       {trailing}
@@ -113,6 +117,31 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   )
   if (onEdit != null || onDelete != null) return <SwipeCard onEdit={onEdit ?? (() => {})} onDelete={onDelete ?? (() => {})} deleteLabel={deleteLabel ?? tr('delete_0', name)} class={c} style={style}>{content}</SwipeCard>
   return <div class={c} style={style}>{content}</div>
+}
+
+/**
+ * 19 dec (Jobs wens): statuschips onder een habit, alleen ter informatie (geen actie). Elke vaste dag een eigen groene chip; de dag van vandaag
+ * donkerder en vet. Staat het schema uit maar zijn de dagen onthouden (de habit was ooit gepland), dan grijze chips met alleen een rand.
+ * Eenmalig aan vandaag toegevoegd: een blauwe chip "Eenmalig". Alles op één regel.
+ */
+export function DayChips({ h }: { h: Habit }) {
+  const db = AppStore.db; const now = today(); const wd = db.weekday(now); const letters = dayLetters(db.lang)
+  const weekly = h.active && h.days.size > 0
+  const remembered = !h.active && h.startDate != null && h.days.size > 0
+  const once = h.onceDates.includes(now) && !db.weeklyOn(h, now)
+  if (!weekly && !remembered && !once) return null
+  const days = weekly || remembered ? [...h.days].sort((a, b) => a - b) : []
+  const time = h.times.join(', ')
+  const sr = [time, ...days.map(d => weekly && d === wd ? tr('day_0_today', letters[d - 1]) : letters[d - 1])].filter(x => x !== '').join(', ')
+    + (remembered ? '. ' + tr('schedule_off_remembered') : '') + (once ? '. ' + tr('chip_once_sr') : '')
+  return (
+    <div class="dchips" data-testid="dagchips">
+      <span class="sr">{sr}</span>
+      {time !== '' && <span class="tm" aria-hidden="true">{time}</span>}
+      {days.map(d => <span key={d} aria-hidden="true" class={'dchip' + (remembered ? ' off' : weekly && d === wd ? ' now' : '')}>{letters[d - 1]}</span>)}
+      {once && <span class="dchip once" aria-hidden="true">{tr('chip_once')}</span>}
+    </div>
+  )
 }
 
 /** Invulveld om een bestaande habit uit Habits te kiezen (geen dubbel exemplaar); resultaten onder het veld. */
