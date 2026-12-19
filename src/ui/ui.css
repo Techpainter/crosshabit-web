@@ -647,8 +647,14 @@ html.has-bg .onbg { color: var(--onbg-ink) !important; background: var(--onbg-sc
 html.has-bg .foldheader { flex: 0 1 auto; width: auto; background: transparent; padding-right: 12px; min-height: 40px; margin: 4px 0;
   filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
 /* 19 dec (Rik): met een foto zichtbaar een heel lichte blur achter kaarten en balken (alleen te zien als ze doorzichtig zijn) */
-html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, .archive-row, .tf44, .tabs, .bottombar, .agendarow, .addtask, .folderhead) {
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* 19 dec (versie 25): alles wat half doorzichtig is, maakt de foto erachter licht wazig (5 px); de tabs niet: daar zorgt de zachte overgang voor */
+html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, .archive-row, .tf, .tf44, .bottombar, .agendarow, .agendaday, .addtask, .folderhead,
+  .foldrow, .grip-count, .datepill, .fchip, .filterchip, [data-testid=persoon-kaart], .sheet) {
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+/* 19 dec (versie 25, optie C): bovenaan loopt de achtergrondkleur zacht over in de foto, achter datum en tabs, zonder rand of vlak */
+html.has-bg .frame { isolation: isolate; }
+html.has-bg .frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 200px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 100%); }
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
 /* fixes v3 (K11): de kop in de gewone kaartkleur; de mapkleur staat als smalle streep links (4.1) */

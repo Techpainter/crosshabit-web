@@ -118,6 +118,8 @@ export function cardVars(p: Pal, pct: number): JSX.CSSProperties {
   return {
     '--surface': alpha(p.surface, a), '--date-bg': alpha(p.dateBg, a), '--bar-bg': alpha(p.bg, a),
     '--seg-bg': alpha(p.dark ? '#333840' : '#F8F3EA', a),
+    // 19 dec (versie 25): ook de habitkaarten (met mapkleur), de kaarten bij personen en alles met --card-a doen mee
+    '--card-a': String(a), '--insp-card': alpha(p.dark ? '#16191D' : '#F0E8DB', a),
   } as unknown as JSX.CSSProperties
 }
 

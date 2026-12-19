@@ -30,7 +30,11 @@ export function palNow(): Pal {
 /** Pastelkleur (mapkleur) voor het actieve thema, of null. */
 export function pastel(hex: string | null | undefined, p: Pal = usePal()): string | null { return pastelCore(hex, p) }
 /** Achtergrond van een habitkaart: de kleur van zijn map, anders het gewone kaartvlak. */
-export function habitBg(h: Habit, p: Pal = usePal()): string { return pastelCore(AppStore.db.habitColor(h), p) ?? p.surface }
+export function habitBg(h: Habit, p: Pal = usePal()): string {
+  // 19 dec (versie 25): volgt de schuif "Kaarten en balkjes" (--card-a), net als de andere kaarten
+  const c = pastelCore(AppStore.db.habitColor(h), p)
+  return c == null ? 'var(--surface)' : `color-mix(in srgb, ${c} calc(var(--card-a, 1) * 100%), transparent)`
+}
 
 /** Kleur met doorzichtigheid: "#RRGGBB" + alpha → rgba(…). */
 export function alpha(hex: string, a: number): string {
