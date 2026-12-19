@@ -1191,5 +1191,7 @@
  "myself_todo_1": "1 tarea",
  "myself_todos_0": "{0} tareas",
  "and_join": " y ",
- "myself_line_0": "{0} hoy en Yo mismo"
+ "myself_line_0": "{0} hoy en Yo mismo",
+ "agenda_tap_0_1": "Cita de tu calendario, de {0} a {1}",
+ "agenda_tap_at_0": "Cita de tu calendario, a las {0}"
 }

@@ -14,7 +14,7 @@ import { HabitLinks } from '../core/links'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape,
+  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -111,6 +111,7 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
   }
   return (
     <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_short')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
+      onJump={h => { Ui.setPersonOpen(h.id, true); jumpTo(`[data-person="${h.id}"]`) }}
       hits={res.hits.map(h => ({ ...h, avatar: avatarUrl(h.name) }))} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
       onFocusChange={f => { onFocus(f); if (f) load() }}

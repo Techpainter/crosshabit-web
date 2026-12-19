@@ -10,7 +10,8 @@ import type { Db } from '../core/model'
 import { STD_HABITS } from '../core/content'
 import { tr } from '../core/i18n'
 import { capitalizeFirst, norm, search, type Candidate } from '../core/personsearch'
-import { FilterButton } from '../ui'
+import { FilterButton, jumpTo } from '../ui'
+import { NEW_FOLDER } from '../core/model'
 import { SearchAddBar } from './search-add'
 import { addHabitLine } from '../ui/importfield'
 
@@ -37,6 +38,7 @@ export function HabitSearchBar({ query, setQuery, icons }: { query: string; setQ
       hits={res.hits.map(c => ({ id: c.id, name: c.name, inList: c.atPerson }))} showAdd={res.showAdd} addRowLabel={t => tr('add_habit_0', t)}
       leading={<FilterButton tabKey="insp" />} icons={icons}
       onAdd={c => { const d = AppStore.dbRaw; const h = c.id.startsWith('std:') ? d.addToLibrary(c.name, c.id.slice(4)) : null; return h ? done(h.name(d.lang)) : null }}
+      onJump={c => { const d = AppStore.dbRaw; const h = d.habit(c.id); if (!h) return; const f = d.folder(h.folderId ?? NEW_FOLDER); if (f) f.expanded = true; Ui.commit(); jumpTo(`[data-habit="${h.id}"]`) }}
       importMode="habits"
       // fixes v3 (45): een getypte regel krijgt zijn tijd en dagen ("Lezen 21:00 ma-vr"), nooit overgeslagen
       onCreate={t => addHabitLine(capitalizeFirst(t))} />

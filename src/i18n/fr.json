@@ -1191,5 +1191,7 @@
  "myself_todo_1": "1 tâche",
  "myself_todos_0": "{0} tâches",
  "and_join": " et ",
- "myself_line_0": "{0} aujourd'hui sous Moi-même"
+ "myself_line_0": "{0} aujourd'hui sous Moi-même",
+ "agenda_tap_0_1": "Rendez-vous de ton agenda, de {0} à {1}",
+ "agenda_tap_at_0": "Rendez-vous de ton agenda, à {0}"
 }

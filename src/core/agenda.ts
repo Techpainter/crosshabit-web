@@ -11,11 +11,13 @@ export interface AgRule { f: 'D' | 'W' | 'M' | 'Y'; i: number; c?: number; u?: s
 /** Eén afspraak, met begin in de eigen tijdzone ([zone] '' = zwevend, de tijd van het toestel). */
 export interface AgEvent {
   uid: string; title: string; loc: string; allDay: boolean
+  /** 19 dec (versie 25): notities (DESCRIPTION), opgeschoond: zonder vergaderlinks, hoogstens twee regels. */
+  notes?: string
   date: string; hm: string; zone: string; dur: number
   rule: AgRule | null; ex: string[]
 }
 /** Afspraak op één dag, zoals Dag hem toont (tijden in de tijdzone van het toestel). */
-export interface AgItem { key: string; title: string; loc: string; allDay: boolean; start: string; end: string }
+export interface AgItem { key: string; title: string; loc: string; allDay: boolean; start: string; end: string; notes?: string }
 
 const DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
 const MAX_EVENTS = 3000
@@ -89,7 +91,7 @@ export function parseIcs(text: string): AgEvent[] {
         return [w.zone === 'UTC' && start.zone !== 'UTC' ? dayKey(epochOf(w.date, w.hm, 'UTC'), start.zone === '' ? localZone() : start.zone) : w.date]
       }))
       const rr = one('RRULE')
-      const ev: AgEvent = { uid, title: unescape(one('SUMMARY')?.value ?? ''), loc: unescape(one('LOCATION')?.value ?? ''), allDay: start.allDay,
+      const ev: AgEvent = { uid, title: unescape(one('SUMMARY')?.value ?? ''), loc: unescape(one('LOCATION')?.value ?? ''), notes: cleanNotes(unescape(one('DESCRIPTION')?.value ?? '')) || undefined, allDay: start.allDay,
         date: start.date, hm: start.hm, zone: start.zone, dur: Math.max(0, dur), rule: rr ? rule(rr.value, start.zone) : null, ex }
       const rid = one('RECURRENCE-ID')
       if (rid) { const w = when(rid.value, rid.params); if (w) overrides.push({ uid, date: w.zone === 'UTC' && start.zone !== 'UTC' ? dayKey(epochOf(w.date, w.hm, 'UTC'), start.zone === '' ? localZone() : start.zone) : w.date, ev: cancelled ? null : { ...ev, rule: null } }); continue }
@@ -150,7 +152,7 @@ export function itemsOn(events: readonly AgEvent[], date: string, zone: string =
     if (ev.allDay) {
       const span = Math.max(1, Math.round(ev.dur / 1440))
       for (let back = 0; back < Math.min(span, 60); back++) {
-        if (occursOn(ev, addDaysKey(date, -back))) { all.push({ key: `${ev.uid}|${date}|d`, title: ev.title, loc: ev.loc, allDay: true, start: '', end: '' }); break }
+        if (occursOn(ev, addDaysKey(date, -back))) { all.push({ key: `${ev.uid}|${date}|d`, title: ev.title, loc: ev.loc, notes: ev.notes, allDay: true, start: '', end: '' }); break }
       }
       continue
     }
@@ -158,7 +160,7 @@ export function itemsOn(events: readonly AgEvent[], date: string, zone: string =
       if (!occursOn(ev, k)) continue
       const s = epochOf(k, ev.hm, ev.zone === '' ? zone : ev.zone); if (dayKey(s, zone) !== date) continue
       const e = s + ev.dur * 60000
-      timed.push({ key: `${ev.uid}|${k}|${ev.hm}`, title: ev.title, loc: ev.loc, allDay: false, start: hmOf(s, zone), end: ev.dur > 0 && dayKey(e, zone) === date ? hmOf(e, zone) : '' })
+      timed.push({ key: `${ev.uid}|${k}|${ev.hm}`, title: ev.title, loc: ev.loc, notes: ev.notes, allDay: false, start: hmOf(s, zone), end: ev.dur > 0 && dayKey(e, zone) === date ? hmOf(e, zone) : '' })
     }
   }
   return [...all, ...timed.sort((a, b) => a.start.localeCompare(b.start))]
@@ -169,4 +171,15 @@ export function keepRelevant(events: readonly AgEvent[], today: string): AgEvent
   const from = addDaysKey(today, -60)
   return events.filter(ev => ev.rule == null ? addDaysKey(ev.date, Math.ceil(ev.dur / 1440)) >= from : ev.rule.u == null || ev.rule.u >= from)
     .slice(0, MAX_EVENTS)
+}
+
+/**
+ * 19 dec (versie 25): notities van een afspraak voor de melding: regels met links of vergaderteksten (Teams, Zoom, Meet, inbellen) vallen weg,
+ * lege regels ook; hoogstens twee regels en 160 tekens. Leeg = geen notities.
+ */
+export function cleanNotes(raw: string): string {
+  const junk = /(https?:\/\/|www\.|teams\.microsoft|zoom\.us|meet\.google|microsoft teams|join (the )?meeting|deelnemen aan|meeting id|vergadering-id|passcode|wachtwoord:|dial[- ]in|inbellen|^[-_=*~]{3,}$)/i
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '' && !junk.test(l))
+  const out = lines.slice(0, 2).join('\n')
+  return out.length > 160 ? out.slice(0, 159).trimEnd() + '…' : out
 }

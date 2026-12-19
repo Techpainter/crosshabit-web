@@ -1033,3 +1033,9 @@ html.has-bg body { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .libtoggle.writing .ck, .libtoggle.writing .badge { animation: none; } }
 .myself-line { display: block; width: 100%; margin-top: 14px; padding: 8px; border: 0; background: transparent; color: var(--acc); font: inherit; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
 html.has-bg .myself-line { filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
+.taskdeadline { display: inline-flex; align-items: center; gap: 3px; }
+.taskdeadline .flag { flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 19 dec (versie 25): na "al in je lijst" licht de habit of persoon even op */
+.flash { animation: flash-ring 1500ms ease-out; }
+@keyframes flash-ring { 0%, 40% { box-shadow: 0 0 0 3px var(--acc); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 3px solid var(--acc); } }

@@ -153,7 +153,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const rowHandle = grip.handle
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
-      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart">
+      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}>
       {grip.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>

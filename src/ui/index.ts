@@ -14,7 +14,7 @@ export * from './spotlight'
 export * from './daypick'
 export {
   scroller, viewportRect, safeTop, scrollToTop, scrollByPx, scrollElementToTop, bringIntoView, focusScroll, lockScroll,
-  Gesture, swallowNextClick, SLOP, LONG_PRESS_MS, Feedback, DeviceHints, pickTime, pickDate,
+  Gesture, swallowNextClick, SLOP, LONG_PRESS_MS, Feedback, DeviceHints, pickTime, pickDate, jumpTo,
 } from './dom'
 export * from './webtext'
 export * from './addbar'

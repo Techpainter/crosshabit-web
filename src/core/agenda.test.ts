@@ -46,3 +46,12 @@ describe('agenda (.ics) alleen lezen', () => {
     expect(keepRelevant(e, '2026-12-19')).toEqual([])
   })
 })
+
+describe('notities (versie 25)', () => {
+  it('haalt vergaderlinks weg en houdt hoogstens twee regels', async () => {
+    const { cleanNotes } = await import('./agenda')
+    expect(cleanNotes('Neem de offerte mee.\nParkeren achter het station.\nDerde regel')).toBe('Neem de offerte mee.\nParkeren achter het station.')
+    expect(cleanNotes('Join the meeting: https://teams.microsoft.com/l/abc\nMeeting ID: 123\nAgenda: begroting')).toBe('Agenda: begroting')
+    expect(cleanNotes('')).toBe('')
+  })
+})

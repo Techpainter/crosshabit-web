@@ -22,12 +22,14 @@ function Name({ name, query }: { name: string; query: string }) {
 }
 
 /** [onAdd]/[onCreate] geven de naam terug die is toegevoegd, of null (niets toegevoegd, bijv. een dubbele naam). */
-export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode, hint }: {
+export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode, hint, onJump }: {
   query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
   onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
   variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words'
   /** 19 dec (Jobs wens): kleine uitleg bovenaan de zoeklijst, alleen terwijl je typt. */
   hint?: string
+  /** 19 dec (versie 25): "al in je lijst" aantikken springt naar die habit of persoon. */
+  onJump?: (h: AddHit) => void
   /** fixes v3 (45): meerregelig plakken (gewoonten of personen). */
   importMode?: ImportMode }) {
   // 19 dec (Rik): hoogstens 3 resultaten, in Habits en in Inspiratie
@@ -56,7 +58,10 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
     if (name == null) { setLive(tr('already_in_list')); input.current?.focus(); return }
     Feedback.haptic(); setQuery(''); setLive(tr('0_added', name)); input.current?.focus()
   }
-  const add = (h: AddHit) => { if (h.inList) { setLive(tr('already_in_list')); return } after(onAdd(h)) }
+  const add = (h: AddHit) => {
+    if (h.inList) { if (onJump) { setQuery(''); input.current?.blur(); onJump(h) } else setLive(tr('already_in_list')); return }
+    after(onAdd(h))
+  }
   const create = () => after(onCreate(q))
   const onEnter = () => {
     if (multi && importMode != null) {

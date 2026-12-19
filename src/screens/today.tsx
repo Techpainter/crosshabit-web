@@ -769,7 +769,9 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
 function AgendaRow({ item }: { item: AgItem }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   const range = item.end !== '' ? `${item.start} – ${item.end}` : item.start
-  const info = () => void Ui.toast([range, item.loc].filter(x => x !== '').join(' · '))
+  // 19 dec (versie 25): tik = de notities van de afspraak, of anders "Afspraak uit je agenda, 16:00 tot 17:00"
+  const info = () => void Ui.toast(item.notes != null && item.notes !== '' ? item.notes
+    : item.end !== '' ? tr('agenda_tap_0_1', item.start, item.end) : tr('agenda_tap_at_0', item.start))
   return (
     <button type="button" class="agendarow" data-testid="agenda-afspraak" aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
@@ -787,7 +789,7 @@ function AgendaRow({ item }: { item: AgItem }) {
 function AgendaAllDay({ item }: { item: AgItem }) {
   return (
     <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
-      onClick={() => { if (item.loc) void Ui.toast(item.loc) }}>
+      onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
       <span class="agendaday-name">{item.title}</span>
       <span class="agendaday-all">{tr('agenda_all_day')}</span>

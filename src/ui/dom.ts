@@ -245,3 +245,14 @@ export function pickTime(initial: string | null | undefined, onPick: (hm: string
 export function pickDate(initial: string, onPick: (key: string) => void, anchor?: Element | null): void {
   pickerFallback.ask?.({ kind: 'date', value: initial, onPick, anchor: anchor?.getBoundingClientRect() ?? null })
 }
+
+/** 19 dec (versie 25): naar een element springen (na het tekenen) en het even laten oplichten. */
+export function jumpTo(selector: string): void {
+  setTimeout(() => {
+    const el = document.querySelector<HTMLElement>(selector); if (!el) return
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
+    setTimeout(() => el.classList.remove('flash'), 1600)
+  }, 80)
+}

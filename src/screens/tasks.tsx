@@ -164,7 +164,9 @@ export function TaskDeadline({ task }: { task: Task }) {
   if (task.deadline == null) return null
   const now = today(); const lang = AppStore.db.lang; const late = !task.done && task.deadline < now
   return <span class={'taskdeadline' + (late ? ' late' : '')} data-testid="taak-deadline-label"
-    aria-label={tr(late ? 'deadline_passed_0' : 'deadline_0', Days.spoken(task.deadline, lang))} role="img">{Days.short(task.deadline, now, lang)}</span>
+    aria-label={tr(late ? 'deadline_passed_0' : 'deadline_0', Days.spoken(task.deadline, lang))} role="img">
+    {/* 19 dec (versie 25): een vlagje ervoor, zodat het niet leest als de datum van de to-do zelf */}
+    <svg class="flag" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 21V4M6 4h10l-2 4 2 4H6" /></svg>{Days.short(task.deadline, now, lang)}</span>
 }
 
 /** 19 dec (Jobs wens): klokje met plus bij een to-do zonder tijd; een tijd kiezen zet hem tussen de geplande habits. */

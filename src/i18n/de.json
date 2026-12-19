@@ -1094,7 +1094,7 @@
  "task_day": "Tag",
  "task_day_past": "Wähle heute oder einen späteren Tag.",
  "tasks_archive": "Archiv",
- "tasks_title": "Aufgaben",
+ "tasks_title": "To-dos",
  "test_sound": "Ton testen",
  "that_category_already_exists": "Diese Kategorie gibt es schon.",
  "that_folder_already_exists_or_is": "Diesen Ordner gibt es schon (oder er heißt \"Unsortiert\").",
@@ -1191,5 +1191,7 @@
  "myself_todo_1": "1 To-do",
  "myself_todos_0": "{0} To-dos",
  "and_join": " und ",
- "myself_line_0": "{0} heute bei Ich selbst"
+ "myself_line_0": "{0} heute bei Ich selbst",
+ "agenda_tap_0_1": "Termin aus deinem Kalender, {0} bis {1}",
+ "agenda_tap_at_0": "Termin aus deinem Kalender, um {0}"
 }
