@@ -1224,6 +1224,30 @@ export class Db {
     const h = this.habit(id); if (!h) return
     h.timeDays = Object.fromEntries(Object.entries(td).filter(([t, v]) => h.times.includes(t) && v.length > 0).map(([t, v]) => [t, [...v].sort((a, b) => a - b)]))
   }
+  /** 19 dec (versie 25): dag van één tijd aan of uit. Leeg kan niet; een nieuwe dag komt ook bij de habit (en maakt hem actief). */
+  toggleTimeDay(id: string, t: string, d: number, date: string): void {
+    const h = this.habit(id); if (!h || !h.times.includes(t)) return
+    const base = this.formDays(h)
+    const cur = new Set(h.timeDays[t]?.length ? h.timeDays[t] : [...base])
+    if (cur.has(d)) cur.delete(d); else cur.add(d)
+    if (cur.size === 0) return
+    if (!base.has(d) && cur.has(d)) this.setSchedule(id, true, new Set([...base, d]), date)
+    const all = this.formDays(h)
+    const next = [...cur].filter(x => all.has(x)).sort((a, b) => a - b)
+    if (next.length === all.size) delete h.timeDays[t]; else h.timeDays[t] = next
+  }
+  /** Een tijd wijzigen (eigen dagen gaan mee). Bestaat de nieuwe tijd al, dan gebeurt er niets. */
+  renameTime(id: string, from: string, to: string): boolean {
+    const h = this.habit(id); if (!h || !h.times.includes(from) || h.times.includes(to)) return false
+    h.times = normTimes(h.times.map(x => x === from ? to : x))
+    if (h.timeDays[from]) { h.timeDays[to] = h.timeDays[from]; delete h.timeDays[from] }
+    return true
+  }
+  /** Een tijd weghalen (met zijn eigen dagen). */
+  removeTime(id: string, t: string): void {
+    const h = this.habit(id); if (!h) return
+    h.times = h.times.filter(x => x !== t); delete h.timeDays[t]
+  }
   /** Tijden die op [date] gelden (19 dec: per tijd kunnen eigen dagen gelden). */
   timesOn(h: Habit, date: string): string[] { const wd = this.weekday(date); return h.times.filter(t => this.timeOnDay(h, t, wd)) }
   /** Geldt tijd [t] op weekdag [wd]? Zonder eigen dagen: op alle dagen van de habit. */

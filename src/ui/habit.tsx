@@ -130,9 +130,9 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   subline?: string | null; trailing?: ComponentChildren; style?: JSX.CSSProperties }) {
   const db = AppStore.db; const name = h.name(db.lang); const now = today()
   const marked = db.inAgenda(h, now)
-  const times = db.timesOn(h, now)
-  // 19 dec (Rik): geen "Vandaag" meer; alleen de tijd (verticaal in het midden), en "Eenmalig" als hij vandaag eenmalig erbij staat
-  const status = db.onceAdded(h, now) ? tr('chip_once') : null
+  // 19 dec (Rik): rechts alleen de tijden: de eerste twee en "+2" als er meer zijn; geen "Vandaag" of "Eenmalig"
+  const times = [...h.times].sort()
+  const [sel, setSel] = useState<string | null>(null)
   const [open, setOpen] = useState(DaysOpen.all.value)
   const stamp = DaysOpen.stamp.value
   const first = useRef(true)
@@ -164,16 +164,18 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <span class="hc-title">{name}</span>
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
       </div>
-      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times.join(', ')}</span>}{status != null && <span class="st">{status}</span>}</div>
+      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times.slice(0, 2).join(', ')}{times.length > 2 && <span class="hc-more">{' +' + (times.length - 2)}</span>}</span>}</div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
-        onPointerDown={stop} onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
+        onPointerDown={stop} onClick={e => { e.stopPropagation(); setSel(null); setOpen(o => !o) }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <div class="hc-agenda">{trailing}</div>
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
-        <div class="hc-inner">
+        <div class="hc-inner" onPointerDown={stop} onClick={e => { if (sel != null && !(e.target as Element).closest('.hc-time, .wkbtns, .hc-addtime')) setSel(null) }}>
           {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
-          {open && <WeekButtons h={h} />}
+          {open && <TimeChips h={h} sel={sel} setSel={setSel} />}
+          {open && <div class="hc-lbl">{sel != null ? tr('days_for_time_0', sel) : tr('weekdays')}</div>}
+          {open && <WeekButtons h={h} time={sel} />}
         </div>
       </div>
     </div>
@@ -182,22 +184,68 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
 }
 
 /**
+ * 19 dec (versie 25): de tijden in een open habitkaart als knopjes met een plus. Eerste tik: gekozen (rand en ✕), de dagbalk toont de dagen
+ * van alleen die tijd. Nog een tik: de tijd wijzigen. ✕: weghalen (met Ongedaan). Plus: een nieuwe tijd, meteen gekozen.
+ */
+function TimeChips({ h, sel, setSel }: { h: Habit; sel: string | null; setSel: (t: string | null) => void }) {
+  const db = AppStore.db; const times = [...h.times].sort(); const lang = db.lang; const letters = dayLetters(lang)
+  // dagen kort: drie of meer op een rij als "Ma–Vr", de rest los ("Ma–Vr Zo")
+  const short = (ds: readonly number[]) => {
+    const a = [...ds].sort((x, y) => x - y); const out: string[] = []
+    for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++
+      if (j - i >= 2) out.push(letters[a[i] - 1] + '–' + letters[a[j] - 1]); else for (let k = i; k <= j; k++) out.push(letters[a[k] - 1])
+      i = j + 1 }
+    return out.join(' ')
+  }
+  const tapTime = (t: string) => {
+    if (sel !== t) { setSel(t); return }
+    pickTime(t, nv => { if (nv === t) return; if (AppStore.dbRaw.renameTime(h.id, t, nv)) { setSel(nv); Ui.commit() } else void Ui.toast(webText('time_exists', nv)) })
+  }
+  const remove = (t: string) => {
+    const d = AppStore.dbRaw; const before = { times: [...h.times], td: { ...h.timeDays } }
+    d.removeTime(h.id, t); setSel(null); Ui.commit()
+    void Ui.toast(tr('time_removed_0', t), tr('habit_undo')).then(undo => { if (undo) { const x = AppStore.dbRaw.habit(h.id); if (x) { x.times = before.times; x.timeDays = before.td; Ui.commit() } } })
+  }
+  const add = () => pickTime(suggestNextTime(h.times), nv => {
+    if (h.times.includes(nv)) { void Ui.toast(webText('time_exists', nv)); return }
+    AppStore.dbRaw.addTime(h.id, nv); setSel(nv); Ui.commit()
+  })
+  return (
+    <>
+      <div class="hc-lbl">{tr('times')}</div>
+      <div class="hc-times" data-testid="habit-tijden">
+        {times.map(t => (
+          <span key={t} class={'hc-time' + (sel === t ? ' sel' : '')}>
+            <button type="button" class="hc-tb" aria-pressed={sel === t} aria-label={sel === t ? tr('change_time_0', t) : tr('days_for_time_0', t)}
+              data-testid={'tijdknop-' + t} onClick={e => { e.stopPropagation(); tapTime(t) }}>
+              {t}{h.timeDays[t]?.length ? <i>{short(h.timeDays[t])}</i> : null}
+            </button>
+            {sel === t && <button type="button" class="hc-tx" aria-label={tr('remove_time_0', t)} data-testid="tijd-weg" onClick={e => { e.stopPropagation(); remove(t) }}>✕</button>}
+          </span>
+        ))}
+        <button type="button" class="hc-addtime" aria-label={tr('add_time')} data-testid="tijd-erbij" onClick={e => { e.stopPropagation(); add() }}>+</button>
+      </div>
+    </>
+  )
+}
+
+/**
  * 19 dec (Jobs specificatie): zeven tikbare dagknoppen en Once op de habitkaart. Grijs = niet gekozen, blauw = gekozen (schema uit),
  * groen = in de agenda. Ze bewerken hetzelfde schema als Habit bewerken. Once staat er alleen als vandaag geen gekozen dag is en verandert
  * het schema nooit. [person]: habit bij een persoon in Inspiratie; groen als Leef als voor die persoon aan staat, geen Once.
  */
-export function WeekButtons({ h, person }: { h: Habit; person?: { live: boolean } }) {
+export function WeekButtons({ h, person, time = null }: { h: Habit; person?: { live: boolean }; time?: string | null }) {
   const db = AppStore.db; const now = today(); const wd = db.weekday(now); const lang = db.lang; const letters = dayLetters(lang)
   const long = (d: number) => { try { return new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, d))) } catch { return letters[d - 1] } }
-  const picked = person != null ? h.days : db.formDays(h)
+  const picked = person != null ? h.days : time != null && h.timeDays[time]?.length ? new Set(h.timeDays[time]) : db.formDays(h)
   const green = person != null ? person.live : db.schedOn(h)
   const stop = (e: Event) => e.stopPropagation()
   const tapDay = (d: number) => {
     const x = AppStore.dbRaw
-    if (person != null) x.togglePersonDay(h.id, d); else x.toggleDay(h.id, d, now)
+    if (person != null) x.togglePersonDay(h.id, d); else if (time != null) x.toggleTimeDay(h.id, time, d, now); else x.toggleDay(h.id, d, now)
     Ui.commit(); Feedback.haptic()
   }
-  const showOnce = person == null && !picked.has(wd)
+  const showOnce = person == null && time == null && !picked.has(wd)
   const onceOn = showOnce && db.onceAdded(h, now)
   const oncePick = showOnce && !onceOn && OncePick.has(h.id, now)
   const tapOnce = () => {

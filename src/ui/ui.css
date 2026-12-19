@@ -347,7 +347,7 @@ svg { display: block; }
 .wk.once::after { inset: -8px -4px; }
 .wk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; z-index: 2; }
 /* 19 dec (versie 25): habitkaart in Habits */
-.hcard { display: grid !important; grid-template-columns: 22px minmax(0, 1fr) auto 28px 48px; column-gap: 12px; align-items: center;
+.hcard { display: grid !important; grid-template-columns: 22px minmax(0, 1fr) auto 24px 48px; column-gap: 8px; align-items: center;
   padding: 8px 6px 8px 12px !important; border-radius: 16px; border: 3px solid transparent; }
 .hcard.marked { border-color: var(--plan-green); }
 .hcard .rowicon { width: 22px; min-width: 22px; font-size: 18px; line-height: 22px; margin: 0; text-align: center; }
@@ -356,7 +356,7 @@ svg { display: block; }
 .hc-sub { font-size: 12px; line-height: 16px; color: var(--muted); }
 .hc-right { text-align: right; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; justify-content: center; align-self: center; }
 .hc-right .st { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--plan-green); }
-.hc-chev { position: relative; width: 28px; height: 28px; margin: 0 -6px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+.hc-chev { position: relative; width: 24px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
   display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hc-chev::after { content: ''; position: absolute; inset: -8px -4px; }
 .hc-chev svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
@@ -367,6 +367,20 @@ svg { display: block; }
 .hc-drawer { grid-column: 2 / 6; overflow: hidden; }
 .hc-inner { padding-top: 2px; }
 .hc-goal { font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
+.hc-more { color: var(--acc); font-weight: 600; font-size: 13px; }
+.hc-lbl { font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+.hc-times { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hc-time { display: inline-flex; align-items: center; border: 1px solid var(--wk-grey-line); border-radius: 16px; background: var(--wk-grey); }
+.hc-time.sel { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.hc-tb { position: relative; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; padding: 5px 11px; min-height: 30px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hc-tb::after { content: ''; position: absolute; inset: -7px -2px; }
+.hc-tb i { font-style: normal; font-weight: 500; font-size: 11px; color: var(--muted); margin-left: 5px; }
+.hc-time.sel .hc-tb { padding-right: 4px; }
+.hc-tx { position: relative; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 9px 5px 2px; min-height: 30px; cursor: pointer; }
+.hc-tx::after { content: ''; position: absolute; inset: -7px -4px; }
+.hc-addtime { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--ink); font-size: 18px; line-height: 30px; padding: 0; cursor: pointer; }
+.hc-addtime::after { content: ''; position: absolute; inset: -7px; }
+.hcard .wkbtns { margin-top: 0; }
 .daysall.on { background: color-mix(in srgb, var(--acc) 22%, transparent); border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .hc-chev svg { transition: none; } }
 .rowtime { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }

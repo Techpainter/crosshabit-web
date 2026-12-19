@@ -75,3 +75,17 @@ describe('tijden per dag (versie 25)', () => {
     expect(back.habit(h.id)!.timeDays).toEqual({ '07:00': [1, 2, 3, 4, 5], '09:00': [6, 7] })
   })
 })
+
+describe('tijdknopjes in de kaart (versie 25)', () => {
+  it('dagen per tijd tikken, tijd wijzigen en weghalen', () => {
+    const d = Db.seeded('en'); const h = d.createHabit('Deken', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.addTime(h.id, '08:30'); d.addTime(h.id, '21:30'); d.setSchedule(h.id, true, new Set([1, 2, 3, 4, 5, 6, 7]), SAT)
+    d.toggleTimeDay(h.id, '21:30', 6, SAT); d.toggleTimeDay(h.id, '21:30', 7, SAT)
+    expect(h.timeDays['21:30']).toEqual([1, 2, 3, 4, 5]); expect(d.timesOn(h, SAT)).toEqual(['08:30'])
+    d.toggleTimeDay(h.id, '21:30', 6, SAT); d.toggleTimeDay(h.id, '21:30', 7, SAT)
+    expect(h.timeDays['21:30']).toBeUndefined()                         // weer alle dagen = geen eigen dagen
+    d.toggleTimeDay(h.id, '21:30', 1, SAT); expect(d.renameTime(h.id, '21:30', '22:00')).toBe(true)
+    expect(h.timeDays['22:00']).toEqual([2, 3, 4, 5, 6, 7]); expect(d.renameTime(h.id, '22:00', '08:30')).toBe(false)
+    d.removeTime(h.id, '22:00'); expect(h.times).toEqual(['08:30']); expect(h.timeDays).toEqual({})
+  })
+})
