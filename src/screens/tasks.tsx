@@ -46,7 +46,7 @@ export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row,
           <div style={{ paddingBottom: 6 }}>
             <SwipeCard onEdit={() => { Ui.taskEdit = task.id }} onDelete={() => deleteTask(task)} deleteLabel={tr('delete_to_do_0', task.text)}>
               <CheckCard name={task.text} done={task.done} canCheck={canCheck} style="task" onNameClick={() => { Ui.taskEdit = task.id }} nameLabel={tr('edit')}
-                onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={d => onToggled(task, d)} middle={task.dueTime == null ? <TaskClock task={task} /> : <TaskTime task={task} />} />
+                onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={d => onToggled(task, d)} middle={<><TaskDeadline task={task} />{task.dueTime == null ? <TaskClock task={task} /> : <TaskTime task={task} />}</>} />
             </SwipeCard>
             {task.dueTime == null && loose.indexOf(task) > 0 && <button type="button" class="sr" onClick={() => move(task, loose.indexOf(task) - 1)}>{tr('move_up') + ': ' + task.text}</button>}
             {task.dueTime == null && loose.indexOf(task) < loose.length - 1 && <button type="button" class="sr" onClick={() => move(task, loose.indexOf(task) + 1)}>{tr('move_down') + ': ' + task.text}</button>}
@@ -101,14 +101,15 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
   // 5.8: optionele tijd en de dag (vandaag of later); bij bewerken de huidige waarden
   const [time, setTime] = useState<string | null>(task?.dueTime ?? null)
   const [day, setDay] = useState<string>(task?.day ?? (date >= now ? date : now))
+  const [deadline, setDeadline] = useState<string | null>(task?.deadline ?? null)
   const d = DayTokens.of(db.settings.dayView)
   const btns = useRef<HTMLDivElement>(null)
   const showBtns = () => setTimeout(() => { if (btns.current?.isConnected) bringIntoView(btns.current, 16) }, 80)
   const save = () => {
     const problem = AppStore.dbRaw.taskProblem(text, task?.id ?? null, day)
     if (problem != null) { setError(taskProblemText(problem)); return }
-    if (task == null) AppStore.dbRaw.addTask(text, day, time)
-    else { AppStore.dbRaw.editTask(task.id, text); AppStore.dbRaw.setTaskTime(task.id, time); if (task.active) AppStore.dbRaw.setTaskDay(task.id, day, now) }
+    if (task == null) { const t = AppStore.dbRaw.addTask(text, day, time); if (t) AppStore.dbRaw.setTaskDeadline(t.id, deadline) }
+    else { AppStore.dbRaw.editTask(task.id, text); AppStore.dbRaw.setTaskTime(task.id, time); AppStore.dbRaw.setTaskDeadline(task.id, deadline); if (task.active) AppStore.dbRaw.setTaskDay(task.id, day, now) }
     Ui.taskEdit = null; Ui.commit()
     // briefing 5: gepland voor een andere dag: melding met de datum en "Bekijk" (zet Dag op die dag); minstens 4 s
     if (day !== date) void Ui.toast(tr('todo_planned_for', Days.longLabel(day, now, lang)), tr('todo_view'), TODO_TOAST_MS).then(acted => { if (acted) { Ui.day = day; Ui.commit() } })
@@ -134,6 +135,13 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
               onClick={e => pickDate(day, k => { if (k < now) Ui.fb = tr('task_day_past'); else { setDay(k); showBtns() } }, e.currentTarget as Element)}>{Days.label(day, now, lang)}</button>
           </div>
         )}
+        {/* 19 dec (Jobs wens): deadline naast Tijd en Dag */}
+        <div class="row">
+          <span style={{ fontSize: 14, paddingRight: 6 }}>{tr('task_deadline')}</span>
+          <button type="button" class="timefield" data-testid="taak-deadline" aria-label={tr('task_deadline') + ' ' + (deadline != null ? Days.spoken(deadline, lang) : tr('none')) + tr('choose_date_2')}
+            onClick={e => pickDate(deadline ?? day, k => { setDeadline(k); showBtns() }, e.currentTarget as Element)}>{deadline != null ? Days.short(deadline, now, lang) : '--'}</button>
+          {deadline != null && <button type="button" class="iconbtn" aria-label={tr('remove_deadline')} onClick={() => setDeadline(null)} style={{ width: 36, height: 44, color: 'var(--muted)' }}>✕</button>}
+        </div>
       </div>
       {/* U9: Annuleren links, Opslaan rechts; B8: na het kiezen van tijd of dag schuift deze rij in beeld */}
       <div ref={btns} class="row" style={{ paddingTop: 6, gap: 8 }} data-testid="taak-knoppen">
@@ -142,6 +150,14 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
       </div>
     </div>
   )
+}
+
+/** 19 dec (Jobs wens): deadline klein links van het afvinkrondje; voorbij en nog niet af = rood. */
+export function TaskDeadline({ task }: { task: Task }) {
+  if (task.deadline == null) return null
+  const now = today(); const lang = AppStore.db.lang; const late = !task.done && task.deadline < now
+  return <span class={'taskdeadline' + (late ? ' late' : '')} data-testid="taak-deadline-label"
+    aria-label={tr(late ? 'deadline_passed_0' : 'deadline_0', Days.spoken(task.deadline, lang))} role="img">{Days.short(task.deadline, now, lang)}</span>
 }
 
 /** 19 dec (Jobs wens): klokje met plus bij een to-do zonder tijd; een tijd kiezen zet hem tussen de geplande habits. */

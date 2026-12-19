@@ -395,6 +395,8 @@ export const DayFonts = {
 export class Task {
   readonly id: string; text: string; done: boolean; status: string; day: string; seq: number
   dueTime: string | null; doneOn: string | null
+  /** 19 dec (Jobs wens): de dag waarop de to-do af moet zijn ("yyyy-MM-dd") of null. */
+  deadline: string | null = null
   /** Briefing 13: elke afronding als datum (oplopend, uniek), zoals afvinkingen bij habits. Terugzetten voegt er een toe. */
   completions: string[]
   constructor(id: string, text: string, done: boolean = false, status: string = 'active', day: string = '', seq: number = 0,
@@ -909,6 +911,12 @@ export class Db {
     t.text = this.cleanTask(text); return true
   }
   /** 5.8: tijd zetten of wissen (null). Alleen geldige "HH:mm". */
+  /** 19 dec (Jobs wens): deadline van een to-do (null = geen). */
+  setTaskDeadline(id: string, deadline: string | null): boolean {
+    const t = this.task(id); if (!t) return false
+    if (deadline != null && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false
+    t.deadline = deadline; return true
+  }
   setTaskTime(id: string, time: string | null): boolean {
     const t = this.task(id); if (!t) return false
     if (time != null && !validHm(time)) return false

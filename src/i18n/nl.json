@@ -1153,5 +1153,9 @@
  "resume_folder_0": "Map {0} weer aanzetten",
  "swipe_remove": "Verwijderen",
  "now_0": "Nu {0}",
- "chip_todo": "To-do"
+ "chip_todo": "To-do",
+ "task_deadline": "Deadline",
+ "deadline_0": "Deadline {0}",
+ "deadline_passed_0": "Deadline voorbij: {0}",
+ "remove_deadline": "Deadline weghalen"
 }

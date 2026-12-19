@@ -22,7 +22,7 @@ import type { DragHandle } from '../ui'
 import { installTouchGuard } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 import { CheckCard, useTodayCss } from './today-card'
-import { TasksSection, reopenTaskNow } from './tasks'
+import { TasksSection, TaskDeadline, reopenTaskNow } from './tasks'
 import { TODAY_TOAST_MS } from './habits-edit'
 
 export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
@@ -724,6 +724,7 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
   const now = today()
   const time = (
     <>
+      <TaskDeadline task={task} />
       <span class="rowchip" aria-hidden="true">{tr('chip_todo')}</span>
       <button type="button" class="dtime" aria-label={tr('change_time_0', task.dueTime ?? '')}
         onClick={() => pickTime(task.dueTime, tm => { AppStore.dbRaw.setTaskTime(task.id, tm); Ui.commit() })}>

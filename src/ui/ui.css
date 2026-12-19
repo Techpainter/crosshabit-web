@@ -906,3 +906,7 @@ html.has-bg body { background: transparent; }
 
 /* 19 dec (Jobs wens): chip To-do of Agenda in Gepland, even breed zodat ze recht onder elkaar staan */
 .rowchip { flex: 0 0 auto; width: 44px; box-sizing: border-box; margin: 0 8px 0 6px; padding: 1px 0; border-radius: 999px; text-align: center; background: var(--chip-bg); color: var(--chip-text); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+
+/* 19 dec (Jobs wens): deadline van een to-do, klein links van het rondje; te laat = rood */
+.taskdeadline { flex: 0 0 auto; margin: 0 4px 0 6px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.taskdeadline.late { color: var(--remove); font-weight: 700; }

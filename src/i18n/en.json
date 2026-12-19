@@ -1153,5 +1153,9 @@
  "resume_folder_0": "Resume folder {0}",
  "swipe_remove": "Remove",
  "now_0": "Now {0}",
- "chip_todo": "To-do"
+ "chip_todo": "To-do",
+ "task_deadline": "Deadline",
+ "deadline_0": "Deadline {0}",
+ "deadline_passed_0": "Deadline passed: {0}",
+ "remove_deadline": "Remove deadline"
 }

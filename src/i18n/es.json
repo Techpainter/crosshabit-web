@@ -1153,5 +1153,9 @@
  "resume_folder_0": "Reanudar la carpeta {0}",
  "swipe_remove": "Quitar",
  "now_0": "Ahora {0}",
- "chip_todo": "Tarea"
+ "chip_todo": "Tarea",
+ "task_deadline": "Fecha límite",
+ "deadline_0": "Fecha límite {0}",
+ "deadline_passed_0": "Fecha límite pasada: {0}",
+ "remove_deadline": "Quitar fecha límite"
 }

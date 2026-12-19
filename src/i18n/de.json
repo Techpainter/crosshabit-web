@@ -1153,5 +1153,9 @@
  "resume_folder_0": "Ordner {0} fortsetzen",
  "swipe_remove": "Entfernen",
  "now_0": "Jetzt {0}",
- "chip_todo": "To-do"
+ "chip_todo": "To-do",
+ "task_deadline": "Frist",
+ "deadline_0": "Frist {0}",
+ "deadline_passed_0": "Frist abgelaufen: {0}",
+ "remove_deadline": "Frist entfernen"
 }

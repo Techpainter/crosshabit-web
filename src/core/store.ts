@@ -126,7 +126,7 @@ export const Json = {
       // 4.0: taken (actief en archief) in één lijst; de volgorde is de volgorde van de actieve taken
       // 5.8: dueTime en doneOn alleen als ze gezet zijn (oudere versies negeren onbekende sleutels)
       tasks: d.tasks.map(t => ({ id: t.id, text: t.text, done: t.done, status: t.status, day: t.day, seq: t.seq,
-        ...(t.dueTime != null ? { dueTime: t.dueTime } : {}), ...(t.doneOn != null ? { doneOn: t.doneOn } : {}),
+        ...(t.dueTime != null ? { dueTime: t.dueTime } : {}), ...(t.doneOn != null ? { doneOn: t.doneOn } : {}), ...(t.deadline != null ? { deadline: t.deadline } : {}),
         // briefing 13: alle afrondingen per dag, alleen als ze afwijken van wat uit done/doneOn/day volgt (dan blijft een oude
         // export ongewijzigd en negeren oudere versies de sleutel)
         ...(t.completions.join() !== defaultCompletions(t).join() ? { completions: [...t.completions] } : {}) })),
@@ -231,8 +231,10 @@ export const Json = {
       const due = str(t, 'dueTime'); const doneOn = str(t, 'doneOn'); const done = optBoolean(t, 'done')
       const comp = optArray(t, 'completions')
       const completions = comp == null ? null : comp.map(x => toStr(x)).filter(x => KEY_RE.test(x)).slice(0, 5000)
-      d.tasks.push(new Task(id, text, done, 'active', day, optLong(t, 'seq'),
-        due != null && validHm(due) ? due : null, done && doneOn != null && KEY_RE.test(doneOn) ? doneOn : null, completions))
+      const nt = new Task(id, text, done, 'active', day, optLong(t, 'seq'),
+        due != null && validHm(due) ? due : null, done && doneOn != null && KEY_RE.test(doneOn) ? doneOn : null, completions)
+      const dl = str(t, 'deadline'); if (dl != null && KEY_RE.test(dl)) nt.deadline = dl      // 19 dec: deadline (oudere versies negeren hem)
+      d.tasks.push(nt)
     }
     const m = optObject(o, 'dayTimes')
     if (m) for (const k of Object.keys(m)) {

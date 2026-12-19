@@ -140,6 +140,12 @@ export const Days = {
     const s = `${p.day} ${p.month}`
     return key.slice(0, 4) !== todayKey.slice(0, 4) ? `${s} ${key.slice(0, 4)}` : s
   },
+  /** 19 dec: korte datum voor een deadline: "21 dec" (met jaartal als het niet dit jaar is). */
+  short(key: string, todayKey: string, lang: string): string {
+    const p = parts(key, lang, { day: 'numeric', month: 'short' })
+    const s = `${p.day} ${p.month}`.replace(/\./g, '')
+    return key.slice(0, 4) !== todayKey.slice(0, 4) ? `${s} ${+key.slice(0, 4)}` : s
+  },
   /** Volledige datum voor de schermlezer. */
   spoken(key: string, lang: string): string {
     const p = parts(key, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })

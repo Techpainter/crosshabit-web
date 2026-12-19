@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Db } from './model'
+import { Json } from './store'
 
 /** Wensen van Job (19 dec): gedrag dat niet aan één scherm vastzit. */
 describe('wensen van Job', () => {
@@ -23,5 +24,14 @@ describe('wensen van Job', () => {
     expect(h.active).toBe(false); expect([...d.formDays(h)].sort()).toEqual([1, 3, 5])
     d.setSchedule(h.id, true, new Set(), '2026-12-21')
     expect(h.active).toBe(true); expect([...h.days].sort()).toEqual([1, 3, 5])
+  })
+
+  it('een to-do onthoudt zijn deadline, ook na exporteren en inlezen; oudere gegevens zonder deadline blijven werken', () => {
+    const d = Db.seeded('en'); const t = d.addTask('Rapport', '2026-12-19')!
+    expect(d.setTaskDeadline(t.id, '2026-12-21')).toBe(true); expect(d.setTaskDeadline(t.id, 'morgen')).toBe(false)
+    const back = Json.readV2(JSON.parse(JSON.stringify(Json.writeV2(d))))!
+    expect(back.task(t.id)?.deadline).toBe('2026-12-21')
+    const o: any = JSON.parse(JSON.stringify(Json.writeV2(d))); delete o.tasks[0].deadline
+    expect(Json.readV2(o)!.task(t.id)?.deadline).toBeNull()
   })
 })
