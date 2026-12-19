@@ -13,7 +13,7 @@ import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
 import { OvClock, PersonaBar } from '../ui/persona'
-import {
+import { CLOCK, DASHED_CIRCLE,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   pastel, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
@@ -509,9 +509,9 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
       </>
     )
   }
-  const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void) => {
+  const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void, icon?: readonly string[]) => {
     const n = slots.filter(s => db.isChecked(s.habit.id, s.dateOn(date), s.time)).length
-    return <FoldHeader day title={title} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
+    return <FoldHeader day title={title} icon={icon} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
   }
 
   const untimedIds = parts.untimed.map(s => s.id)
@@ -594,7 +594,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer} {...(blockDrag(b) as JSX.HTMLAttributes<HTMLDivElement>)} style={outer.style}>
               <div ref={reg(blockIn, b)}>
-                {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() })}
+                {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK)}
                 {blockActions(b, tr('with_time'))}
                 {open && (
                   <div role="group" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
@@ -618,7 +618,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer}>
               <div ref={reg(blockIn, b)}>
-                {header(tr('unscheduled'), full.untimed, open, blockDrag(b), () => { db.settings.untimedOpen = !open; Ui.commit() })}
+                {header(tr('unscheduled'), full.untimed, open, blockDrag(b), () => { db.settings.untimedOpen = !open; Ui.commit() }, DASHED_CIRCLE)}
                 {blockActions(b, tr('without_time'))}
                 {open && parts.untimed.map((sl, i) => Untimed(sl, i))}
               </div>
