@@ -1,5 +1,5 @@
-const CACHE = 'crosshabit-mxuvo0iy';
-const FILES = ["./","./assets/index-C75P_zlu.css","./assets/index-CqaTQK28.js","./assets/rolemodels-CCm2b5BB.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/icon.svg","./fonts/caveat.ttf"];
+const CACHE = 'crosshabit-mxuytdl0';
+const FILES = ["./","./assets/index-CX1LIgqf.css","./assets/index-BvdeCRmF.js","./assets/rolemodels-CCm2b5BB.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/icon.svg","./fonts/caveat.ttf"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
