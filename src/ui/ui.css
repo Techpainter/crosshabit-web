@@ -193,6 +193,8 @@ svg { display: block; }
 .swipe-under { position: absolute; inset: 0; display: flex; align-items: stretch; }
 .swipe-btn { width: 108px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
 .swipe-top { position: relative; will-change: transform; }
+/* 19 dec (Jobs wens): naar links vegen in Dag = weg uit vandaag; rood vlak precies zo hoog als de rij */
+.swipe-remove { justify-content: flex-end; align-items: center; gap: 6px; padding-right: 20px; background: var(--remove); color: var(--on-remove); font-size: 14px; font-weight: 700; }
 .swipe-top.anim { transition: transform 160ms ease-out; }
 
 /* habitrij */

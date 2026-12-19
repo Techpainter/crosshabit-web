@@ -15,13 +15,14 @@ import { Planner } from '../core/planner'
 import { OvClock, PersonaBar } from '../ui/persona'
 import { CLOCK, DASHED_CIRCLE,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
-  pastel, pickTime, swallowNextClick, usePal, viewportRect,
+  SwipeCard, pastel, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { installTouchGuard } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 import { CheckCard, useTodayCss } from './today-card'
 import { TasksSection, reopenTaskNow } from './tasks'
+import { TODAY_TOAST_MS } from './habits-edit'
 
 export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
   useTodayCss()
@@ -736,9 +737,22 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
       </button>
     )
   }
-  return (
+  const card = (
     <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={pastel(db.habitColor(h), p)} icon={h.icon} iconSlot={iconSlot}
       fill={folderFill(db, h)}
       state={current ? tr('due_now') : null} onToggle={() => AppStore.dbRaw.toggleCheck(h.id, date, time)} onToggled={onToggled} middle={middle} />
+  )
+  // 19 dec (Jobs wens): naar links vegen haalt de habit alleen uit deze dag (niet uit Habits); met Ongedaan maken. Niet bij Leef als of een dag in het verleden.
+  if (readOnly || date < today()) return card
+  const remove = () => {
+    const before = AppStore.dbRaw.setInToday(h.id, false, date); if (!before) return
+    Ui.commit(); Feedback.haptic()
+    void Ui.toast(tr('habit_removed_today'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => { if (undo) { AppStore.dbRaw.restoreToday(h.id, before); Ui.commit() } })
+  }
+  return (
+    <>
+      <SwipeCard onEdit={null} onDelete={null} onSwipeLeft={remove} swipeLeftLabel={tr('swipe_remove')} radius={framed ? 12 : 0}>{card}</SwipeCard>
+      <button type="button" class="sr" onClick={remove}>{tr('habit_remove_today_description') + ': ' + name}</button>
+    </>
   )
 }

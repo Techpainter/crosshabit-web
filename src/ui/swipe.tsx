@@ -13,14 +13,16 @@ import { Gesture, SLOP, swallowNextClick } from './dom'
 
 const REVEAL = 116
 
-export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel, class: c, style, children }: {
+export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel, class: c, style, children, onSwipeLeft, swipeLeftLabel, radius = 12 }: {
   onEdit: (() => void) | null | undefined; onDelete: (() => void) | null | undefined; deleteLabel?: string; editButton?: string; editLabel?: string
-  class?: string; style?: JSX.CSSProperties; children?: ComponentChildren }) {
+  class?: string; style?: JSX.CSSProperties; children?: ComponentChildren
+  /** 19 dec (Jobs wens): ver genoeg naar links vegen voert dit meteen uit (rood vlak met [swipeLeftLabel]); terugvegen annuleert. */
+  onSwipeLeft?: (() => void) | null; swipeLeftLabel?: string; radius?: number }) {
   const me = useMemo(() => newId('sw'), [])
   const [x, setX] = useState(0); const [anim, setAnim] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const st = useRef({ id: -1, sx: 0, sy: 0, base: 0, x: 0, dragging: false, dead: false })
-  const cb = useRef({ onEdit, onDelete }); cb.current = { onEdit, onDelete }
+  const cb = useRef({ onEdit, onDelete, onSwipeLeft }); cb.current = { onEdit, onDelete, onSwipeLeft }
   const to = (v: number, animate: boolean = true) => { st.current.x = v; setAnim(animate); setX(v) }
 
   // sluiten bij scrollen of als een andere kaart opengaat
@@ -50,7 +52,7 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel
     }
     if (s.dragging) {
       const w = box.current?.clientWidth ?? 300
-      const min = cb.current.onDelete ? -REVEAL * 1.3 : 0
+      const min = cb.current.onSwipeLeft ? -w * 0.6 : cb.current.onDelete ? -REVEAL * 1.3 : 0
       const max = !cb.current.onEdit ? 0 : editButton != null ? REVEAL * 1.3 : w * 0.6
       to(Math.min(max, Math.max(min, s.base + dx)), false)
     }
@@ -61,7 +63,8 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel
     if (s.dragging) {
       s.dragging = false; Gesture.swiping = false; swallowNextClick()
       const w = box.current?.clientWidth ?? 300; const v = s.x
-      if (!cancelled && v < -REVEAL * 0.5 && cb.current.onDelete) { to(-REVEAL); Ui.openSwipe = me }
+      if (!cancelled && cb.current.onSwipeLeft) { if (v < -0.35 * w) { to(0, false); cb.current.onSwipeLeft() } else if (v < 0) to(0); else if (editButton == null && v > 0.35 * w && cb.current.onEdit) { to(0); cb.current.onEdit() } else to(0) }
+      else if (!cancelled && v < -REVEAL * 0.5 && cb.current.onDelete) { to(-REVEAL); Ui.openSwipe = me }
       else if (!cancelled && editButton != null && v > REVEAL * 0.5 && cb.current.onEdit) { to(REVEAL); Ui.openSwipe = me }
       else if (!cancelled && editButton == null && v > 0.35 * w && cb.current.onEdit) { to(0); cb.current.onEdit() }
       else to(0)
@@ -80,7 +83,14 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel
       {x > 0 && editButton == null && (
         <div class="swipe-under" style={{ borderRadius: 12, background: 'var(--acc-btn)', padding: '0 18px', alignItems: 'center', color: 'var(--on-btn)', fontWeight: 600, fontSize: 14 }}>{tr('edit')}</div>
       )}
-      {x < 0 && (
+      {x < 0 && onSwipeLeft != null && (
+        <div class="swipe-under swipe-remove" style={{ borderRadius: radius }} aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10.2 10.5v6.5M13.8 10.5v6.5" /></svg>
+          <span>{swipeLeftLabel}</span>
+        </div>
+      )}
+      {x < 0 && onSwipeLeft == null && (
         <div class="swipe-under" style={{ justifyContent: 'flex-end' }}>
           <button type="button" class="swipe-btn" style={{ background: 'var(--remove)', color: 'var(--on-remove)' }} aria-label={deleteLabel ?? tr('delete')} onClick={press(onDelete)}>{tr('delete')}</button>
         </div>
