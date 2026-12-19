@@ -21,6 +21,7 @@ import { CAL_ICON, CLOCK, DASHED_CIRCLE, dayFontFamily,
   SwipeCard, pastel, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
+import { Emoji } from '../core/emoji'
 import { installTouchGuard } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 import { CheckCard, useTodayCss } from './today-card'
@@ -518,6 +519,12 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
   const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void, icon?: readonly string[], extra: Task[] = []) => {
     const n = slots.filter(s => db.isChecked(s.habit.id, s.dateOn(date), s.time)).length + extra.filter(t => t.done).length
     const all = slots.length + extra.length
+    // 19 dec (versie 25): gepland en ongepland zonder icoon: een greepje (tik = in- of uitklappen, ingedrukt houden = slepen), het getal
+    // rechts en ingeklapt een regel met de iconen van de habits erin. De naam blijft er voor de schermlezer bij.
+    if (icon != null) {
+      const icons = [...new Set(slots.map(s => s.habit.icon).filter((x): x is string => x != null && x !== ''))]
+      return <GripHeader title={title} badge={`${n}/${all}`} badgeDesc={tr('0_of_1_done', n, all)} open={open} handle={h} onToggle={onToggle} icons={icons} more={all - icons.length} />
+    }
     return <FoldHeader day title={title} icon={icon} badge={`${n}/${all}`} badgeDesc={tr('0_of_1_done', n, all)} open={open} handle={h} onToggle={onToggle} />
   }
 
@@ -864,5 +871,25 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
       <SwipeCard onEdit={null} onDelete={null} onSwipeLeft={remove} swipeLeftLabel={tr('swipe_remove')} radius={framed ? 12 : 0}>{card}</SwipeCard>
       <button type="button" class="sr" onClick={remove}>{tr('habit_remove_today_description') + ': ' + name}</button>
     </>
+  )
+}
+
+/** 19 dec (versie 25): kop van een groep in Dag als greepje; ingeklapt de iconen van de habits erin met een v-tje. */
+function GripHeader({ title, badge, badgeDesc, open, handle, onToggle, icons, more }: {
+  title: string; badge: string; badgeDesc: string; open: boolean; handle?: DragHandle; onToggle: () => void; icons: string[]; more: number }) {
+  return (
+    <div class="griphead">
+      <button type="button" {...(handle as unknown as JSX.HTMLAttributes<HTMLButtonElement>)} class="grip" aria-expanded={open} aria-label={`${title}, ${badgeDesc}`}
+        data-testid="groep-greep" onClick={() => { AppStore.introAct(); onToggle() }}>
+        <span class="grip-bar" aria-hidden="true" />
+        <span class="grip-count" aria-hidden="true">{badge}</span>
+      </button>
+      {!open && (
+        <button type="button" class="foldrow" aria-hidden="true" tabIndex={-1} onClick={() => { AppStore.introAct(); onToggle() }} data-testid="groep-ingeklapt">
+          <span class="foldrow-icons">{icons.slice(0, 8).map(e => <span key={e}>{Emoji.show(e, '')}</span>)}{icons.length === 0 || more > 0 ? <span class="foldrow-more">{icons.length === 0 ? badge : '+' + Math.max(0, more)}</span> : null}</span>
+          <svg class="foldrow-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      )}
+    </div>
   )
 }

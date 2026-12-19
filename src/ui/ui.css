@@ -1039,3 +1039,23 @@ html.has-bg .myself-line { filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(
 .flash { animation: flash-ring 1500ms ease-out; }
 @keyframes flash-ring { 0%, 40% { box-shadow: 0 0 0 3px var(--acc); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 3px solid var(--acc); } }
+/* 19 dec (versie 25): groepskop in Dag als greepje */
+.griphead { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.grip { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 22px; padding: 0; border: 0; background: transparent;
+  cursor: grab; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.grip::after { content: ''; position: absolute; inset: -6px 0; }
+.grip-bar { width: 36px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .7; }
+.grip-count { position: absolute; right: 6px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grip:focus-visible { outline: 2px solid var(--acc); border-radius: 8px; }
+html.has-bg .grip-bar { background: var(--ink); opacity: .75; box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg) 60%, transparent); }
+html.has-bg .grip-count { color: var(--ink); background: color-mix(in srgb, var(--bg) 70%, transparent); border-radius: 8px; padding: 0 6px; }
+.foldrow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px 8px 12px; border: 0; border-radius: 14px; background: var(--surface);
+  color: var(--ink); cursor: pointer; text-align: left; }
+.foldrow-icons { display: flex; align-items: center; gap: 6px; font-size: 18px; line-height: 22px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.foldrow-more { font-size: 12.5px; color: var(--muted); }
+.foldrow-chev { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* 19 dec (versie 25): inklapbare groepen in Instellingen */
+.sgroup-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.sgroup-fold svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 240ms ease; }
+@media (prefers-reduced-motion: reduce) { .sgroup-fold svg { transition: none; } }

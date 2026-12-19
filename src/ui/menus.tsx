@@ -250,7 +250,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
         data-testid={'filter-' + tabKey} onClick={() => { setFit(fitFor(ref.current, multi ? Math.min(44 * rows + 2 * 28 + MENU_ROW + 8, 440) : choiceNeed(rows))); setOpen(true) }}>
         <SvgPaths paths={FILTER} size={22} color={on ? 'var(--acc)' : 'var(--muted)'} stroke={on ? 2.4 : 1.8} />
       </button>
-      {count > 0 && <span class="filter-badge" aria-hidden="true" data-testid="filter-teller">{count}</span>}
+      {/* 19 dec (versie 25): geen getal meer op het icoon; wat er gekozen is, staat als chip onder het zoekveld */}
       {open && fit && (multi
         ? <MultiFilterPopup anchor={ref.current} withStatus={withStatus} fit={fit} maxW={menuWidth(ref.current, 16, 180, 260)} onDismiss={() => setOpen(false)} />
         : <ChoicePopup anchor={ref.current} fit={fit} maxW={menuWidth(ref.current, 16, 160, 240)} pinned={{ id: ALL, label: tr('all') }} items={items}

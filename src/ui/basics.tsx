@@ -206,7 +206,7 @@ export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls
   const db = AppStore.db
   // E (11 dec): in Habits en Maand één chip per gekozen categorie of map (✕ haalt alleen die weg)
   if (tabKey === 'insp' || tabKey === 'month' || tabKey === 'today') {
-    const hf = Ui.habitFilter(); const st = tabKey === 'insp' ? Ui.habitStatus() : ''
+    const hf = Ui.habitFilter(); const st = tabKey === 'insp' || tabKey === 'month' ? Ui.habitStatus() : ''
     type Chip = { kind: 'cat' | 'folder' | 'status'; id: string; text: string }
     const chips: Chip[] = [
       ...(st === '' ? [] : [{ kind: 'status' as const, id: st, text: tr(st === 'active' ? 'filter_active' : 'filter_paused') }]),

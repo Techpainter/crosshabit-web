@@ -5,6 +5,7 @@
  * Op het web bestaan geen meldingen: daarom het agendabestand en alleen "Geluid bij afvinken".
  */
 import { useRef, useState } from 'preact/hooks'
+import { Expand } from './month-card'
 import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
@@ -46,19 +47,19 @@ export function SettingsScreen() {
           <SCard title={tr('day_help_title')} testId="dag-uitleg"><p class="scard-text" style={{ margin: 0 }}>{tr('tap_a_header_to_fold_or')}</p></SCard>
         </div>
       </Group>
-      <Group title={tr('settings_group_notifications')} testId="groep-meldingen">
+      <Group title={tr('settings_group_notifications')} testId="groep-meldingen" fold>
         <PauseCard />
         <CalendarCard />
         <AgendaImportCard />
       </Group>
       {/* 14 dec (6.1): Transparantie & achtergrond staat onder Meldingen, zonder voorbeeld */}
       <Group title={tr('bg_card_title')} testId="groep-achtergrond"><TransparencyCard /></Group>
-      <Group title={tr('settings_group_data')} testId="groep-gegevens">
+      <Group title={tr('settings_group_data')} testId="groep-gegevens" fold>
         <DataCard />
         <PersonsCard />
         <CleanupCard />
       </Group>
-      <Group title={tr('settings_group_reset')} testId="groep-herstellen">
+      <Group title={tr('settings_group_reset')} testId="groep-herstellen" fold>
         <DefaultContentCard />
         <StartOverCard />
       </Group>
@@ -67,11 +68,17 @@ export function SettingsScreen() {
   )
 }
 
-function Group({ title, danger = false, testId, children }: { title: string; danger?: boolean; testId: string; children?: ComponentChildren }) {
+/** 19 dec (versie 25): groepen die je zelden gebruikt ([fold]: Meldingen, Gegevensbeheer, Herstellen) zijn inklapbaar en staan standaard dicht. */
+function Group({ title, danger = false, testId, fold = false, children }: { title: string; danger?: boolean; testId: string; fold?: boolean; children?: ComponentChildren }) {
+  const [open, setOpen] = useState(!fold)
   return (
-    <section class={'sgroup' + (danger ? ' danger' : '')} data-testid={testId} aria-label={title}>
-      <h2 class="sgroup-title">{title}</h2>
-      {children}
+    <section class={'sgroup' + (danger ? ' danger' : '') + (fold ? ' foldable' : '')} data-testid={testId} aria-label={title}>
+      {fold
+        ? <h2 class="sgroup-title"><button type="button" class="sgroup-fold" aria-expanded={open} data-testid={testId + '-kop'} onClick={() => setOpen(o => !o)}>
+            <span>{title}</span><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }}><path d="M6 9l6 6 6-6" /></svg>
+          </button></h2>
+        : <h2 class="sgroup-title">{title}</h2>}
+      {fold ? <Expand open={open}>{children}</Expand> : children}
     </section>
   )
 }

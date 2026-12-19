@@ -3,17 +3,16 @@
  * Maandkeuze, zoekveld met het filter erin, alles in-/uitklappen, sorteren, totaal, per habit een balk met kalender,
  * handmatig slepen, vegen (actief: naam wijzigen; Archief: herstellen of definitief verwijderen met "Ongedaan maken").
  */
-import type { JSX } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
-import { ALL, MONTH_SORTS, NEW_FOLDER } from '../core/model'
+import { MONTH_SORTS } from '../core/model'
 import type { MonthRow } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { addMonthsKey, dayLetters, daysInMonth, firstOfMonth, keyOf, parseKey, today as todayKey, weekday } from '../core/dates'
 import { I18n } from '../core/i18n'
 import { firstDayOfWeek, formatPercent } from '../core/monthstats'
 import { monthMatches } from '../core/search'
-import { FilterButton, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect } from '../ui'
+import { FilterButton, FilterChip, Muted, ReorderColumn, SortIcon, SwipeCard, TextField, SvgPaths, CHECK, scrollByPx, viewportRect } from '../ui'
 import type { DragHandle } from '../ui'
 import { ArchiveHeader, Expand, FoldAllButton, MonthCard, MonthKeep, MonthPurging, MonthRename, NavBtn, monthTitle, weekHeads } from './month-card'
 
@@ -110,7 +109,8 @@ export function MonthScreen() {
         }} />
         <SortIcon current={db.settings.monthSort} iconSize={26} options={MONTH_SORTS} def="color" onPick={k => AppStore.dbRaw.setMonthSort(k)} />
       </div>
-      {/* fixes v3 (25): geen pil met kruisje meer onder de zoekbalk; het filter zelf blijft (filtericoon en de rij Mappen) */}
+      {/* 19 dec (versie 25): zelfde filter als Habits: wat je kiest, staat als chip met kruisje onder het zoekveld; geen rij Mappen meer */}
+      <FilterChip tabKey="month" />
     </>
   )
   // zolang je zoekt, blijft de zoekbalk bovenaan staan: genoeg ruimte eronder, ook bij weinig of geen treffers
@@ -176,7 +176,7 @@ export function MonthScreen() {
       <p class="month-summary onbg" data-testid="maand-uitleg">
         {off === 0 ? tr('month_total_so_far', trn('n_times', total), trn('n_days', upto)) : tr('month_total', trn('n_times', total), trn('n_days', upto))}
       </p>
-      <MonthLegend first={first} onFolder={el => { skipTop.current = true; anchor.current = { el, top: el.getBoundingClientRect().top } }} />
+      <MonthLegend />
       {q === '' && live.length > 0 && visible.length === 0 && <div data-testid="maand-leeg"><Muted text={tr('month_empty_state')} size={15} style={{ padding: '8px 4px' }} /></div>}
       {/* 5.5: bij "Handmatig" (en niet zoekend) lang indrukken en slepen om de volgorde te veranderen; die volgorde blijft bewaard */}
       {db.settings.monthSort === 'manual' && q === ''
@@ -201,38 +201,18 @@ export function MonthScreen() {
   )
 }
 
-/**
- * 14 dec (4.3): geen kaart meer achter "Mappen". Kopje en mapknoppen staan direct op de achtergrond (knoppen halfdoorzichtig in de mapkleur,
- * horizontaal scrollen bij veel mappen). De legenda zit achter een ⓘ en klapt open als kaart onder de knoppen.
- */
-function MonthLegend({ first, onFolder }: { first: string; onFolder: (el: Element) => void }) {
-  const db = AppStore.db; const f = Ui.habitFilter()
+/** De legenda van de kalender achter een ⓘ (19 dec, versie 25: de mapknoppen zijn weg; filteren gaat via het filtericoon, zoals in Habits). */
+function MonthLegend() {
   const [info, setInfo] = useState(false)
-  const ids: string[] = []
-  for (const r of db.month(first, ALL, MonthKeep.value)) { if (r.archived) continue; const h = db.habit(r.habitId); const id = h?.folderId ?? NEW_FOLDER; if (!ids.includes(id)) ids.push(id) }
-  const folders = db.folders.filter(x => ids.includes(x.id))
   return (
     <div class="mlegend" data-testid="maand-legenda">
       <div class="mlegend-head">
-        {folders.length > 0 && <div class="mlegend-label onbg" id="maand-mappen">{tr('filter_folders')}</div>}
         <button type="button" class="mlegend-info onbg" aria-expanded={info} aria-controls="maand-uitleg-paneel" aria-label={tr('month_legend_info')}
           data-testid="maand-info" onClick={() => setInfo(v => !v)}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5" />
             <path d="M9 8v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /><circle cx="9" cy="5.4" r="1.05" fill="currentColor" /></svg>
         </button>
       </div>
-      {folders.length > 0 && (
-        <div class="mlegend-chips" role="group" aria-labelledby="maand-mappen">
-          {folders.map(x => {
-            const on = f.folders.includes(x.id); const name = x.name(db.lang)
-            return (
-              <button key={x.id} type="button" class="fchip glass" aria-pressed={on} data-testid={'maand-map-' + x.id} aria-label={tr('month_filter_folder_0', name)}
-                style={{ '--fdot': x.color ? '#' + x.color.replace('#', '') : 'var(--acc-btn)' } as unknown as JSX.CSSProperties}
-                onClick={e => { onFolder(e.currentTarget as Element); Ui.toggleHabitFilter('folder', x.id) }}><span class="fdot" aria-hidden="true" />{name}</button>
-            )
-          })}
-        </div>
-      )}
       <div id="maand-uitleg-paneel">
         <Expand open={info} ms={230}>
           <div class="mlegend-panel" data-testid="maand-legenda-paneel">
