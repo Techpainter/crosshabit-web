@@ -440,11 +440,12 @@ svg { display: block; }
 /* A1 (11 dec): zacht naar achteren (1 → 0,97) met een cross dissolve, 260 ms ease-out; geen stoot of schaal omhoog meer.
    De landing en de band regelt today.tsx (Web Animations). */
 /* 13 dec (5): een afgevinkte regel blijft eerst 700 ms zichtbaar staan (DM.HOLD), dan pas zacht weg */
-.row-leave { animation: rowLeave 260ms cubic-bezier(0, 0, .2, 1) 700ms both; transform-origin: 50% 50%; }
-.row-leave-undo { animation: rowLeaveUndo 260ms cubic-bezier(0, 0, .2, 1) both; transform-origin: 50% 50%; }
+.row-leave { animation: rowLeave 360ms cubic-bezier(.4, 0, 1, 1) 700ms both; transform-origin: 50% 50%; }
+.row-leave-undo { animation: rowLeaveUndo 360ms cubic-bezier(.4, 0, 1, 1) both; transform-origin: 50% 50%; }
 .row-arrive { transform-origin: 50% 50%; }
-@keyframes rowLeave { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.97); } }
-@keyframes rowLeaveUndo { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px) scale(.97); } }
+/* 19 dec (versie 25): afvinken en terugzetten: eerst duidelijk iets naar achteren zakken (kleiner, licht wazig), zoals bij het wisselen */
+@keyframes rowLeave { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: scale(.93); filter: blur(3px); } }
+@keyframes rowLeaveUndo { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateY(4px) scale(.93); filter: blur(3px); } }
 /* minder beweging: alleen een fade van 200 ms (today.tsx slaat het terugtrekken dan over) */
 @media (prefers-reduced-motion: reduce) { .row-leave, .row-leave-undo { animation: fadeOut 200ms both; } .snackbar, .snackbar.out { animation: none; } }
 @keyframes fadeOut { to { opacity: 0; } }
@@ -1080,3 +1081,11 @@ html.has-bg .grip-count { color: var(--ink); background: color-mix(in srgb, var(
   color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .sgroup-fold svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 240ms ease; }
 @media (prefers-reduced-motion: reduce) { .sgroup-fold svg { transition: none; } }
+/* 19 dec (versie 25): wisselen tussen Mezelf en een persoon (zoals het menu van Apple TV) */
+.tv-out { animation: tv-out 420ms cubic-bezier(.4, 0, 1, 1) both; transform-origin: 50% 30%; }
+.tv-in { animation: tv-in 850ms cubic-bezier(.2, .9, .25, 1.12) both; transform-origin: 50% 30%; }
+.tv-bar { animation: tv-bar 800ms cubic-bezier(.2, .9, .25, 1.12) both; }
+@keyframes tv-out { to { opacity: 0; transform: scale(.94); filter: blur(6px); } }
+@keyframes tv-in { 0% { opacity: 0; transform: translateY(18px) scale(1.06); filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes tv-bar { 0% { opacity: 0; transform: translateX(-14px) scale(.97); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tv-out, .tv-in, .tv-bar { animation: none; } }

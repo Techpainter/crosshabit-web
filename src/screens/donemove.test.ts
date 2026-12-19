@@ -12,21 +12,21 @@ describe('afvinkanimatie (briefing 12)', () => {
     expect(bandDuration(15)).toBe(600)
     expect(bandDuration(40)).toBe(600)
   })
-  it('7. totaal: even blijven staan (700 ms, 13 dec), terugtrekken (260 ms) plus band', () => {
+  it('7. totaal: even blijven staan (700 ms, 13 dec), naar achteren zakken (360 ms, versie 25) plus band', () => {
     expect(DM.HOLD).toBe(700)
-    expect(totalDuration(1)).toBe(1360); expect(totalDuration(5)).toBe(1360); expect(totalDuration(15)).toBe(1560)
+    expect(totalDuration(1)).toBe(1460); expect(totalDuration(5)).toBe(1460); expect(totalDuration(15)).toBe(1660)
   })
-  it('A1 (11 dec): geen stoot, zacht naar achteren in 260 ms (200 tot 300 ms)', () => {
-    expect(DM.STOOT).toBe(0); expect(DM.LEAVE).toBeGreaterThanOrEqual(200); expect(DM.LEAVE).toBeLessThanOrEqual(300)
+  it('versie 25: geen stoot, duidelijk naar achteren zakken in 360 ms (300 tot 450 ms)', () => {
+    expect(DM.STOOT).toBe(0); expect(DM.LEAVE).toBeGreaterThanOrEqual(300); expect(DM.LEAVE).toBeLessThanOrEqual(450)
     expect(DM.LAND).toBeGreaterThanOrEqual(200); expect(DM.LAND).toBeLessThanOrEqual(300)
   })
-  it('A1: landing 0,97 → 1 zonder overschot, eindigt met de band', () => {
+  it('landing 0,94 → 1 zonder overschot, eindigt met de band (versie 25)', () => {
     for (const d of [400, 600]) {
       const f = landingFrames(d, false)
-      expect(scaleOf(f[0].transform as string)).toBe(0.97)
+      expect(scaleOf(f[0].transform as string)).toBe(0.94)
       expect(f[1].offset).toBeCloseTo((d - DM.POP) / d)
       expect(f[f.length - 1]).toMatchObject({ offset: 1, transform: 'none' })
-      for (const k of f) { const s = scaleOf(k.transform as string); expect(s).toBeGreaterThanOrEqual(0.97); expect(s).toBeLessThanOrEqual(1) }
+      for (const k of f) { const s = scaleOf(k.transform as string); expect(s).toBeGreaterThanOrEqual(0.94); expect(s).toBeLessThanOrEqual(1) }
     }
   })
   it('10. ongedaan maken: de 4 px gaat mee terug naar 0', () => {

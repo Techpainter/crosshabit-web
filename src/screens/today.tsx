@@ -24,6 +24,7 @@ import type { DragHandle } from '../ui'
 import { Emoji } from '../core/emoji'
 import { installTouchGuard } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
+import { signal } from '@preact/signals'
 import { CheckCard, useTodayCss } from './today-card'
 import { TasksSection, TaskDeadline, reopenTaskNow } from './tasks'
 import { TODAY_TOAST_MS } from './habits-edit'
@@ -70,11 +71,11 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
   return (
     <div>
       {/* 13 dec: balk "Leef vandaag als" met de knop "Mezelf" (terug naar je eigen schema) */}
-      <div role="status" aria-live="polite">
+      <div role="status" aria-live="polite" class={TvSwap.fresh() ? 'tv-bar' : undefined}>
         {/* 14 dec (wisselknop): in de eigen dag na eerder een persoon alleen de knop "Leef als [naam]" (zet die persoon weer aan) */}
         <PersonaBar person={trying} last={date === now ? db.lastPerson() : null} lang={db.lang}
-          onMe={() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride(); Ui.commit() }}
-          onBack={() => { const lp = AppStore.dbRaw.lastPerson(); if (lp == null) return; OvClock.at = Date.now(); AppStore.dbRaw.startOverride(lp.id, now); Ui.commit() }} />
+          onMe={() => TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride() })}
+          onBack={() => { const lp = AppStore.dbRaw.lastPerson(); if (lp == null) return; TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.startOverride(lp.id, now) }) }} />
       </div>
       {/* briefing 7: regel boven de voortgangsbalk als er vandaag habits van een gepauzeerde categorie verborgen zijn */}
       {pausedInfo && (
@@ -293,7 +294,7 @@ function useLift(box: { current: HTMLDivElement | null }, line: { current: HTMLD
 
 /** Briefing 12: de tijdlijn (ms). De bandduur hangt af van het aantal rijen dat meebeweegt. Alles instelbaar. */
 /** A1 (11 dec): geen stoot of pop meer: zacht naar achteren (0,97) met een cross dissolve, 260 ms ease-out; landen 260 ms ease-in. */
-export const DM = { STOOT: 0, HOLD: 700, LEAVE: 260, LAND_DELAY: 0, LAND: 260, BAND_BASE: 400, BAND_STEP: 20, BAND_MAX: 600, BAND_FREE: 5, POP: 260, REDUCED: 200, BACK: 0.97 }
+export const DM = { STOOT: 0, HOLD: 700, LEAVE: 360, LAND_DELAY: 0, LAND: 260, BAND_BASE: 400, BAND_STEP: 20, BAND_MAX: 600, BAND_FREE: 5, POP: 260, REDUCED: 200, BACK: 0.94 }
 
 /** Duur D van de band: 400 ms bij 1 tot 5 rijen, daarna 20 ms per extra rij, hoogstens 600 ms (bij 15 rijen). */
 export function bandDuration(rows: number): number {
@@ -695,7 +696,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
             </div>
           )
         }
-        return <div key={b} data-flip={'block:' + b}>{bi > 0 && <div style={{ height: 12 }} />}{content}</div>
+        return <div key={b} data-flip={'block:' + b} class={TvSwap.fresh() ? 'tv-in' : undefined} style={TvSwap.fresh() ? { animationDelay: `${bi * TV_IN_STEP}ms` } : undefined}>{bi > 0 && <div style={{ height: 12 }} />}{content}</div>
       })}
       {/* neerzetplek: een lijntje in de accentkleur, nooit binnen het kader */}
       <div ref={line} class="drop-line" aria-hidden="true" />
@@ -713,7 +714,7 @@ function MyselfLine({ date }: { date: string }) {
   const parts = [appts > 0 ? tr(appts === 1 ? 'myself_appt_1' : 'myself_appts_0', appts) : null, todos > 0 ? tr(todos === 1 ? 'myself_todo_1' : 'myself_todos_0', todos) : null].filter(Boolean)
   const text = tr('myself_line_0', parts.join(tr('and_join')))
   return (
-    <button type="button" class="myself-line" data-testid="mezelf-regel" onClick={() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride(); Ui.commit() }}>
+    <button type="button" class="myself-line" data-testid="mezelf-regel" onClick={() => TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride() })}>
       {text} <span aria-hidden="true">›</span>
     </button>
   )
@@ -892,4 +893,22 @@ function GripHeader({ title, badge, badgeDesc, open, handle, onToggle, icons, mo
       )}
     </div>
   )
+}
+
+/*
+ * 19 dec (versie 25): wisselen tussen Mezelf en een persoon, zoals het menu van Apple TV. Eerst zakken de huidige groepen naar achteren
+ * (kleiner, wazig, vervagen, kort na elkaar); dan komen de nieuwe van iets dichterbij binnen en zakken met een lichte veer op hun plek.
+ * De balk "Leef als" schuift mee. Met "animaties beperken" meteen wisselen.
+ */
+const TV_OUT_MS = 420, TV_OUT_STEP = 50, TV_IN_STEP = 70, TV_IN_WINDOW = 1400
+const tvAt = signal(0)
+const TvSwap = {
+  fresh(): boolean { return tvAt.value > 0 && Date.now() - tvAt.value < TV_IN_WINDOW },
+  run(change: () => void): void {
+    const blocks = [...document.querySelectorAll<HTMLElement>('[data-flip^="block:"]')]
+    const go = () => { change(); tvAt.value = reducedMotion() ? 0 : Date.now(); Ui.commit(); if (tvAt.value) setTimeout(() => { tvAt.value = 0 }, TV_IN_WINDOW) }
+    if (reducedMotion() || blocks.length === 0) { go(); return }
+    blocks.forEach((el, i) => { el.style.animationDelay = `${i * TV_OUT_STEP}ms`; el.classList.remove('tv-in'); el.classList.add('tv-out') })
+    setTimeout(() => { blocks.forEach(el => { el.classList.remove('tv-out'); el.style.animationDelay = '' }); go() }, TV_OUT_MS + blocks.length * TV_OUT_STEP)
+  },
 }
