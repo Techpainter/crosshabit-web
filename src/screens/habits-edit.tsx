@@ -9,7 +9,7 @@ import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
-import { DayChips, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
+import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
 import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
@@ -24,36 +24,24 @@ export function deleteWithUndo(id: string): void {
 }
 
 /**
- * Vandaag-lijst: ronde knop op de habitkaart (zelfde plek als voorheen). Hij kijkt alleen naar vandaag: staat de habit vandaag in de
- * lijst, dan een min (eruit voor vandaag), anders een plus (erbij voor vandaag). De vaste weekdagen en tijden veranderen nooit;
- * die wijzig je in het bewerkscherm. Na elke actie een melding met "Ongedaan" (minstens 4 s). Afgevinkt vandaag (in Gedaan): geen min.
+ * 19 dec (Jobs specificatie): agendaknop op de habitkaart. Plus (groen): het schema gaat aan op de gekozen dagen (geen dagen = elke dag);
+ * staat Once klaar (blauw), dan komt hij ook eenmalig vandaag erbij. Min (rood): het schema gaat uit, de dagen blijven onthouden; een
+ * eenmalige toevoeging gaat eraf en Once staat weer klaar. Na elke actie een melding met "Ongedaan" (minstens 4 s).
  */
 export function PlanToggle({ h }: { h: Habit }) {
   const db = AppStore.db; const now = today()
-  const scheduled = db.scheduledOn(h, now)
-  const doneTimes = (h.times.length > 0 ? h.times : [null]).filter(t => db.isChecked(h.id, now, t))
-  // fixes v3 (2): plus of min hangt af van "staat nu open in Dag". Een gedane habit (in Gedaan) toont plus: tikken zet hem weer open in Dag.
-  const inDone = doneTimes.length > 0
-  const on = scheduled && !inDone
+  const on = db.inAgenda(h, now)
   const name = h.name(db.lang)
-  const label = tr(on ? 'habit_remove_today_description' : 'habit_add_today_description')
+  const label = tr(on ? 'deactivate_schedule' : 'activate_schedule')
   const tap = () => {
-    const d = AppStore.dbRaw
-    if (inDone) {
-      const before = d.setInToday(h.id, true, now); if (!before) return
-      for (const t of doneTimes) d.toggleCheck(h.id, now, t)
-      Ui.commit(); Feedback.haptic(); Ui.circle(0)
-      void Ui.toast(tr('habit_added_today'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => {
-        if (!undo) return
-        const x = AppStore.dbRaw; x.restoreToday(h.id, before); for (const t of doneTimes) if (!x.isChecked(h.id, now, t)) x.toggleCheck(h.id, now, t); Ui.commit()
-      })
-      return
-    }
-    const before = d.setInToday(h.id, !on, now); if (!before) return
+    const d = AppStore.dbRaw; const before = d.schedSnap(h.id); if (!before) return
+    const pickBefore = OncePick.has(h.id, now)
+    if (on) { if (d.deactivateSchedule(h.id, now)) OncePick.set(h.id, now, true) }
+    else { d.activateSchedule(h.id, now, pickBefore); OncePick.set(h.id, now, false) }
     Ui.commit(); Feedback.haptic()
     if (!on) Ui.circle(0)                      // 5.5: handgetekende groene cirkel om Dag
-    void Ui.toast(tr(on ? 'habit_removed_today' : 'habit_added_today'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => {
-      if (undo) { AppStore.dbRaw.restoreToday(h.id, before); Ui.commit() }
+    void Ui.toast(tr(on ? 'schedule_deactivated' : 'schedule_activated'), tr('habit_undo'), TODAY_TOAST_MS).then(undo => {
+      if (undo) { AppStore.dbRaw.schedRestore(h.id, before); OncePick.set(h.id, now, pickBefore); Ui.commit() }
     })
   }
   // 19 dec (Jobs wens): agenda met + (groen) of − (rood); uitleg als tooltip bij hover of lang indrukken
@@ -92,7 +80,7 @@ export function planLineOf(h: Habit, split = false): { text: string; extra?: str
 
 /** Habit-kaart zonder gebaren (bijv. in lijsten elders): de gedeelde habitrij met de ronde knop. */
 export function LibraryCard({ h, bg }: { h: Habit; bg?: string }) {
-  return <HabitRow h={h} bg={bg} showPlan={false} chips={<DayChips h={h} />} trailing={<PlanToggle h={h} />} />
+  return <HabitRow h={h} bg={bg} showPlan={false} titleTime={h.times.join(', ')} chips={<WeekButtons h={h} />} trailing={<PlanToggle h={h} />} />
 }
 
 /**

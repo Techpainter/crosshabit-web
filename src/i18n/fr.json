@@ -1175,5 +1175,10 @@
  "agenda_note": "Sur le web, tu ajoutes les rendez-vous avec un fichier .ics de Google Agenda ou Apple Calendrier. Pour les mettre à jour, importe à nouveau. Ils restent sur ton appareil et ne sont pas inclus dans l'export.",
  "chip_cal": "Agd",
  "agenda_all_day": "Toute la journée",
- "agenda_item_0": "Rendez-vous de ton agenda : {0}"
+ "agenda_item_0": "Rendez-vous de ton agenda : {0}",
+ "activate_schedule": "Activer le planning",
+ "deactivate_schedule": "Désactiver le planning",
+ "schedule_activated": "Planning activé",
+ "schedule_deactivated": "Planning désactivé",
+ "once_pick_sr": "Une fois aujourd'hui, ajouté avec le bouton agenda"
 }

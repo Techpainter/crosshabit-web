@@ -1175,5 +1175,10 @@
  "agenda_note": "Im Web fügst du Termine mit einer .ics-Datei aus Google Kalender oder Apple Kalender hinzu. Zum Aktualisieren importierst du erneut. Sie bleiben auf deinem Gerät und kommen nicht mit in den Export.",
  "chip_cal": "Kal",
  "agenda_all_day": "Ganztägig",
- "agenda_item_0": "Termin aus deinem Kalender: {0}"
+ "agenda_item_0": "Termin aus deinem Kalender: {0}",
+ "activate_schedule": "Plan aktivieren",
+ "deactivate_schedule": "Plan deaktivieren",
+ "schedule_activated": "Plan aktiviert",
+ "schedule_deactivated": "Plan deaktiviert",
+ "once_pick_sr": "Einmal heute, mit der Kalendertaste hinzufügen"
 }

@@ -18,3 +18,4 @@ export {
 } from './dom'
 export * from './webtext'
 export * from './addbar'
+export { OncePick } from './oncepick'

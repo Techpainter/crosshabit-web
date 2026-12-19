@@ -793,10 +793,11 @@ export class Db {
   livePerson(): Person | null { return this.lastPerson() }
   /** Regels van Dag (één per tijdstip) in twee habitblokken; de volgorde van de blokken staat in settings.blocks. */
   todayParts(date: string, filter: FilterArg = ALL): TodayParts {
-    // D: probeer-modus: alle habits van de persoon, ongeacht weekdag; zonder tijd = ongepland
+    // D: probeer-modus: de habits van de persoon; zonder tijd = ongepland. 19 dec (Rik): de dagen zijn aanpasbaar, dus alleen op die weekdagen
     const op = this.overridePerson(date)
     if (op != null) {
-      const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId))
+      const wd = this.weekday(date)
+      const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId) && h.days.has(wd))
       const slots = hs.flatMap(h => (h.times.length ? h.times : [null]).map(t => new Slot(h, t)))
       return new TodayParts(slots.filter(s => s.time == null), sortedBy(slots.filter(s => s.time != null), s => s.time ?? ''))
     }
@@ -1194,6 +1195,52 @@ export class Db {
       if (!h.active) { h.startDate = h.startDate != null && h.startDate <= from ? h.startDate : from; h.active = true }
       h.inLibrary = true
     } else h.active = false
+  }
+  /* ---- 19 dec (Jobs specificatie): weekdagknoppen, Once en de agendaknop op de habitkaart ---- */
+  /** Het vaste schema staat aan (groen). */
+  schedOn(h: Habit): boolean { return h.active && h.days.size > 0 }
+  /** Eenmalig toegevoegd op [date] (en die dag is geen vaste dag). */
+  onceAdded(h: Habit, date: string): boolean { return h.onceDates.includes(date) && !this.weeklyOn(h, date) }
+  /** In de agenda: schema aan of eenmalig toegevoegd (groene rand, rode min). */
+  inAgenda(h: Habit, date: string): boolean { return this.schedOn(h) || this.onceAdded(h, date) }
+  /** Dagknop: een gekozen dag eraf, een andere erbij. Schema aan blijft aan (zonder dagen gaat het uit); uit blijft uit, de dagen worden onthouden. */
+  toggleDay(id: string, day: number, date: string): void {
+    const h = this.habit(id); if (!h) return
+    const days = new Set(this.formDays(h)); if (days.has(day)) days.delete(day); else days.add(day)
+    h.days = days
+    if (h.active) { if (days.size === 0) h.active = false }
+    else if (h.startDate == null) h.startDate = date
+  }
+  /** Plus: schema aan op de gekozen dagen (geen dagen = elke dag), met Once ook eenmalig vandaag. Alleen Once en geen dagen: alleen vandaag. */
+  activateSchedule(id: string, date: string, withOnce: boolean): void {
+    const h = this.habit(id); if (!h) return
+    if (this.formDays(h).size === 0 && withOnce) { this.setInToday(id, true, date); return }
+    this.setSchedule(id, true, this.formDays(h), date)
+    h.skipDates = h.skipDates.filter(d => d !== date)
+    if (withOnce && !this.weeklyOn(h, date)) this.setInToday(id, true, date)
+  }
+  /** Min: schema uit (dagen blijven onthouden) en een eenmalige toevoeging van vandaag eraf. Geeft terug of Once vandaag was toegevoegd. */
+  deactivateSchedule(id: string, date: string): boolean {
+    const h = this.habit(id); if (!h) return false
+    const once = this.onceAdded(h, date)
+    h.active = false; h.onceDates = h.onceDates.filter(d => d !== date)
+    return once
+  }
+  /** Once direct aan of uit (schema staat al aan). */
+  setOnce(id: string, on: boolean, date: string): void { this.setInToday(id, on, date) }
+  /** Momentopname van de planning van een habit, voor Ongedaan. */
+  schedSnap(id: string): { active: boolean; days: number[]; start: string | null; once: string[]; skip: string[] } | null {
+    const h = this.habit(id); return h ? { active: h.active, days: [...h.days], start: h.startDate, once: [...h.onceDates], skip: [...h.skipDates] } : null
+  }
+  schedRestore(id: string, s: { active: boolean; days: number[]; start: string | null; once: string[]; skip: string[] }): void {
+    const h = this.habit(id); if (!h) return
+    h.active = s.active; h.days = new Set(s.days); h.startDate = s.start; h.onceDates = [...s.once]; h.skipDates = [...s.skip]
+  }
+  /** Inspiratie: dag van een habit bij een persoon aan of uit (de dagen van Leef als). */
+  togglePersonDay(id: string, day: number): void {
+    const h = this.habit(id); if (!h) return
+    const days = new Set(h.days); if (days.has(day)) days.delete(day); else days.add(day)
+    h.days = days
   }
   /** Dagen die het bewerkscherm toont: gepland, of onthouden van een eerder schema (de habit was ooit gepland). Nooit gepland: geen. */
   formDays(h: Habit): ReadonlySet<number> { return h.active || h.startDate != null ? h.days : new Set<number>() }

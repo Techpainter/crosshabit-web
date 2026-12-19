@@ -1175,5 +1175,10 @@
  "agenda_note": "Op web zet je de afspraken erin met een .ics-bestand uit Google Agenda of Apple Agenda. Wil je ze bijwerken, dan importeer je opnieuw. Ze blijven op je eigen apparaat en gaan niet mee in de export.",
  "chip_cal": "Cal",
  "agenda_all_day": "Hele dag",
- "agenda_item_0": "Afspraak uit je agenda: {0}"
+ "agenda_item_0": "Afspraak uit je agenda: {0}",
+ "activate_schedule": "Schema activeren",
+ "deactivate_schedule": "Schema deactiveren",
+ "schedule_activated": "Schema geactiveerd",
+ "schedule_deactivated": "Schema gedeactiveerd",
+ "once_pick_sr": "Eenmalig vandaag, kies je met de agendaknop"
 }

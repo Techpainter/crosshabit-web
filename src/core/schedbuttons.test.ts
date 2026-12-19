@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import { Db } from './model'
+
+/** Jobs specificatie (19 dec): dagknoppen, Once en de agendaknop op de habitkaart. 2026-12-19 is een zaterdag (6). */
+const SAT = '2026-12-19', SUN = '2026-12-20'
+describe('dagknoppen en Once', () => {
+  it('dagen tikken zonder schema: onthouden, niet gepland; plus zet het schema aan op die dagen, min onthoudt ze', () => {
+    const d = Db.seeded('en'); const h = d.createHabit('Lezen', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.toggleDay(h.id, 1, SAT); d.toggleDay(h.id, 3, SAT)
+    expect(h.active).toBe(false); expect([...d.formDays(h)].sort()).toEqual([1, 3]); expect(d.inAgenda(h, SAT)).toBe(false)
+    d.activateSchedule(h.id, SAT, false)
+    expect(d.schedOn(h)).toBe(true); expect([...h.days].sort()).toEqual([1, 3]); expect(d.scheduledOn(h, SAT)).toBe(false)
+    expect(d.deactivateSchedule(h.id, SAT)).toBe(false)
+    expect(h.active).toBe(false); expect([...d.formDays(h)].sort()).toEqual([1, 3])
+  })
+
+  it('tikken bij een actief schema werkt meteen; zonder dagen gaat het schema uit', () => {
+    const d = Db.seeded('en'); const h = d.createHabit('Wandelen', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.toggleDay(h.id, 2, SAT); d.activateSchedule(h.id, SAT, false)
+    d.toggleDay(h.id, 6, SAT)
+    expect(d.scheduledOn(h, SAT)).toBe(true)                             // zaterdag erbij: vandaag in Dag
+    d.toggleDay(h.id, 6, SAT); d.toggleDay(h.id, 2, SAT)
+    expect(h.active).toBe(false); expect(d.inAgenda(h, SAT)).toBe(false)
+  })
+
+  it('Once gaat alleen vandaag mee met de plus, verandert het schema niet en geldt niet morgen', () => {
+    const d = Db.seeded('en'); const h = d.createHabit('Dagboek', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.toggleDay(h.id, 1, SAT); d.activateSchedule(h.id, SAT, true)
+    expect(d.onceAdded(h, SAT)).toBe(true); expect([...h.days]).toEqual([1]); expect(d.scheduledOn(h, SUN)).toBe(false)
+    expect(d.deactivateSchedule(h.id, SAT)).toBe(true)                  // Once was toegevoegd: weer klaarzetten (blauw)
+    expect(d.onceAdded(h, SAT)).toBe(false); expect([...h.days]).toEqual([1])
+  })
+
+  it('plus zonder dagen: elke dag; alleen Once en geen dagen: alleen vandaag', () => {
+    const d = Db.seeded('en')
+    const a = d.createHabit('A', null, new Set([1, 2, 3, 4, 5, 6, 7]), null); d.activateSchedule(a.id, SAT, false)
+    expect(d.schedOn(a)).toBe(true); expect(a.days.size).toBe(7)
+    const b = d.createHabit('B', null, new Set([1, 2, 3, 4, 5, 6, 7]), null); d.activateSchedule(b.id, SAT, true)
+    expect(d.schedOn(b)).toBe(false); expect(d.onceAdded(b, SAT)).toBe(true); expect(d.inAgenda(b, SAT)).toBe(true)
+  })
+
+  it('ongedaan zet de hele planning terug', () => {
+    const d = Db.seeded('en'); const h = d.createHabit('C', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.toggleDay(h.id, 4, SAT); const snap = d.schedSnap(h.id)!
+    d.activateSchedule(h.id, SAT, true); d.schedRestore(h.id, snap)
+    expect(h.active).toBe(false); expect(h.onceDates).toEqual([]); expect([...d.formDays(h)]).toEqual([4])
+  })
+
+  it('Leef als toont alleen de habits van de persoon op hun dagen', () => {
+    const d = Db.seeded('en'); const p = d.persons.find(x => d.personHabits(x).length >= 2)!
+    const [h1, h2] = d.personHabits(p)
+    h1.days = new Set([1, 2, 3, 4, 5, 6, 7]); h2.days = new Set([1, 2, 3, 4, 5, 6, 7])
+    d.startOverride(p.id, SAT)
+    const before = d.todaySlots(SAT).length
+    d.togglePersonDay(h2.id, 6)
+    expect(d.todaySlots(SAT).length).toBe(before - h2.times.length - (h2.times.length === 0 ? 1 : 0))
+  })
+})

@@ -1175,5 +1175,10 @@
  "agenda_note": "En la web añades las citas con un archivo .ics de Google Calendar o Apple Calendar. Para actualizarlas, vuelve a importar. Se quedan en tu dispositivo y no se incluyen en la exportación.",
  "chip_cal": "Cal",
  "agenda_all_day": "Todo el día",
- "agenda_item_0": "Cita de tu calendario: {0}"
+ "agenda_item_0": "Cita de tu calendario: {0}",
+ "activate_schedule": "Activar el horario",
+ "deactivate_schedule": "Desactivar el horario",
+ "schedule_activated": "Horario activado",
+ "schedule_deactivated": "Horario desactivado",
+ "once_pick_sr": "Una vez hoy, se añade con el botón de agenda"
 }

@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB; --wk-grey: #EFEAE1; --wk-grey-fg: #6B6256; --wk-grey-line: #DDD4C5; --wk-pick: #DCE6EE; --wk-pick-fg: #3F5A6E; --wk-on: #D5ECDB; --wk-on-fg: #1F6236;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -32,14 +32,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #2E333B; --wk-grey-fg: #AEB6C0; --wk-grey-line: #3E444D; --wk-pick: #33465A; --wk-pick-fg: #CFE0EE; --wk-on: #26452F; --wk-on-fg: #BFE6CC; color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
   --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #2E333B; --wk-grey-fg: #AEB6C0; --wk-grey-line: #3E444D; --wk-pick: #33465A; --wk-pick-fg: #CFE0EE; --wk-on: #26452F; --wk-on-fg: #BFE6CC; color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
@@ -316,12 +316,19 @@ svg { display: block; }
 .plantip { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 30; white-space: nowrap; pointer-events: none; padding: 6px 10px; border-radius: 8px;
   background: var(--ink); color: var(--bg); font-size: 12px; line-height: 16px; font-weight: 600; }
 /* statuschips met de dagen (alleen informatie), altijd op één regel */
-.dchips { display: flex; flex-wrap: nowrap; gap: 2px; align-items: center; margin-top: 5px; white-space: nowrap; overflow: hidden; }
-.dchips .tm { font-size: 11px; line-height: 16px; color: var(--muted); margin-right: 2px; flex: 0 0 auto; }
-.dchip { flex: 0 0 auto; padding: 0 3.5px; border-radius: 999px; background: var(--chip-green-bg); color: var(--chip-green-fg); font-size: 10.5px; line-height: 16px; font-weight: 600; }
-.dchip.now { background: var(--plan-green); color: var(--on-plan-green); font-weight: 800; }
-.dchip.off { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.2px var(--chip-off-line); }
-.dchip.once { background: var(--chip-blue-bg); color: var(--chip-blue-fg); }
+.wkbtns { display: flex; flex-wrap: nowrap; gap: 3px; align-items: center; margin-top: 6px; white-space: nowrap; }
+/* 19 dec: klein zichtbaar knopje (20 bij 18), maar het tikvlak loopt 7 px boven en onder en tot halverwege de buren door */
+.wk { position: relative; flex: 0 0 auto; width: 20px; height: 18px; padding: 0; border: 0; border-radius: 5px; font: inherit; font-size: 9.5px; line-height: 18px;
+  font-weight: 600; text-align: center; background: var(--wk-grey); color: var(--wk-grey-fg); box-shadow: inset 0 0 0 1px var(--wk-grey-line);
+  -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.wk::after { content: ''; position: absolute; inset: -7px -2px; }
+.wk.pick { background: var(--wk-pick); color: var(--wk-pick-fg); box-shadow: none; }
+.wk.on { background: var(--wk-on); color: var(--wk-on-fg); box-shadow: none; }
+.wk.once { width: auto; padding: 0 6px; margin-left: 5px; }
+.wk.once::after { inset: -7px -4px; }
+.wk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.rowtime { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.habitrow.tab .rowicon { width: 22px; font-size: 18px; margin: 0 12px 0 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 

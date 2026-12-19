@@ -1175,5 +1175,10 @@
  "agenda_note": "On the web you add appointments with an .ics file from Google Calendar or Apple Calendar. To update them, import again. They stay on your own device and are not included in the export.",
  "chip_cal": "Cal",
  "agenda_all_day": "All day",
- "agenda_item_0": "Appointment from your calendar: {0}"
+ "agenda_item_0": "Appointment from your calendar: {0}",
+ "activate_schedule": "Activate schedule",
+ "deactivate_schedule": "Deactivate schedule",
+ "schedule_activated": "Schedule activated",
+ "schedule_deactivated": "Schedule deactivated",
+ "once_pick_sr": "Once today, added with the calendar button"
 }

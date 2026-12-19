@@ -11,11 +11,10 @@ import type { Habit, Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { personMatches } from '../core/search'
 import { HabitLinks } from '../core/links'
-import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape,
+  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, WeekButtons,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -386,8 +385,9 @@ function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: Dra
   return (
     <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
-      // fixes K6: één aanduiding; of de habit in Habits staat, toont alleen het icoon rechts (plus of vinkje)
-      subline={planLabel(h, db.lang)}
+      // 19 dec (Rik): tijd achter de naam en tikbare dagknoppen; groen als Leef als voor deze persoon aan staat
+      subline={null} titleTime={h.times.join(', ')}
+      chips={<WeekButtons h={h} person={{ live: db.livePerson()?.habitIds.includes(h.id) === true }} />}
       badge={db.isEstimatedDays(h) ? <EstimateBadge /> : undefined}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {
