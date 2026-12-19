@@ -1152,5 +1152,6 @@
  "pause_folder_0": "Map {0} pauzeren",
  "resume_folder_0": "Map {0} weer aanzetten",
  "swipe_remove": "Verwijderen",
- "now_0": "Nu {0}"
+ "now_0": "Nu {0}",
+ "chip_todo": "To-do"
 }

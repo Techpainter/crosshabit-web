@@ -472,7 +472,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
   const tasks = openTasks                  // 5.8: de open to-do's van de gekozen dag (met tijd eerst); afgeronde staan in Gedaan
   // briefing 11: Gedaan staat er altijd, ook leeg
-  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
+  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 || openTasks.some(t => t.dueTime != null) : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
   const rect = (m: Map<string, HTMLElement>, k: string) => m.get(k)?.getBoundingClientRect() ?? null
   const half = 6, rowGap = 3
 
@@ -511,9 +511,10 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
       </>
     )
   }
-  const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void, icon?: readonly string[]) => {
-    const n = slots.filter(s => db.isChecked(s.habit.id, s.dateOn(date), s.time)).length
-    return <FoldHeader day title={title} icon={icon} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
+  const header = (title: string, slots: Slot[], open: boolean, h: DragHandle | undefined, onToggle: () => void, icon?: readonly string[], extra: Task[] = []) => {
+    const n = slots.filter(s => db.isChecked(s.habit.id, s.dateOn(date), s.time)).length + extra.filter(t => t.done).length
+    const all = slots.length + extra.length
+    return <FoldHeader day title={title} icon={icon} badge={`${n}/${all}`} badgeDesc={tr('0_of_1_done', n, all)} open={open} handle={h} onToggle={onToggle} />
   }
 
   // 19 dec (Jobs wens): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
@@ -528,6 +529,12 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
       </div>
     ) }
   })
+  // to-do's met een tijd: tussen de habits op hun tijd, met de chip To-do; de volgorde wijzig je alleen met de tijd
+  for (const t of openTasks) {
+    if (t.dueTime == null || Ui.taskEdit === t.id) continue
+    timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} onToggled={d => taskToggled(t, d)} /> })
+  }
+  timedEntries.sort((a, b) => a.min - b.min)
   const nowAt = date === today() ? timedEntries.filter(e => e.min <= nowMin).length : -1
   const untimedIds = parts.untimed.map(s => s.id)
   const untimedSlot = parts.untimed.some(s => !!s.habit.icon)
@@ -608,7 +615,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer} {...(blockDrag(b) as JSX.HTMLAttributes<HTMLDivElement>)} style={outer.style}>
               <div ref={reg(blockIn, b)}>
-                {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK)}
+                {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK, allTasks.filter(t => t.dueTime != null))}
                 {blockActions(b, tr('with_time'))}
                 {open && (
                   <div role="group" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
@@ -711,6 +718,26 @@ function alphaHex(hex: string, a: number): string {
 }
 
 /* ---------------- één habitregel ---------------- */
+
+/** 19 dec (Jobs wens): to-do met een tijd tussen de geplande habits: kleinere tekst, chip To-do, tijd tikbaar; naam tikken = bewerken. */
+function TimedTask({ task, date, onToggled }: { task: Task; date: string; onToggled: (nowDone: boolean) => void }) {
+  const now = today()
+  const time = (
+    <>
+      <span class="rowchip" aria-hidden="true">{tr('chip_todo')}</span>
+      <button type="button" class="dtime" aria-label={tr('change_time_0', task.dueTime ?? '')}
+        onClick={() => pickTime(task.dueTime, tm => { AppStore.dbRaw.setTaskTime(task.id, tm); Ui.commit() })}>
+        <span style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px' }}>{task.dueTime}</span>
+      </button>
+    </>
+  )
+  return (
+    <div class={DoneMove.taskCls(date, task.id)} data-testid="geplande-taak">
+      <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small onNameClick={() => { Ui.taskEdit = task.id; AppStore.dbRaw.settings.tasksOpen = true; Ui.commit() }}
+        nameLabel={tr('edit')} onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={onToggled} middle={time} />
+    </div>
+  )
+}
 
 /** 19 dec (Jobs wens): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
 function NowLine({ minute }: { minute: number }) {

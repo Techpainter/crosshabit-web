@@ -1152,5 +1152,6 @@
  "pause_folder_0": "Pausar la carpeta {0}",
  "resume_folder_0": "Reanudar la carpeta {0}",
  "swipe_remove": "Quitar",
- "now_0": "Ahora {0}"
+ "now_0": "Ahora {0}",
+ "chip_todo": "Tarea"
 }

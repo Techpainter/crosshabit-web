@@ -108,6 +108,8 @@ export interface CheckCardProps {
   bold?: boolean; state?: string | null; tint?: string | null; icon?: string | null; iconSlot?: boolean
   /** 13 dec (6): kleur van het afvinkrondje als hij gedaan is: de accentkleur van de map ("#RRGGBB"), anders de gewone accentkleur. */
   fill?: string | null
+  /** 19 dec (Jobs wens): kleinere tekst (to-do of agenda-afspraak tussen de geplande habits). */
+  small?: boolean
   /** Maakt de naam tikbaar (taak bewerken); [nameLabel] = wat de tik doet. */
   onNameClick?: (e?: MouseEvent) => void; nameLabel?: string
   /** null = alleen tonen (Archief). Geeft de nieuwe stand terug. */
@@ -122,7 +124,7 @@ export function CheckCard(pr: CheckCardProps) {
   const s = AppStore.db.settings
   const d = DayTokens.of(s.dayView)
   const task = style === 'task' || style === 'archived'
-  const fontSize = (task ? d.taskSp : d.nameSp) * DayFonts.scale(s.dayFont)
+  const fontSize = (task || pr.small ? d.taskSp : d.nameSp) * DayFonts.scale(s.dayFont)
   const lineSp = Math.ceil(fontSize * 1.3)   // fixes v3 (6): ruimte voor hoge letters en staarten (gjpy)
   // 14 dec: in Standaard met Groot zijn de iconen even groot als bij het handschrift (anders werden ze te klein)
   const emojiSp = s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : fontSize * d.iconFactor

@@ -1152,5 +1152,6 @@
  "pause_folder_0": "Pause folder {0}",
  "resume_folder_0": "Resume folder {0}",
  "swipe_remove": "Remove",
- "now_0": "Now {0}"
+ "now_0": "Now {0}",
+ "chip_todo": "To-do"
 }

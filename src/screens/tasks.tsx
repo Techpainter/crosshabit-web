@@ -12,7 +12,7 @@ import type { Task } from '../core/model'
 import { tr } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { taskProblemText } from '../core/labels'
-import { Btn, DayTokens, FoldHeader, PlusMark, SvgPaths, SwipeCard, TextField, TimeField, TRASH, dayFontFamily, pickDate } from '../ui'
+import { Btn, CLOCK_PLUS, DayTokens, FoldHeader, PlusMark, SvgPaths, SwipeCard, TextField, TimeField, TRASH, dayFontFamily, pickDate, pickTime } from '../ui'
 import type { DragHandle } from '../ui'
 import { CheckCard, useTodayCss } from './today-card'
 
@@ -27,24 +27,26 @@ export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row,
   const canCheck = date === now        // 5.8: een to-do voor later kun je pas op die dag afvinken
   const open = db.settings.tasksOpen
   // briefing 11: [tasks] zijn de open to-do's (afgeronde staan in Gedaan); de telling in de kop gaat over alle to-do's van de dag
-  const doneCount = all.filter(t => t.done).length
   const edit = Ui.taskEdit
   const move = (t: Task, to: number) => { db.moveTask(t.id, to); Ui.commit() }
   const loose = tasks.filter(t => t.dueTime == null)
+  // 19 dec (Jobs wens): to-do's met een tijd staan tussen de geplande habits; hier alleen die zonder tijd (en een to-do die je bewerkt)
+  const shown = tasks.filter(t => t.dueTime == null || edit === t.id)
+  const dayAll = all.filter(t => t.dueTime == null); const dayDone = dayAll.filter(t => t.done).length
   return (
     <>
       {/* 5.6: het plusje staat er ook als Taken is ingeklapt; tikken klapt dan open en begint een nieuwe taak */}
-      <FoldHeader day title={tr('tasks_title')} badge={`${doneCount}/${all.length}`} badgeDesc={tr('0_of_1_done', doneCount, all.length)} open={open} handle={headerHandle}
+      <FoldHeader day title={tr('tasks_title')} badge={`${dayDone}/${dayAll.length}`} badgeDesc={tr('0_of_1_done', dayDone, dayAll.length)} open={open} handle={headerHandle}
         onToggle={() => { db.settings.tasksOpen = !open; if (open) Ui.taskEdit = null; Ui.commit() }}
         trailing={<span style={{ paddingRight: 8, flex: '0 0 auto' }}><AddTaskButton onClick={() => { if (!db.settings.tasksOpen) { db.settings.tasksOpen = true; Ui.commit() }; Ui.taskEdit = 'new' }} /></span>} />
       {headerExtra}
-      {open && tasks.map((task, i) => (
+      {open && shown.map((task, i) => (
         edit === task.id ? <TaskEditor key={task.id} task={task} date={date} /> : row(task, i, (
           // 5.6.2: de ruimte eronder staat buiten de veegkaart, zodat Bewerken/Verwijderen precies even hoog zijn als het blokje
           <div style={{ paddingBottom: 6 }}>
             <SwipeCard onEdit={() => { Ui.taskEdit = task.id }} onDelete={() => deleteTask(task)} deleteLabel={tr('delete_to_do_0', task.text)}>
               <CheckCard name={task.text} done={task.done} canCheck={canCheck} style="task" onNameClick={() => { Ui.taskEdit = task.id }} nameLabel={tr('edit')}
-                onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={d => onToggled(task, d)} middle={<TaskTime task={task} />} />
+                onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={d => onToggled(task, d)} middle={task.dueTime == null ? <TaskClock task={task} /> : <TaskTime task={task} />} />
             </SwipeCard>
             {task.dueTime == null && loose.indexOf(task) > 0 && <button type="button" class="sr" onClick={() => move(task, loose.indexOf(task) - 1)}>{tr('move_up') + ': ' + task.text}</button>}
             {task.dueTime == null && loose.indexOf(task) < loose.length - 1 && <button type="button" class="sr" onClick={() => move(task, loose.indexOf(task) + 1)}>{tr('move_down') + ': ' + task.text}</button>}
@@ -139,6 +141,16 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
         <Btn text={'✓  ' + tr('save')} primary enabled={text.trim() !== ''} onClick={save} />
       </div>
     </div>
+  )
+}
+
+/** 19 dec (Jobs wens): klokje met plus bij een to-do zonder tijd; een tijd kiezen zet hem tussen de geplande habits. */
+export function TaskClock({ task }: { task: Task }) {
+  return (
+    <button type="button" class="iconbtn" aria-label={tr('add_time') + ': ' + task.text} data-testid="taak-klok"
+      onClick={e => { e.stopPropagation(); pickTime(null, tm => { AppStore.dbRaw.setTaskTime(task.id, tm); Ui.commit() }) }}>
+      <SvgPaths paths={CLOCK_PLUS} size={20} color="var(--muted)" stroke={1.7} />
+    </button>
   )
 }
 

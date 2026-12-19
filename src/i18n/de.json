@@ -1152,5 +1152,6 @@
  "pause_folder_0": "Ordner {0} pausieren",
  "resume_folder_0": "Ordner {0} fortsetzen",
  "swipe_remove": "Entfernen",
- "now_0": "Jetzt {0}"
+ "now_0": "Jetzt {0}",
+ "chip_todo": "To-do"
 }
