@@ -621,13 +621,14 @@ export class Db {
   }
   /**
    * 5.4: Herstel standaardinhoud. De bekende personen en hun standaardhabits komen terug zoals bij de oplevering.
-   * Eigen personen, eigen habits, planning, afvinkingen, categorieën, mappen en instellingen blijven. Geeft het aantal herstelde personen.
+   * Eigen personen, eigen habits in Habits, planning, afvinkingen, mappen en instellingen blijven. Habits die je zelf bij een bekend persoon
+   * zette, gaan weg (19 dec). Geeft het aantal herstelde personen.
    */
   restoreDefaults(): number {
     this.settings.removedPeople.clear()
     for (const sp of STD_PEOPLE) {
       const p = this.persons.find(x => x.key === sp.key) ?? this.addStdPerson(sp)
-      p.customName = null; p.customAbout = null; p.customLines = null; p.customEmoji = null
+      p.customName = null; p.customAbout = null; p.customLines = null; p.customEmoji = null; p.iconFirst = false
       sp.habitKeys.forEach((k, i) => {
         const sh = stdHabit(k); if (!sh) return
         const h = p.habitIds.map(id => this.habit(id)).find(x => x != null && x.key === k)
@@ -640,8 +641,10 @@ export class Db {
       // de standaardhabits weer in hun oorspronkelijke volgorde bovenaan; eigen habits eronder
       const std: string[] = []
       for (const k of sp.habitKeys) { const id = p.habitIds.find(x => this.habit(x)?.key === k); if (id != null) std.push(id) }
-      const rest = p.habitIds.filter(x => !std.includes(x))
-      p.habitIds.splice(0, p.habitIds.length, ...std, ...rest)
+      // 19 dec (Rik): habits die je zelf aan een bekend persoon toevoegde, gaan weg (een kopie in Habits blijft staan)
+      const rest = new Set(p.habitIds.filter(x => !std.includes(x)))
+      removeAll(this.habits, h => rest.has(h.id) && !h.inLibrary)
+      p.habitIds.splice(0, p.habitIds.length, ...std)
     }
     return STD_PEOPLE.length
   }
@@ -1457,7 +1460,7 @@ export class Db {
     return rec
   }
   /**
-   * Inspiratie: nieuwe personen bovenaan in de volgorde van de tekst, bestaande personen (P7) krijgen de gewoonten achteraan.
+   * Inspiratie: nieuwe personen bovenaan in de volgorde van de tekst, bestaande personen (P7) krijgen de gewoonten op tijd ertussen (19 dec).
    * De gewoonten staan alleen bij de persoon (niet in Habits of Dag), precies zoals een habit die je bij een persoon typt.
    */
   importPersons(ops: readonly ImportOp[]): ImportRecord & { touched: number } {
@@ -1473,12 +1476,24 @@ export class Db {
       const added = op.habits.filter(it => it.text.trim() !== '' && !p!.habitIds.some(x => this.habit(x)?.name(this.lang).trim().toLocaleLowerCase() === it.text.trim().toLocaleLowerCase()))
       for (const it of added) {
         const h = this.createHabit(it.text, it.time ?? null, it.days ? new Set(it.days) : ALL_DAYS, null, `person:${p.id}`); h.inLibrary = false
-        p.habitIds.push(h.id); rec.habits.push(h.id)
+        if (fresh.includes(p)) p.habitIds.push(h.id); else insertAt(p.habitIds, this.timeSlot(p.habitIds, h.times[0] ?? null), h.id)
+        rec.habits.push(h.id)
       }
       if (op.action === 'append' && !fresh.includes(p) && added.length > 0) touched++
     })
     this.persons.unshift(...fresh)
     return { ...rec, touched }
+  }
+  /**
+   * 19 dec (Rik): plek voor een geplakte habit bij een persoon. Met een tijd: na de laatste habit met een tijd die niet later is, anders voor
+   * de eerste habit met een tijd. Zonder tijd, of als er geen habit met een tijd is: achteraan. De bestaande habits houden hun volgorde.
+   */
+  private timeSlot(ids: readonly string[], time: string | null): number {
+    if (time == null) return ids.length
+    const t = (id: string) => this.habit(id)?.times[0] ?? null
+    let last = -1, first = -1
+    ids.forEach((id, i) => { const x = t(id); if (x == null) return; if (first < 0) first = i; if (x <= time) last = i })
+    return last >= 0 ? last + 1 : first >= 0 ? first : ids.length
   }
   /** Draait een import in één keer terug: nieuwe personen weg, toegevoegde gewoonten weg (ook bij bestaande personen). */
   undoImport(rec: ImportRecord): void {

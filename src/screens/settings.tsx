@@ -17,7 +17,7 @@ import { AgendaStore } from '../ui/agendastore'
 import { today } from '../core/dates'
 import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct } from '../core/backgrounds'
 import { Photos, photoVersion } from '../core/photos'
-import { APP_BG } from '../ui/bglayer'
+import { APP_BG, clearBgChoice } from '../ui/bglayer'
 import { BgEditor, emptyDraft, saveDraft } from './bg-editor'
 import { CLEAN_CHOICES, DEFAULT_CHOICE, cleanStats, runCleanup, type CleanChoice, type CleanKind } from '../core/cleanup'
 import { applyImport, ownCounts, planImport, type PersonsFile } from '../core/persons-share'
@@ -77,10 +77,10 @@ function Group({ title, danger = false, testId, children }: { title: string; dan
 }
 
 /** Kaart: titel (rood bij [danger]) als die iets toevoegt aan de groepskop, optionele uitleg (één zin), inhoud. */
-function SCard({ title, text, danger = false, testId, compact = false, children }: { title?: string; text?: string; danger?: boolean; testId?: string; compact?: boolean; children?: ComponentChildren }) {
+function SCard({ title, text, danger = false, testId, compact = false, small = false, children }: { title?: string; text?: string; danger?: boolean; testId?: string; compact?: boolean; small?: boolean; children?: ComponentChildren }) {
   return (
     <section class={'scard' + (compact ? ' scard-compact' : '')} data-testid={testId}>
-      {title != null && <h3 class={'scard-title' + (danger ? ' danger' : '')}>{title}</h3>}
+      {title != null && <h3 class={'scard-title' + (danger ? ' danger' : '') + (small ? ' small' : '')}>{title}</h3>}
       {text != null && <p class="scard-text">{text}</p>}
       {children}
     </section>
@@ -183,7 +183,7 @@ function CalendarCard() {
   const changed = last != null && last.fp !== Calendar.fingerprint(db)
   const when = last ? new Date(last.at).toLocaleString(db.lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
   return (
-    <SCard title={webText('cal_title')} text={tr('cal_intro2')} testId="agenda">
+    <SCard title={webText('cal_title')} text={tr('cal_intro2')} testId="agenda" small>
       {n === 0 ? <p class="scard-text">{webText('cal_none')}</p>
         : last == null ? <p class="scard-text" data-testid="agenda-geen">{tr('cal_no_file')}</p>
         : changed && (
@@ -216,7 +216,7 @@ function AgendaImportCard() {
   }
   const when = saved ? new Date(saved.at).toLocaleString(db.lang, { day: 'numeric', month: 'long' }) : ''
   return (
-    <SCard title={tr('agenda_title')} text={tr('agenda_intro')} testId="agenda-import">
+    <SCard title={tr('agenda_title')} text={tr('agenda_intro')} testId="agenda-import" small>
       {saved != null && <p class="scard-text" data-testid="agenda-stand">{tr('agenda_status_0_1', String(saved.events.length), when)}</p>}
       <input ref={file} type="file" accept=".ics,text/calendar" style={{ display: 'none' }} data-testid="agenda-bestand"
         onChange={e => { const el = e.currentTarget as HTMLInputElement; chosen(el.files?.[0]); el.value = '' }} />
@@ -227,7 +227,7 @@ function AgendaImportCard() {
           void Ui.toast(tr('agenda_removed'), tr('undo')).then(undo => { if (undo && old) AgendaStore.restore(old) })
         }} />}
       </div>
-      <p class="scard-text" style={{ fontSize: 12, lineHeight: '17px', marginTop: 10 }}>{tr('agenda_note')}</p>
+      <p class="scard-text" style={{ marginTop: 10, marginBottom: 0 }}>{tr('agenda_note')}</p>
     </SCard>
   )
 }
@@ -338,7 +338,7 @@ function DefaultContentCard() {
           <div class="sheet-row2">
             <button type="button" class="btn" onClick={() => setAsk(false)}>{tr('cancel_short')}</button>
             <button type="button" class="btn primary" data-testid="herstel-ja" onClick={() => {
-              AppStore.dbRaw.restoreDefaults(); Ui.commit(); setAsk(false); Ui.fb = tr('default_content_restored_your_own_content')
+              AppStore.dbRaw.restoreDefaults(); clearBgChoice(); Ui.commit(); setAsk(false); Ui.fb = tr('default_content_restored_your_own_content')
             }}>{tr('restore')}</button>
           </div>
         </BottomSheet>

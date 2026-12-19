@@ -69,6 +69,8 @@ export function tapBg(key: string, i: number, nowI: number, n: number): void {
   try { if (c?.pinned === true) localStorage.setItem(PIN_KEY, JSON.stringify(c)); else localStorage.removeItem(PIN_KEY) } catch { /* geen opslag: alleen in het geheugen */ }
 }
 /** Staat er voor [key] op dit scherm een beeld vast? */
+/** 19 dec (Rik): Standaardinhoud herstellen zet gekozen en vastgezette beelden terug naar wisselen op de klok. */
+export function clearBgChoice(): void { bgChoice.value = null; try { localStorage.removeItem(PIN_KEY) } catch { /* geen opslag */ } }
 export function pinnedFor(key: string | null | undefined, w: number, h: number, n: number): boolean { return isPinned(bgChoice.value, key, isWide(w, h), n) }
 /** Plek van het gekozen beeld voor [key] op dit scherm, of -1. */
 export function chosenFor(key: string | null | undefined, w: number, h: number, n: number): number { return chosenIndex(bgChoice.value, key, isWide(w, h), n) }

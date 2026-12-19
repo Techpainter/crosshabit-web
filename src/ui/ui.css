@@ -482,6 +482,8 @@ svg { display: block; }
 .scard { width: 100%; margin-bottom: 12px; border-radius: 18px; background: var(--surface); padding: 16px; }
 .scard-title { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--ink); margin: 0 0 4px; letter-spacing: 0; }
 .scard-title.danger { color: var(--remove); }
+/* 19 dec (Rik): de agendakaarten met kop en tekst zoals de andere instellingen ("Cards and bars") */
+.scard-title.small { font-size: 15px; line-height: 20px; font-weight: 600; margin-bottom: 2px; }
 .scard-text { color: var(--muted); font-size: 14px; line-height: 20px; margin: 0 0 12px; }
 .scard .btn.full { width: 100%; }
 .pills { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--seg-bg); border: 1px solid var(--line); }
