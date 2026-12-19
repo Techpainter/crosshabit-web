@@ -1155,3 +1155,5 @@ html.has-bg .addtask { background: transparent; -webkit-backdrop-filter: none; b
 .hcard .hc-goal + .hc-foot { margin-top: 6px; }
 .hcard .hc-inner > .hc-foot:first-child { margin-top: 2px; }
 html.has-bg .foldheader + * { margin-left: auto; }
+.hc-name .hc-goal { margin-top: 1px; }
+.hcard .hc-inner > .hc-foot:first-child { margin-top: 6px; }

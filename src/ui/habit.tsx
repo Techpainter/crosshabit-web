@@ -164,6 +164,8 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <div class="hc-name">
         <span class="hc-title">{name}</span>
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
+        {/* 19 dec (versie 25, Rik): uitgeklapt staat het doel direct onder de naam */}
+        {open && h.goal != null && h.goal.trim() !== '' && <span class="hc-goal" data-testid="habit-doel">{h.goal}</span>}
       </div>
       <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span>}</div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
@@ -173,7 +175,6 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <div class="hc-agenda">{trailing}</div>
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
-          {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
           {/* 19 dec (versie 25, Rik): rechtsonder een klein potlood: Habit bewerken (naast vegen naar rechts) */}
           {open && <div class="hc-foot"><WeekButtons h={h} />
             <button type="button" class="hc-edit" aria-label={tr('edit') + ': ' + name} data-testid="habit-bewerk" onClick={e => { e.stopPropagation(); onEdit() }}>
