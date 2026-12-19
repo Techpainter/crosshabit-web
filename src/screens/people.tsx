@@ -14,7 +14,7 @@ import { HabitLinks } from '../core/links'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
   Body, Btn, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, WeekButtons,
+  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -29,7 +29,7 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar, personAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { tapBg, chosenFor, pinnedFor, useMinute, useScreen, useSlot } from '../ui/bglayer'
+import { tapBg, chosenFor, ownSlots, pinnedFor, useMinute, useScreen } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
@@ -189,7 +189,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                   {own && <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
 }
                   {own && <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
-                    labels={[tr('daypart_morning'), tr('daypart_afternoon'), tr('daypart_evening'), tr('daypart_night')]}
+                    labels={[1, 2, 3, 4].map(n => tr('photo_0', n))}
                     title={tr('person_background_row')} hint={tr('bg_hint_person')} />}
                 </>
               )}
@@ -356,20 +356,27 @@ function FamousBgRow({ fam, personKey }: { fam: FamousBg; personKey: string }) {
 }
 
 function OwnBgRow({ person }: { person: Person }) {
-  const imgs = personDayBgs(person); const slot = useSlot()
+  // 19 dec (versie 25): zoals bij bekende personen: geen dagdeelwoorden, elke 10 minuten een ander beeld, tik = kiezen, nog een tik = vastzetten
+  const imgs = personDayBgs(person); const minute = useMinute(); const [w, h] = useScreen()
   if (imgs == null) return null
-  const labels = [tr('daypart_morning'), tr('daypart_afternoon'), tr('daypart_evening'), tr('daypart_night')]
+  const slots = ownSlots(person.id, w, h); const tiles = slots.map(k => imgs[k]).filter((x): x is string => x != null)
+  if (tiles.length === 0) return null
+  const chosen = chosenFor(person.id, w, h, slots.length)
+  const now = chosen >= 0 ? chosen : rotationAt(minute, slots.length); const pinned = pinnedFor(person.id, w, h, slots.length)
   return (
     <div class="daybg" data-testid="dagdeel-achtergronden">
       <div class="daybg-grid">
-        {imgs.map((src, i) => (
-          <div key={i} class={'daybg-tile' + (i === slot ? ' now' : '')}>
-            <div class="daybg-img">{src != null ? <img src={src} alt="" loading="lazy" /> : tr('person_background_thumb_none')}</div>
-            <span class="daybg-lbl">{labels[i] + (i === slot ? ' · ' + tr('daypart_now') : '')}</span>
-          </div>
+        {tiles.map((src, i) => (
+          <button type="button" key={i} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
+            aria-label={tr(i !== now ? 'choose_background_0' : pinned ? 'unpin_background_0' : 'pin_background_0', i + 1)}
+            data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)} onClick={() => tapBg(person.id, i, now, slots.length)}>
+            <div class="daybg-img"><img src={src} alt="" loading="lazy" /></div>
+            <span class="daybg-lbl">{i !== now ? '' : pinned
+              ? <span class="daybg-pin"><SvgPaths paths={PIN} size={12} color="var(--ink)" />{tr('background_pinned')}</span>
+              : tr('daypart_now')}</span>
+          </button>
         ))}
       </div>
-      <div class="daybg-note">{tr('daybg_dynamic')}</div>
     </div>
   )
 }
@@ -379,15 +386,14 @@ function OwnBgRow({ person }: { person: Person }) {
  * staat hij al in Habits, dan staat er op dezelfde plek een klein vinkje: alleen een teken, niet aan te tikken.
  * Uit Habits halen gaat in Habits zelf (veeg ←); dan komt het + vanzelf terug. De habit bij de persoon blijft altijd staan.
  */
-function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: DragHandle; onEdit: () => void; onDelete: () => void }) {
+function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle; onEdit?: () => void; onDelete: () => void }) {
   const db = AppStore.db; const name = h.name(db.lang)
   const copy = HabitLinks.libraryHabitOf(db, h.id)
+  // 19 dec (versie 25): geen dagknoppen en geen bewerken in Inspiratie (bewerken alleen in Habits); de dagen blijven bewaard voor Leef als
   return (
-    <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
+    <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={null} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
-      // 19 dec (Rik): tijd achter de naam en tikbare dagknoppen; groen als Leef als voor deze persoon aan staat
       subline={null} titleTime={h.times.join(', ')}
-      chips={<WeekButtons h={h} person={{ live: db.livePerson()?.habitIds.includes(h.id) === true }} />}
       badge={db.isEstimatedDays(h) ? <EstimateBadge /> : undefined}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {

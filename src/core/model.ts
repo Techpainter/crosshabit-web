@@ -1530,7 +1530,10 @@ export class Db {
   }
   /** 5.5: nieuwe habit in de bibliotheek als momentopname van een habit bij een persoon (alleen via HabitLinks.addToLibrary). */
   snapshotToLibrary(src: Habit): Habit {
-    const h = this.cloneHabit(src, true, 'own'); h.origin = src.id; this.habits.push(h); this.toTopOfUnsorted(h); return h
+    const h = this.cloneHabit(src, true, 'own'); h.origin = src.id; h.timeDays = { ...src.timeDays }; this.habits.push(h); this.toTopOfUnsorted(h)
+    // 19 dec (versie 25): de dagen en tijden van de persoon gaan mee, en met dagen is hij meteen actief
+    if (h.days.size > 0) this.setSchedule(h.id, true, new Set(h.days), todayKey())
+    return h
   }
   /** 5.5: eigen kopie van een habit uit de bibliotheek voor een persoon (alleen via HabitLinks.addToPerson). */
   copyToPerson(personId: string, src: Habit): Habit {

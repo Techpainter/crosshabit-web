@@ -306,7 +306,7 @@ describe('bibliotheek, sorteren, personen', () => {
     expect(h.inLibrary).toBe(false); expect(d.library().every(x => x.id !== h.id)).toBe(true)
     expect(h.times).toEqual(['08:00']); expect(h.days).toEqual(ALL_DAYS)
     const c = HabitLinks.addToLibrary(d, h.id)!
-    expect(c.id).not.toBe(h.id); expect(c.inLibrary).toBe(true); expect(h.inLibrary).toBe(false); expect(c.active).toBe(false)
+    expect(c.id).not.toBe(h.id); expect(c.inLibrary).toBe(true); expect(h.inLibrary).toBe(false); expect(c.active).toBe(true)   // 19 dec (versie 25): overnemen met dagen = meteen actief
     expect(c.times).toEqual(h.times); expect(c.days).toEqual(h.days); expect(c.name('nl')).toBe(h.name('nl'))
     expect(d.folderHabits(NEW_FOLDER)[0].id).toBe(c.id); expect(HabitLinks.libraryHabitOf(d, h.id)?.id).toBe(c.id)
     expect(HabitLinks.addToLibrary(d, h.id)!.id).toBe(c.id)

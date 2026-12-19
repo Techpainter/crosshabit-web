@@ -63,7 +63,7 @@
  "bg_cards_desc": "Pas de transparantie van de interface aan.",
  "bg_cards_label": "Kaarten en balkjes",
  "bg_hint_app": "Staand of liggend, minimaal 1080 px breed. Je kiest zelf het kader voor de telefoon (staand) en de computer (liggend).",
- "bg_hint_person": "Staand is het makkelijkst, minimaal 1080 px breed. Een leeg vakje toont de standaardachtergrond.",
+ "bg_hint_person": "Staand is het makkelijkst, minimaal 1080 px breed. De foto's wisselen elke 10 minuten.",
  "bg_image_desc": "Pas de zichtbaarheid van de achtergrondafbeelding aan.",
  "bg_image_label": "Achtergrondafbeelding",
  "bg_one_for_all": "Eén foto voor alle momenten",
@@ -680,7 +680,6 @@
  "day_planner_font": "Lettertype Dagoverzicht",
  "day_planner_view": "Weergave dagplanning",
  "day_today": "Vandaag",
- "daybg_dynamic": "Wisselt mee met de tijd",
  "daypart_afternoon": "Middag",
  "daypart_evening": "Avond",
  "daypart_morning": "Ochtend",
@@ -1185,5 +1184,12 @@
  "days_show_0": "Dagen tonen: {0}",
  "days_hide_0": "Dagen verbergen: {0}",
  "status_today": "Vandaag",
- "days_for_time_0": "Dagen voor {0}"
+ "days_for_time_0": "Dagen voor {0}",
+ "photo_0": "Foto {0}",
+ "myself_appt_1": "1 afspraak",
+ "myself_appts_0": "{0} afspraken",
+ "myself_todo_1": "1 To-do",
+ "myself_todos_0": "{0} To-do's",
+ "and_join": " en ",
+ "myself_line_0": "{0} vandaag bij Mezelf"
 }

@@ -63,7 +63,7 @@
  "bg_cards_desc": "Ajusta la transparencia de la interfaz.",
  "bg_cards_label": "Tarjetas y barras",
  "bg_hint_app": "Vertical u horizontal, mínimo 1080 px de ancho. Tú eliges el encuadre para teléfono (vertical) y ordenador (horizontal).",
- "bg_hint_person": "Vertical es lo más fácil, mínimo 1080 px de ancho. Una casilla vacía muestra el fondo predeterminado.",
+ "bg_hint_person": "El vertical es lo más fácil, al menos 1080 px de ancho. Las fotos cambian cada 10 minutos.",
  "bg_image_desc": "Ajusta la visibilidad de la imagen de fondo.",
  "bg_image_label": "Imagen de fondo",
  "bg_one_for_all": "Una foto para todos los momentos",
@@ -680,7 +680,6 @@
  "day_planner_font": "Fuente del resumen del día",
  "day_planner_view": "Vista del plan del día",
  "day_today": "Hoy",
- "daybg_dynamic": "Cambia con la hora del día",
  "daypart_afternoon": "Tarde",
  "daypart_evening": "Noche",
  "daypart_morning": "Mañana",
@@ -1185,5 +1184,12 @@
  "days_show_0": "Mostrar los días: {0}",
  "days_hide_0": "Ocultar los días: {0}",
  "status_today": "Hoy",
- "days_for_time_0": "Días para {0}"
+ "days_for_time_0": "Días para {0}",
+ "photo_0": "Foto {0}",
+ "myself_appt_1": "1 cita",
+ "myself_appts_0": "{0} citas",
+ "myself_todo_1": "1 tarea",
+ "myself_todos_0": "{0} tareas",
+ "and_join": " y ",
+ "myself_line_0": "{0} hoy en Yo mismo"
 }

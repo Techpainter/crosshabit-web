@@ -63,7 +63,7 @@
  "bg_cards_desc": "Passe die Transparenz der Oberfläche an.",
  "bg_cards_label": "Karten und Leisten",
  "bg_hint_app": "Hoch- oder Querformat, mindestens 1080 px breit. Du wählst den Ausschnitt für Telefon (hochkant) und Computer (quer).",
- "bg_hint_person": "Hochkant ist am einfachsten, mindestens 1080 px breit. Ein leeres Feld zeigt den Standardhintergrund.",
+ "bg_hint_person": "Hochformat ist am einfachsten, mindestens 1080 px breit. Die Fotos wechseln alle 10 Minuten.",
  "bg_image_desc": "Passe die Sichtbarkeit des Hintergrundbilds an.",
  "bg_image_label": "Hintergrundbild",
  "bg_one_for_all": "Ein Foto für alle Tageszeiten",
@@ -680,7 +680,6 @@
  "day_planner_font": "Schrift der Tagesübersicht",
  "day_planner_view": "Ansicht Tagesplanung",
  "day_today": "Heute",
- "daybg_dynamic": "Wechselt mit der Tageszeit",
  "daypart_afternoon": "Mittag",
  "daypart_evening": "Abend",
  "daypart_morning": "Morgen",
@@ -1185,5 +1184,12 @@
  "days_show_0": "Tage zeigen: {0}",
  "days_hide_0": "Tage ausblenden: {0}",
  "status_today": "Heute",
- "days_for_time_0": "Tage für {0}"
+ "days_for_time_0": "Tage für {0}",
+ "photo_0": "Foto {0}",
+ "myself_appt_1": "1 Termin",
+ "myself_appts_0": "{0} Termine",
+ "myself_todo_1": "1 To-do",
+ "myself_todos_0": "{0} To-dos",
+ "and_join": " und ",
+ "myself_line_0": "{0} heute bei Ich selbst"
 }

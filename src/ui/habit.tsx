@@ -116,7 +116,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
       {trailing}
     </div>
   )
-  if (onEdit != null || onDelete != null) return <SwipeCard onEdit={onEdit ?? (() => {})} onDelete={onDelete ?? (() => {})} deleteLabel={deleteLabel ?? tr('delete_0', name)} class={c} style={style}>{content}</SwipeCard>
+  if (onEdit != null || onDelete != null) return <SwipeCard onEdit={onEdit} onDelete={onDelete} deleteLabel={deleteLabel ?? tr('delete_0', name)} class={c} style={style}>{content}</SwipeCard>
   return <div class={c} style={style}>{content}</div>
 }
 

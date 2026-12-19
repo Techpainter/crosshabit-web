@@ -275,8 +275,8 @@ export const Ui = {
   get openPersons(): readonly string[] { void uiVersion.value; return openPersons },
   isPersonOpen(id: string): boolean { void uiVersion.value; return openPersons.includes(id) },
   setPersonOpen(id: string, on: boolean): void {
-    const i = openPersons.indexOf(id)
-    if (on && i < 0) openPersons.push(id); else if (!on && i >= 0) openPersons.splice(i, 1)
+    // 19 dec (versie 25): één persoon tegelijk open; een andere openen sluit de vorige
+    if (on) { openPersons.length = 0; openPersons.push(id) } else { const i = openPersons.indexOf(id); if (i >= 0) openPersons.splice(i, 1) }
     Ui.touch()
   },
   togglePerson(id: string): void { Ui.setPersonOpen(id, !openPersons.includes(id)) },

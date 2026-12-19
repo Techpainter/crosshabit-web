@@ -63,7 +63,7 @@
  "bg_cards_desc": "Adjust the transparency of the interface.",
  "bg_cards_label": "Cards and bars",
  "bg_hint_app": "Portrait or landscape, at least 1080 px wide. You choose the frame for phone (portrait) and computer (landscape).",
- "bg_hint_person": "Portrait is easiest, at least 1080 px wide. An empty tile shows the default background.",
+ "bg_hint_person": "Portrait is easiest, at least 1080 px wide. The photos change every 10 minutes.",
  "bg_image_desc": "Adjust how visible the background image is.",
  "bg_image_label": "Background image",
  "bg_one_for_all": "One photo for all moments",
@@ -680,7 +680,6 @@
  "day_planner_font": "Day overview font",
  "day_planner_view": "Day planner view",
  "day_today": "Today",
- "daybg_dynamic": "Changes with the time of day",
  "daypart_afternoon": "Afternoon",
  "daypart_evening": "Evening",
  "daypart_morning": "Morning",
@@ -1185,5 +1184,12 @@
  "days_show_0": "Show days: {0}",
  "days_hide_0": "Hide days: {0}",
  "status_today": "Today",
- "days_for_time_0": "Days for {0}"
+ "days_for_time_0": "Days for {0}",
+ "photo_0": "Photo {0}",
+ "myself_appt_1": "1 appointment",
+ "myself_appts_0": "{0} appointments",
+ "myself_todo_1": "1 to-do",
+ "myself_todos_0": "{0} to-dos",
+ "and_join": " and ",
+ "myself_line_0": "{0} today under Myself"
 }

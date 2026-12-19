@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
 import { signal } from '@preact/signals'
-import { chosenIndex, famousImages, isWide, isPinned, tapChoice, minuteOfDay, pickFamous, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
+import { chosenIndex, famousImages, isWide, isPinned, tapChoice, minuteOfDay, pickFamous, rotationAt, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
 import { ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
@@ -83,8 +83,14 @@ export function personBg(p: Person | null, minute: number, w: number, h: number)
     const n = isWide(w, h) ? (fam.l.length || fam.p.length) : (fam.p.length || fam.l.length)
     return pickFamous(fam, minute, w, h, window.devicePixelRatio || 1, chosenFor(p.key, w, h, n))
   }
-  return own(ownBg(p.id, slotOfMinute(minute), w, h, p.id))
+  // 19 dec (versie 25): eigen foto's wisselen net als bij bekende personen elke 10 minuten op de klok, en zijn te kiezen en vast te zetten
+  const slots = ownSlots(p.id, w, h); if (slots.length === 0) return null
+  const chosen = chosenFor(p.id, w, h, slots.length)
+  const i = chosen >= 0 ? chosen : rotationAt(minute, slots.length)
+  return own(ownBg(p.id, slots[i], w, h, p.id))
 }
+/** Dagdelen (0–3) waarvoor een eigen persoon een foto heeft, in volgorde. */
+export function ownSlots(owner: string, w: number, h: number): number[] { return [0, 1, 2, 3].filter(k => ownBg(owner, k, w, h, owner) != null) }
 const own = (src: string | null): BgPick | null => (src == null ? null : { src, pos: POS_CENTER })
 const slotOfMinute = (m: number): number => slotAt(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 /** 14 dec (D5, 6.3): eigenaar van de app-achtergrond uit Instellingen (één foto, staand en liggend kader). */
