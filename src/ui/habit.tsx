@@ -174,7 +174,6 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
           {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
-          {open && <div class="hc-lbl">{tr('weekdays')}</div>}
           {open && <WeekButtons h={h} />}
         </div>
       </div>
@@ -332,7 +331,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         <div role="status" aria-live="polite" data-testid="tijd-melding" style={{ color: 'var(--muted)', fontSize: 13, paddingTop: timeMsg ? 4 : 0 }}>{timeMsg}</div>
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
         <div class="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 8 }}>
-          <Legend text={selTime != null ? tr('days_for_time_0', selTime) : tr('weekdays')} />
+          {selTime != null ? <Legend text={tr('days_for_time_0', selTime)} /> : <span />}
           {scheduleSwitch
             ? <button type="button" role="switch" aria-checked={scheduled} class="schedswitch" data-testid="gepland-schakelaar" onClick={flip}>
                 <span>{tr('scheduled')}</span><span class={'switch' + (scheduled ? ' on' : '')} aria-hidden="true" />
@@ -343,7 +342,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         </div>
         {/* een dag aantikken terwijl het schema uit staat, zet het weer aan met die keuze (dat is dan het nieuwe schema) */}
         {selTime != null
-          ? <WeekdayPicker days={new Set(timeDays[selTime]?.length ? timeDays[selTime] : [...days])}
+          ? <WeekdayPicker days={new Set(timeDays[selTime]?.length ? timeDays[selTime] : [...days])} off={scheduleSwitch && !scheduled}
               onChange={d => { if (d.size === 0) return; const all = new Set([...days, ...d]); setDays(all); if (scheduleSwitch && !scheduled) setScheduled(true); setTimeDays(td => ({ ...td, [selTime]: [...d] })) }} />
           : <WeekdayPicker days={days} off={scheduleSwitch && !scheduled}
               onChange={d => { if (scheduleSwitch) { if (!scheduled) setScheduled(true); setDays(d); if (d.size === 0) setScheduled(false) } else { setDays(d); if (d.size === 0) setTimes([]) } }} />}

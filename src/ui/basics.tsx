@@ -158,12 +158,13 @@ export function TimeField({ label, value, clearable = false, onPick }: { label: 
 /** Weekdagen ma t/m zo aan te tikken (1 = maandag … 7 = zondag). */
 export function WeekdayPicker({ days, onChange, off = false }: { days: ReadonlySet<number>; onChange: (d: Set<number>) => void; off?: boolean }) {
   const letters = dayLetters(AppStore.db.lang)
-  // 19 dec (Jobs wens): [off] = schema uit; de onthouden dagen krijgen een grijsblauwe rand
+  // 19 dec (versie 25, Rik): dezelfde dagenbalk als op de habitkaart, iets groter. Grijs = niet gekozen, groen = gepland,
+  // grijsblauw = gekozen maar het schema staat uit ([off])
   return (
-    <div class={'weekdays' + (off ? ' off' : '')}>
+    <div class="wkseg big" role="group" data-testid="form-dagen">
       {[1, 2, 3, 4, 5, 6, 7].map(d => {
         const on = days.has(d)
-        return <button key={d} type="button" role="checkbox" aria-checked={on} class={on ? 'on' : ''} aria-label={letters[d - 1]}
+        return <button key={d} type="button" role="checkbox" aria-checked={on} class={'wk' + (on ? (off ? ' pick' : ' on') : '')} aria-label={letters[d - 1]}
           onClick={() => { const n = new Set(days); if (on) n.delete(d); else n.add(d); onChange(n) }}>{letters[d - 1]}</button>
       })}
     </div>

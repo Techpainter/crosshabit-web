@@ -1123,3 +1123,14 @@ html.has-bg .grip-count { color: var(--ink); background: color-mix(in srgb, var(
 .timeinput { width: 66px; height: 100%; padding: 0 0 0 12px; border: 0; background: transparent; color: var(--chip-text); font: inherit; font-size: 16px; font-weight: 600;
   font-variant-numeric: tabular-nums; outline: none; }
 .timechip:focus-within { box-shadow: inset 0 0 0 2px var(--acc); }
+
+/* 19 dec (versie 25, Rik): open habitkaart zonder kopjes: doel en dagbalk met rustige afstanden */
+.hcard .hc-inner { padding: 2px 0 2px; }
+.hcard .hc-goal + .wkbtns { margin-top: 8px; }
+.hcard .hc-inner > .wkbtns:first-child { margin-top: 4px; }
+/* dagenbalk in Habit bewerken: dezelfde balk, iets groter */
+.wkseg.big { display: flex; margin: 2px 0 0; }
+.wkseg.big .wk { flex: 1 1 0; width: auto; min-width: 0; height: 34px; font-size: 13.5px; line-height: 32px; }
+.wkseg.big .wk:first-child { border-radius: 11px 0 0 11px; }
+.wkseg.big .wk:last-child { border-radius: 0 11px 11px 0; }
+.wkseg.big .wk::after { inset: -6px 0; }
