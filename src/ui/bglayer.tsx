@@ -21,19 +21,27 @@ export const BG_OUT_MS = 800
 /** 14 dec (9.1): bij het wisselen tussen Leef-als en eigen dag vervaagt de achtergrond in 800 ms (anders, bij een nieuw dagdeel, in 2,5 s). */
 export const BG_SWITCH_MS = 700
 
-/** Minuut van de dag, één keer per minuut bijgewerkt zolang de app zichtbaar is. */
+/**
+ * Minuut van de dag: één gedeelde klok voor de achtergrond en de persoonskaart, die precies op de minuut tikt (19 dec: twee losse klokjes
+ * liepen tot een minuut uit elkaar, waardoor de groene rand om een ander beeld stond dan de achtergrond). Loopt alleen zolang de app zichtbaar is.
+ */
+const minuteNow = signal(minuteOfDay())
+let minuteTimer: ReturnType<typeof setTimeout> | null = null
+let minuteUsers = 0
+function nextMinute(): void {
+  const d = new Date(); const ms = 60_000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50
+  minuteTimer = setTimeout(() => { minuteNow.value = minuteOfDay(); nextMinute() }, ms)
+}
+function minuteVis(): void {
+  if (document.visibilityState === 'visible') { if (minuteTimer == null) { minuteNow.value = minuteOfDay(); nextMinute() } }
+  else if (minuteTimer != null) { clearTimeout(minuteTimer); minuteTimer = null }
+}
 export function useMinute(): number {
-  const [m, setM] = useState(() => minuteOfDay())
   useEffect(() => {
-    let t: ReturnType<typeof setInterval> | null = null
-    const tick = () => setM(minuteOfDay())
-    const start = () => { if (t == null) t = setInterval(tick, 60_000) }
-    const stop = () => { if (t != null) { clearInterval(t); t = null } }
-    const vis = () => { if (document.visibilityState === 'visible') { tick(); start() } else stop() }
-    vis(); document.addEventListener('visibilitychange', vis)
-    return () => { stop(); document.removeEventListener('visibilitychange', vis) }
+    if (minuteUsers++ === 0) { document.addEventListener('visibilitychange', minuteVis); minuteVis() }
+    return () => { if (--minuteUsers === 0) { document.removeEventListener('visibilitychange', minuteVis); if (minuteTimer != null) { clearTimeout(minuteTimer); minuteTimer = null } } }
   }, [])
-  return m
+  return minuteNow.value
 }
 
 /** Het dagdeel (voor eigen personen), afgeleid van de minuut. */
@@ -42,7 +50,7 @@ export function useSlot(): number {
 }
 
 /** Schermmaat (voor telefoon- of tabletvariant). */
-function useScreen(): [number, number] {
+export function useScreen(): [number, number] {
   const [s, setS] = useState<[number, number]>(() => [window.innerWidth, window.innerHeight])
   useEffect(() => { const on = () => setS([window.innerWidth, window.innerHeight]); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   return s

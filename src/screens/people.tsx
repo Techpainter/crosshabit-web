@@ -30,7 +30,7 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { tapBg, chosenFor, pinnedFor, useMinute, useSlot } from '../ui/bglayer'
+import { tapBg, chosenFor, pinnedFor, useMinute, useScreen, useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
@@ -314,7 +314,7 @@ function DayBgRow({ person }: { person: Person }) {
  * zet het vast tot middernacht (speldje); nog een tik maakt het los.
  */
 function FamousBgRow({ fam, personKey }: { fam: FamousBg; personKey: string }) {
-  const minute = useMinute(); const w = window.innerWidth; const h = window.innerHeight; const wide = isWide(w, h)
+  const minute = useMinute(); const [w, h] = useScreen(); const wide = isWide(w, h)
   const row = famousRow(fam, wide); const chosen = chosenFor(personKey, w, h, row.length)
   const now = chosen >= 0 ? chosen : rotationAt(minute, row.length); const pinned = pinnedFor(personKey, w, h, row.length)
   return (
