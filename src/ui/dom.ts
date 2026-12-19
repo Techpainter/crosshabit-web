@@ -209,6 +209,9 @@ export const DeviceHints = {
     if (!seen.includes(t) && seen.length < days) { seen.push(t); h[key] = seen; saveHints(h) }
     return seen.includes(t)
   },
+  /** 19 dec: een uitleg die verdwijnt zodra de gebruiker het één keer gedaan heeft ([done] zet hem uit). */
+  seen(key: string): boolean { return hints()[key] === true },
+  done(key: string): void { const h = hints(); if (h[key] !== true) { h[key] = true; saveHints(h) } },
 }
 
 /* ---------------- tijd- en datumkiezer ---------------- */

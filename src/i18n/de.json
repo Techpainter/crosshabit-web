@@ -1142,5 +1142,6 @@
  "search_or_add_a_habit": "Habit suchen oder hinzufügen…",
  "search_or_add_a_person": "Person suchen oder hinzufügen…",
  "paste_hint_habits": "Du kannst auch Habits mit Zeiten und Tagen einfügen.",
- "paste_hint_people": "Du kannst auch Namen von Vorbildern einfügen, gefolgt von : und ihren Habits, Zeiten und Tagen."
+ "paste_hint_people": "Du kannst auch Namen von Vorbildern einfügen, gefolgt von : und ihren Habits, Zeiten und Tagen.",
+ "manual_sort_drag_hint": "Sortierung ist manuell: halte ein Habit gedrückt, um es zu ziehen."
 }

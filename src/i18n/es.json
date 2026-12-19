@@ -1142,5 +1142,6 @@
  "search_or_add_a_habit": "Busca o añade un hábito…",
  "search_or_add_a_person": "Busca o añade una persona…",
  "paste_hint_habits": "También puedes pegar hábitos con horas y días.",
- "paste_hint_people": "También puedes pegar nombres de referentes seguidos de : y sus hábitos, horas y días."
+ "paste_hint_people": "También puedes pegar nombres de referentes seguidos de : y sus hábitos, horas y días.",
+ "manual_sort_drag_hint": "Orden manual: mantén pulsado un hábito para arrastrarlo."
 }

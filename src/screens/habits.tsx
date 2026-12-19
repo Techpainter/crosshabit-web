@@ -15,8 +15,8 @@ import type { Folder, Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import {
-  Btn, FilterChip, FOLDER, FOLDER_PLUS, Grip, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
+  Btn, FilterChip, FOLDER, FOLDER_PLUS, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  TextField, DeviceHints, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { PlanToggle, deleteWithUndo, openEditHabit, planLineOf } from './habits-edit'
@@ -94,7 +94,7 @@ export function InspoScreen() {
     const moveFolder = (from: number, to: number) => {
       if (to < 0 || to >= mine.length) return
       const all = db.userFolders(); db.moveFolder(all.indexOf(mine[from]), all.indexOf(mine[to])); Ui.commit() }
-    sections.push(<ReorderColumn key="mappen" items={mine} keyOf={f => f.id} handleOnly onMove={moveFolder}
+    sections.push(<ReorderColumn key="mappen" items={mine} keyOf={f => f.id} onMove={moveFolder}
       render={(f, _d, handle) => (
         <FolderSection f={f} habits={inFolder(f.id)} expanded={f.expanded} onToggle={() => { f.expanded = !f.expanded; Ui.commit() }}
           searchLabel={null} filter={filter} ctx={ctx} handle={handle} onKeyMove={dir => { const i = mine.indexOf(f); moveFolder(i, i + dir) }}
@@ -121,6 +121,8 @@ export function InspoScreen() {
     <div data-testid="habits-scherm">
       {/* 14 dec (D3): geen losse invoer "Nieuwe habit" meer; zoeken en toevoegen gaan via één veld met een dropdown */}
       <InspoToolbar query={query} setQuery={setQuery} onNewFolder={() => setAddingFolder(true)} />
+      {/* 19 dec (Jobs wens): bij sortering Handmatig een korte uitleg over slepen, tot je een keer gesleept hebt */}
+      {q === '' && db.settings.sort === 'manual' && !DeviceHints.seen('drag-habits') && <Muted text={tr('manual_sort_drag_hint')} size={11} style={{ paddingLeft: 4, paddingBottom: 8 }} />}
       {addingFolder && <NewFolderRow onDone={id => { setAddingFolder(false); if (id) setJustAdded(id) }} />}
       {sections}
       {/* B13 (11 dec): tijdens zoeken genoeg ruimte eronder, zodat de zoekbalk bovenaan blijft en niet terugzakt */}
@@ -190,9 +192,13 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   const dim = fixed && !highlighted ? .5 : 1
   const tint = highlighted ? 'var(--acc)' : 'var(--muted)'
   return (
-    <div class="folderhead" data-testid="map-kop" onClick={onToggle}
-      style={{ background: bg, border, padding: highlighted ? '1px 10px 1px 0' : '2px 11px 2px 1px' }}>
-      {handle != null ? <Grip handle={handle} onKey={onKeyMove} /> : <span class="grip-space" aria-hidden="true" />}
+    <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class="folderhead" data-testid="map-kop" onClick={onToggle}
+      style={{ ...(handle?.style as object), background: bg, border, padding: highlighted ? '1px 10px 1px 7px' : '2px 11px 2px 8px' }}>
+      {/* 19 dec (Jobs wens): geen grijpstipjes; de hele kop is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen */}
+      {handle != null && onKeyMove != null && <>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); onKeyMove(-1) }}>{tr('move_up') + ': ' + title}</button>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); onKeyMove(1) }}>{tr('move_down') + ': ' + title}</button>
+      </>}
       <button type="button" class="fold-arrow" aria-expanded={expanded} aria-label={description} data-testid="map-pijl"
         onClick={e => { e.stopPropagation(); onToggle() }} style={{ opacity: dim }}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: expanded ? 'rotate(90deg)' : undefined }}>
@@ -275,7 +281,7 @@ function HabitList({ habits, searchLabel, ctx }: { habits: Habit[]; searchLabel:
     d.setHabitFolder(h.id, to); Ui.commit(); Ui.fb = tr('moved_to_0', d.folder(to)?.name(d.lang) ?? '')
   }
   return (
-    <ReorderColumn items={habits} keyOf={h => h.id} handleOnly onMove={(from, to) => { if (manual) { AppStore.dbRaw.moveWithin(ids, from, to); Ui.commit() } }}
+    <ReorderColumn items={habits} keyOf={h => h.id} onMove={(from, to) => { if (manual) { AppStore.dbRaw.moveWithin(ids, from, to); DeviceHints.done('drag-habits'); Ui.commit() } }}
       onDragAt={ctx.dragAt} onDropAt={ctx.dropAt}
       render={(h, _d, handle) => (
         <HabitRow h={h} grip={{ handle, onKey: dir => keyMove(h, dir) }} onIcon={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit() }}

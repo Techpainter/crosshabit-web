@@ -1142,5 +1142,6 @@
  "search_or_add_a_habit": "Chercher ou ajouter une habitude…",
  "search_or_add_a_person": "Chercher ou ajouter une personne…",
  "paste_hint_habits": "Tu peux aussi coller des habitudes avec heures et jours.",
- "paste_hint_people": "Tu peux aussi coller des noms de modèles suivis de : et de leurs habitudes, heures et jours."
+ "paste_hint_people": "Tu peux aussi coller des noms de modèles suivis de : et de leurs habitudes, heures et jours.",
+ "manual_sort_drag_hint": "Tri manuel : maintiens une habitude pour la déplacer."
 }

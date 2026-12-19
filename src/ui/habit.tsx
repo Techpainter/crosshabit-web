@@ -71,14 +71,18 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const dayTag = inDay && h.active ? tr('in_day') : null
   const line = dayTag == null ? plain : [...(plain ? plain.split(' · ') : []), dayTag].map(x => x.replace(/ /g, '\u00a0')).join(' · ')
   const small = !tab && (showPlan || planLine !== undefined) && h.icon ? h.icon : null
-  const rowHandle = grip == null ? handle : undefined
+  // 19 dec (Jobs wens): geen grijpstipjes meer; de hele rij is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen
+  const rowHandle = grip == null ? handle : grip.handle
   // fixes v3 (7, 19): in de tab Habits hangt de blauwe rand af van "staat nu open in Dag" (zelfde regel als plus/min), in dezelfde render
   const now = today()
   const marked = tab ? db.scheduledOn(h, now) && !(h.times.length > 0 ? h.times : [null]).some(t => db.isChecked(h.id, now, t)) : h.active
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill,
       border: marked ? '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)' : '2.5px solid transparent', ...rowHandle?.style }}>
-      {grip != null && <Grip handle={grip.handle} onKey={grip.onKey} />}
+      {grip?.onKey != null && <>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
+      </>}
       {/* fixes v3 (20): het icoon is alleen een icoon (geen rondje, tikken doet niets); kiezen gaat via Bewerken */}
       {onIcon != null && <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>}
       <div class="grow" style={{ minWidth: 0 }}>
