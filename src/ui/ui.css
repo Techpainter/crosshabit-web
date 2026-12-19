@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --insp-card: #E9DFCD;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -32,14 +32,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; color-scheme: dark;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --insp-card: #16191D; color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
   --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; color-scheme: dark;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --insp-card: #16191D; color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
@@ -83,7 +83,7 @@ svg { display: block; }
   color: var(--tab-text); font-size: 30px; line-height: 30px; font-weight: 300; font-family: Roboto, 'Noto Sans', system-ui, sans-serif; letter-spacing: 0; }
 .dayarrow span { transform: translateY(-1px); }
 .datepill { min-height: 48px; min-width: 0; display: flex; align-items: center; justify-content: center; flex: 0 1 auto; }
-.datepill > span { display: block; border-radius: 999px; background: var(--date-bg); padding: 4px 14px; color: var(--ink); font-weight: 700;
+.datepill > span { display: block; border-radius: 999px; background: var(--today-pill); padding: 4px 14px; color: var(--ink); font-weight: 700;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .todaychip { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .todaychip > span { width: 32px; height: 32px; border-radius: 50%; background: var(--chip-bg);
@@ -622,9 +622,10 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
   animation: ovPulse 2s ease-out infinite; }
 @keyframes ovPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
 /* statusicoon (geen knop): aan = groen gevuld met wit icoon, uit = grijs omlijnd */
-.ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
-  border: 1.5px solid var(--muted); color: var(--muted); transition: color 400ms ease, background-color 400ms ease, border-color 400ms ease; }
-.ov-status.on { background: var(--ov-green); border-color: var(--ov-green); color: var(--on-green, #FFFFFF); }
+/* Jobs wens (19 dec): geen rondje meer; aan = groen icoon, uit = grijs icoon */
+.ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); transition: color 400ms ease; }
+.ov-status.on { color: var(--ov-green); }
 .pchev { flex: 0 0 auto; width: 44px; height: 44px; margin: -6px 0; display: flex; align-items: center; justify-content: center; padding: 0; border: 0;
   background: none; color: var(--muted); border-radius: 50%; cursor: pointer; }
 .pchev svg { transition: transform 250ms ease; }

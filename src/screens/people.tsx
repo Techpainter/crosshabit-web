@@ -224,9 +224,9 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 <Body text={name} size={17} weight={700} />
                 {about !== '' && <Muted text={about} size={13} />}
               </div>
-              {/* rolmodellen 8.2: het theatericoon is alleen een status (aan = groen gevuld, uit = grijs omlijnd); bedienen gaat met de schakelaar */}
+              {/* rolmodellen 8.2: het theatericoon is alleen een status (aan = groen, uit = grijs, zonder rondje); bedienen gaat met de schakelaar */}
               <span class={'ov-status' + (trying ? ' on' : '')} role="img" aria-label={trying ? tr('ov_status_on_0', name) : tr('ov_status_off_0', name)} data-testid="leef-als-status">
-                <TheaterIcon size={18} />
+                <TheaterIcon size={22} />
               </span>
               <button type="button" class="pchev" aria-expanded={isOpen} aria-label={name} data-testid="persoon-pijl"
                 onClick={e => { e.stopPropagation(); onToggle() }} onPointerDown={e => e.stopPropagation()}>
@@ -363,7 +363,7 @@ function PersonHabitRow({ h, handle, onEdit, onDelete }: { h: Habit; handle: Dra
   const db = AppStore.db; const name = h.name(db.lang)
   const copy = HabitLinks.libraryHabitOf(db, h.id)
   return (
-    <HabitRow h={h} handle={handle} bg="var(--bg)" showPlan={false} onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
+    <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
       // fixes K6: één aanduiding; of de habit in Habits staat, toont alleen het icoon rechts (plus of vinkje)
       subline={planLabel(h, db.lang)}
