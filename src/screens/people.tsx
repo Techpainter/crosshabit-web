@@ -212,7 +212,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
           <SwipeCard onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)}>
             {/* de hele kop is aan te tikken; de schermlezer krijgt de knop (met uitgeklapt/ingeklapt) op naam en rol, los van de icoonknop */}
             <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} data-testid="persoon-kop" onClick={onToggle}
-              class="row" style={{ width: '100%', background: 'var(--surface)', padding: '8px 6px', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', ...handle?.style }}>
+              class="row" style={{ width: '100%', background: 'var(--surface)', padding: '10px 10px', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', ...handle?.style }}>
               {/* 14 dec (2.7): een tik op de avatar klapt de kaart uit of in, net als de rest van de kop */}
               {/* fixes v3 (17): een tik op het icoon opent de bestaande icoonkiezer; de keuze wordt meteen bewaard */}
               <button type="button" class={'pavatar-btn' + (trying ? ' ov-ring' : '')} data-testid="persoon-avatar" aria-label={tr('person_icon_pick_description')}

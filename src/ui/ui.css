@@ -723,9 +723,10 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 /* fixes v3 (14): de puls zit absoluut op de avatar zelf (zelfde maat, rond) en begint op de rand: schaal 1 → 1,3 met afnemende dekking */
 .ov-ring { position: relative; align-self: center; line-height: 0; }
 .ov-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--ov-green); pointer-events: none; }
-.ov-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ov-green); pointer-events: none; box-sizing: border-box;
-  animation: ovPulse 2s ease-out infinite; }
-@keyframes ovPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
+/* 19 dec (versie 25): de puls zit alleen buiten de avatar: hij begint net buiten de vaste ring, wordt groter en vervaagt, en begint dan opnieuw */
+.ov-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ov-green); pointer-events: none; box-sizing: border-box;
+  opacity: 0; animation: ovPulse 2.2s cubic-bezier(.2, .6, .35, 1) infinite; }
+@keyframes ovPulse { 0% { transform: scale(1); opacity: .85; border-width: 2px; } 80% { opacity: 0; } 100% { transform: scale(1.22); opacity: 0; border-width: 1px; } }
 /* statusicoon (geen knop): aan = groen gevuld met wit icoon, uit = grijs omlijnd */
 /* Jobs wens (19 dec): geen rondje meer; aan = groen icoon, uit = grijs icoon */
 .ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center;
