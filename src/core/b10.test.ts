@@ -33,7 +33,7 @@ describe('percentage in Maand (briefing 10)', () => {
   })
   test('4. gemiste gepauzeerde dag telt als gemist', () => {
     const d = Db.seeded('nl'); const h = d.library()[0]
-    h.days = new Set(ALL); d.setCategoryPaused(h.categoryId ?? d.categories[0].id, true)
+    h.days = new Set(ALL); d.setFolderPaused(h.folderId ?? 'folder:new', true)
     // pauzeren verandert de geplande dagen niet: niet afgevinkt in 11 dagen = 0 %, niet "–"
     expect(monthFraction(new Set(), d.habit(h.id)!.days, DEC, 11)).toBe(0)
   })

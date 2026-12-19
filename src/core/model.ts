@@ -420,6 +420,8 @@ export class Folder {
   readonly key: string | null
   /** 4.3: pastelkleur (hex "RRGGBB", zie PASTELS) of null. */
   color: string | null
+  /** 19 dec (Jobs wens): gepauzeerd = de habits in deze map staan tijdelijk niet in Dag. */
+  paused = false
   constructor(id: string, customName: string | null = null, expanded: boolean = true, key: string | null = null, color: string | null = null) {
     this.id = id; this.customName = customName; this.expanded = expanded; this.key = key; this.color = color
   }
@@ -1084,7 +1086,9 @@ export class Db {
 
   /** Staat deze categorie op pauze? Habits zonder categorie vallen nooit onder een pauze. */
   isCategoryPaused(id: string | null | undefined): boolean { return id != null && this.settings.pausedCategories.has(id) }
-  isPausedHabit(h: Habit): boolean { return this.isCategoryPaused(h.categoryId) }
+  /** 19 dec (Jobs wens): pauze per map (categorieën pauzeren niet meer; hun oude pauze blijft alleen in de export staan). */
+  isPausedHabit(h: Habit): boolean { return h.inLibrary && this.folder(h.folderId ?? NEW_FOLDER)?.paused === true }
+  setFolderPaused(id: string, on: boolean): void { const f = this.folder(id); if (f) f.paused = on }
   statusPass(h: Habit, s: HabitStatus): boolean {
     return s === '' || (s === 'paused' ? this.isPausedHabit(h) : h.active && !this.isPausedHabit(h))
   }
@@ -1093,20 +1097,21 @@ export class Db {
     if (on) this.settings.pausedCategories.add(id); else this.settings.pausedCategories.delete(id)
   }
   /**
-   * Regel bovenaan Dag: namen van de gepauzeerde categorieën die vandaag iets verbergen, en het aantal habits dat vandaag gepland zou
+   * Regel bovenaan Dag: namen van de gepauzeerde mappen die vandaag iets verbergen, en het aantal habits dat vandaag gepland zou
    * staan maar nu verborgen is (ook als het al is afgevinkt). null = niets verborgen.
    */
   pausedToday(date: string): { names: string[]; hidden: number } | null {
-    if (this.settings.pausedCategories.size === 0) return null
+    if (!this.folders.some(f => f.paused)) return null
     const ids: string[] = []; let hidden = 0
     for (const h of this.habits) {
       if (!this.isPausedHabit(h)) continue
       const would = this.scheduledOn(h, date) || this.hasCheckOn(h.id, date)
       if (!would) continue
-      hidden++; if (!ids.includes(h.categoryId!)) ids.push(h.categoryId!)
+      const fid = h.folderId ?? NEW_FOLDER
+      hidden++; if (!ids.includes(fid)) ids.push(fid)
     }
     if (hidden === 0) return null
-    const names = this.categories.filter(c => ids.includes(c.id)).map(c => c.name(this.settings.lang))
+    const names = ids.map(id => this.folder(id)?.name(this.settings.lang) ?? '')
     return { names, hidden }
   }
 

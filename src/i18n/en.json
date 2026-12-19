@@ -1148,5 +1148,7 @@
  "chip_once_sr": "Added once for today",
  "day_0_today": "{0}, today",
  "schedule_off_remembered": "Not scheduled, days remembered",
- "schedule_off_days_0": "Not scheduled. {0} remembered."
+ "schedule_off_days_0": "Not scheduled. {0} remembered.",
+ "pause_folder_0": "Pause folder {0}",
+ "resume_folder_0": "Resume folder {0}"
 }

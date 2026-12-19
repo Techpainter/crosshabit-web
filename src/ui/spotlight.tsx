@@ -10,7 +10,7 @@ import type { Habit } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import type { Hit } from '../core/search'
-import { CategoryChip, LayerHeader, Muted, useBackHandler, useEscape, useVisualViewport } from './basics'
+import { LayerHeader, Muted, useBackHandler, useEscape, useVisualViewport } from './basics'
 import { TextField } from './fields'
 import { Feedback } from './dom'
 import { alpha, reducedMotion, usePal } from './theme'
@@ -99,7 +99,6 @@ export function SpotlightAdd({ isLinked, onPick, onCreate, search = true, onClos
     <button type="button" class="row" style={rowStyle(mark, p.acc)} aria-pressed={mark} aria-description={linked ? tr('already_linked') : undefined} onClick={() => pick(h)}>
       <span class="grow">
         <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', color: 'var(--ink)', fontSize: 17, lineHeight: '24px', fontWeight: 600, overflow: 'hidden' }}>{title}</span>
-        {h.categoryId != null && <span style={{ display: 'block', paddingTop: 3 }}><CategoryChip categoryId={h.categoryId} /></span>}
       </span>
       <span style={{ width: 8 }} />
       <Badge linked={linked} />

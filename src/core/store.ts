@@ -105,7 +105,7 @@ export const Json = {
         if (p.customEmoji != null) o.emoji = p.customEmoji
         return o
       }),
-      folders: d.folders.map(f => ({ id: f.id, name: f.customName ?? null, expanded: f.expanded, key: f.key ?? null, color: f.color ?? null })),
+      folders: d.folders.map(f => ({ id: f.id, name: f.customName ?? null, expanded: f.expanded, key: f.key ?? null, color: f.color ?? null, ...(f.paused ? { paused: true } : {}) })),
       settings: {
         lang: s.lang, paused: s.paused, customOrder: s.customOrder, sort: s.sort, personSort: s.personSort, foldersSeeded: s.foldersSeeded, personCopies: s.personCopies,
         theme: s.theme, sound: s.sound, goalsFromHints: s.goalsFromHints, startDates: s.startDates, todayZones: s.todayZones, looseExpanded: s.looseExpanded,
@@ -152,9 +152,11 @@ export const Json = {
       const id = str(f, 'id'); if (id == null) continue
       if (d.folder(id) == null) {
         const k = str(f, 'key'); const col = str(f, 'color')?.toUpperCase() ?? null
-        d.folders.push(new Folder(id, str(f, 'name'), optBoolean(f, 'expanded', true), k != null && STD_FOLDERS.some(sf => sf.key === k) ? k : null,
-          col != null && PASTELS.includes(col) ? col : null))
+        const nf = new Folder(id, str(f, 'name'), optBoolean(f, 'expanded', true), k != null && STD_FOLDERS.some(sf => sf.key === k) ? k : null,
+          col != null && PASTELS.includes(col) ? col : null)
+        d.folders.push(nf)
       }
+      const ff = d.folder(id); if (ff) ff.paused = optBoolean(f, 'paused')      // 19 dec: pauze per map
     }
     const sys = d.folders.find(f => f.system)
     if (!sys) d.folders.unshift(new Folder(NEW_FOLDER)); else { d.folders.splice(d.folders.indexOf(sys), 1); d.folders.unshift(sys) }   // "Ongesorteerd" altijd bovenaan

@@ -884,3 +884,10 @@ html.has-bg body { background: transparent; }
 .tf.multi { align-items: flex-start; }
 .tf.multi .tf-lead, .tf.multi .tf-trail { min-height: 56px; }
 .import-err { margin: 6px 4px 0; color: var(--remove); font-size: 14px; line-height: 20px; }
+
+/* 19 dec (Jobs wens): map gepauzeerd; naam, aantal, iconen en habits grijs; de afspeelknop blijft goed zichtbaar */
+.folder-pause { flex: 0 0 auto; width: 40px; height: 40px; margin: -8px -6px -8px 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%; padding: 0; background: none; border: 0; }
+.folder-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.folderhead.paused > :not(.folder-pause):not(.sr) { opacity: .45; }
+.folder-paused { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 8px; }
+.folder-is-paused .habitrow { opacity: .45; }

@@ -49,7 +49,7 @@ describe('Gedaan (briefing 11)', () => {
   })
   test('10. gepauzeerde categorie: haar habits tellen en staan niet in de dag', () => {
     const d = db(); const h = d.library()[0]; d.toggleCheck(h.id, T, null)
-    d.setCategoryPaused(h.categoryId!, true)
+    d.setFolderPaused(h.folderId ?? 'folder:new', true)
     expect(d.todaySlots(T).some(s => s.habit.id === h.id)).toBe(false)
   })
   test('oude dagen in de volgorde worden opgeruimd', () => {

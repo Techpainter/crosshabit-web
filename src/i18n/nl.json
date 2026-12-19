@@ -1148,5 +1148,7 @@
  "chip_once_sr": "Eenmalig toegevoegd voor vandaag",
  "day_0_today": "{0}, vandaag",
  "schedule_off_remembered": "Niet gepland, dagen onthouden",
- "schedule_off_days_0": "Niet gepland. {0} onthouden."
+ "schedule_off_days_0": "Niet gepland. {0} onthouden.",
+ "pause_folder_0": "Map {0} pauzeren",
+ "resume_folder_0": "Map {0} weer aanzetten"
 }

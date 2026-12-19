@@ -15,7 +15,7 @@ import type { Folder, Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import {
-  Btn, FilterChip, FOLDER, FOLDER_PLUS, DayChips, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Btn, FilterChip, FOLDER, FOLDER_PLUS, PAUSE, PLAY, DayChips, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, DeviceHints, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
 } from '../ui'
 import type { DragHandle } from '../ui'
@@ -180,8 +180,10 @@ function NewFolderRow({ onDone }: { onDone: (id: string | null) => void }) {
  * Kop van een map: tint en rand zolang er een habit boven hangt. 14 dec (D3): links het handvat (alleen eigen mappen; bij Ongesorteerd
  * blijft die ruimte leeg), dan het pijltje (16 px, tikvlak 44, draait 90 graden bij openen), mapicoon, naam en aantal. Tik op de kop klapt ook.
  */
-function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove, description, color, fixed, onToggle }: {
-  title: string; count: number; expanded: boolean; highlighted: boolean; handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; description: string; color: string | null; fixed: boolean; onToggle: () => void }) {
+function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove, description, color, fixed, onToggle, paused = false, onPause }: {
+  title: string; count: number; expanded: boolean; highlighted: boolean; handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; description: string; color: string | null; fixed: boolean; onToggle: () => void
+  /** 19 dec (Jobs wens): map pauzeren met een pauze- of afspeelknop rechts; gepauzeerd = alles grijs. */
+  paused?: boolean; onPause?: () => void }) {
   const p = usePal()
   const base = pastel(color, p) ?? p.surface
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
@@ -192,7 +194,7 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   const dim = fixed && !highlighted ? .5 : 1
   const tint = highlighted ? 'var(--acc)' : 'var(--muted)'
   return (
-    <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class="folderhead" data-testid="map-kop" onClick={onToggle}
+    <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class={'folderhead' + (paused ? ' paused' : '')} data-testid="map-kop" onClick={onToggle}
       style={{ ...(handle?.style as object), background: bg, border, padding: highlighted ? '1px 10px 1px 7px' : '2px 11px 2px 8px' }}>
       {/* 19 dec (Jobs wens): geen grijpstipjes; de hele kop is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen */}
       {handle != null && onKeyMove != null && <>
@@ -209,13 +211,20 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
       <span class="grow ellipsis" style={{ color: highlighted ? 'var(--acc)' : 'var(--ink)', fontSize: 16, lineHeight: '24px', fontWeight: 700, paddingLeft: 8,
         opacity: count === 0 ? .5 : 1 }}>{title}</span>
       {/* gedimd met 0, maar je kunt erin slepen */}
-      <Muted text={String(count)} size={13} style={{ opacity: count === 0 ? .6 : 1, flex: '0 0 auto', paddingLeft: 8, lineHeight: '24px' }} />
+      {paused && <span class="folder-paused" data-testid="map-gepauzeerd">{tr('filter_paused')}</span>}
+      <Muted text={String(count)} size={13} style={{ opacity: paused ? .45 : count === 0 ? .6 : 1, flex: '0 0 auto', paddingLeft: 8, lineHeight: '24px' }} />
+      {onPause != null && (
+        <button type="button" class="folder-pause" aria-label={tr(paused ? 'resume_folder_0' : 'pause_folder_0', title)} aria-pressed={paused} data-testid="map-pauze"
+          onClick={e => { e.stopPropagation(); onPause() }} onPointerDown={e => e.stopPropagation()}>
+          <SvgPaths paths={paused ? PLAY : PAUSE} size={20} color="var(--ink)" />
+        </button>
+      )}
     </div>
   )
 }
 
 /** Uitklapbare map. Veeg rechts op de naam = hernoemen (en kleur), links = knop "Verwijderen". De hele map (ook ingeklapt) is een sleepdoel. */
-function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx, handle, onKeyMove, renaming, setRenaming }: {
+function FolderSection({ f, habits, expanded, onToggle, searchLabel, ctx, handle, onKeyMove, renaming, setRenaming }: {
   f: Folder; habits: Habit[]; expanded: boolean; onToggle: () => void; searchLabel: string | null; filter: HabitFilter; ctx: DragCtx
   handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; renaming: boolean; setRenaming: (on: boolean) => void }) {
   const db = AppStore.db
@@ -227,9 +236,10 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx
   useEffect(() => { if (ctx.justAdded === f.id && box.current) { bringIntoView(box.current); ctx.clearJustAdded() } }, [ctx.justAdded])
   const name = f.name(db.lang)
   const header = <SectionHeader title={name} count={habits.length} expanded={expanded} highlighted={ctx.hover === f.id} handle={handle} onKeyMove={onKeyMove}
-    description={tr('folder_toggle_0', name)} color={f.color} fixed={f.system} onToggle={onToggle} />
+    description={tr('folder_toggle_0', name)} color={f.color} fixed={f.system} onToggle={onToggle}
+    paused={f.paused} onPause={f.system ? undefined : () => { AppStore.dbRaw.setFolderPaused(f.id, !f.paused); Ui.commit() }} />
   return (
-    <div ref={box} data-folder={f.id} style={{ paddingBottom: 8 }}>
+    <div ref={box} data-folder={f.id} class={f.paused ? 'folder-is-paused' : undefined} style={{ paddingBottom: 8 }}>
       {renaming ? <RenameRow f={f} onDone={() => setRenaming(false)} />
         : f.system ? header
         : <SwipeCard onEdit={() => setRenaming(true)} deleteLabel={tr('delete_folder_0', name)} onDelete={() => {
@@ -239,7 +249,7 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, filter, ctx
       {/* 5.9 (1.3): zelfde in- en uitklapanimatie als in Maand */}
       <Expand open={expanded && !renaming}>
         <div style={{ paddingTop: 6, paddingLeft: 10 }}>
-          {habits.length === 0 && <Muted text={Ui.habitStatus() !== '' ? tr('no_habits_with_this_filter') : filter.cats.length === 0 ? tr('empty_drag_a_habit_here') : tr('no_habits_in_this_category')} size={13} style={{ padding: 6 }} />}
+          {habits.length === 0 && <Muted text={Ui.habitStatus() !== '' ? tr('no_habits_with_this_filter') : tr('empty_drag_a_habit_here')} size={13} style={{ padding: 6 }} />}
           <HabitList habits={habits} searchLabel={searchLabel} ctx={ctx} />
         </div>
       </Expand>

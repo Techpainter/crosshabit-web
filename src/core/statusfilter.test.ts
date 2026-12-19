@@ -10,12 +10,12 @@ import es from '../i18n/es.json'
 /** 5.16: in Habits onder Alles ook Actief en Gepauzeerd. */
 function setup() {
   const db = new Db()
-  const werk = db.addCategory('Werk')!; const sport = db.addCategory('Sport')!
-  db.habits.push(new Habit('a', { customName: 'Gepland', inLibrary: true, active: true, categoryId: werk.id }))
-  db.habits.push(new Habit('b', { customName: 'Niet gepland', inLibrary: true, active: false, categoryId: werk.id }))
-  db.habits.push(new Habit('c', { customName: 'Gepland in pauze', inLibrary: true, active: true, categoryId: sport.id }))
-  db.habits.push(new Habit('d', { customName: 'Niet gepland in pauze', inLibrary: true, active: false, categoryId: sport.id }))
-  db.setCategoryPaused(sport.id, true)
+  const werk = db.addFolder('Werk')!; const sport = db.addFolder('Sport')!
+  db.habits.push(new Habit('a', { customName: 'Gepland', inLibrary: true, active: true, folderId: werk.id }))
+  db.habits.push(new Habit('b', { customName: 'Niet gepland', inLibrary: true, active: false, folderId: werk.id }))
+  db.habits.push(new Habit('c', { customName: 'Gepland in pauze', inLibrary: true, active: true, folderId: sport.id }))
+  db.habits.push(new Habit('d', { customName: 'Niet gepland in pauze', inLibrary: true, active: false, folderId: sport.id }))
+  db.setFolderPaused(sport.id, true)
   return db
 }
 const pick = (db: Db, s: '' | 'active' | 'paused') => db.habits.filter(h => db.statusPass(h, s)).map(h => h.id)

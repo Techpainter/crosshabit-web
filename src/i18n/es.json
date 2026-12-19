@@ -1148,5 +1148,7 @@
  "chip_once_sr": "Añadido una vez para hoy",
  "day_0_today": "{0}, hoy",
  "schedule_off_remembered": "Sin planificar, días guardados",
- "schedule_off_days_0": "Sin planificar. {0} guardados."
+ "schedule_off_days_0": "Sin planificar. {0} guardados.",
+ "pause_folder_0": "Pausar la carpeta {0}",
+ "resume_folder_0": "Reanudar la carpeta {0}"
 }

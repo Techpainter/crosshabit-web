@@ -290,7 +290,7 @@ function MultiFilterPopup({ anchor, withStatus, fit, maxW, onDismiss }: { anchor
   const f = Ui.habitFilter()
   const searchable = true; const q = query.trim().toLowerCase()   // 14 dec (8.7): het zoekveld staat er altijd
   const hit = (label: string) => !searchable || q === '' || label.toLowerCase().includes(q)
-  const cats = db.categories.filter(c => hit(c.name(db.lang)))
+  const cats = db.categories.filter(() => false)                 // 19 dec (Jobs wens): geen categorieën meer, alleen mappen
   const folders = db.folders.filter(x => hit(x.name(db.lang)))
   const status = withStatus ? Ui.habitStatus() : ''
   const none = f.cats.length === 0 && f.folders.length === 0 && status === ''
@@ -298,7 +298,7 @@ function MultiFilterPopup({ anchor, withStatus, fit, maxW, onDismiss }: { anchor
   return (
     <MenuPopup anchor={anchor} up={fit.up} onDismiss={() => close(onDismiss)} closing={closing} testId="filtermenu"
       style={{ minWidth: 180, maxWidth: maxW, maxHeight: fit.height }}>
-      {searchable && <MenuSearch value={query} placeholder={tr('filter_search')} onValue={setQuery} />}
+      {searchable && <MenuSearch value={query} placeholder={tr('search_folder')} onValue={setQuery} />}
       <CheckRow label={tr('all')} checked={none} onClick={() => Ui.clearHabitFilter(withStatus)} testId="filter-alles" />
       {statuses.map(x => <CheckRow key={x} label={tr(x === 'active' ? 'filter_active' : 'filter_paused')} checked={status === x}
         onClick={() => Ui.toggleHabitStatus(x)} testId={x === 'active' ? 'filter-actief' : 'filter-gepauzeerd'} />)}
@@ -312,7 +312,7 @@ function MultiFilterPopup({ anchor, withStatus, fit, maxW, onDismiss }: { anchor
         {folders.map(x => <CheckRow key={x.id} label={x.name(db.lang)} checked={f.folders.includes(x.id)} onClick={() => Ui.toggleHabitFilter('folder', x.id)}
           lead={<span aria-hidden="true" style={{ width: 26, flex: '0 0 auto', display: 'flex' }}>
             <SvgPaths paths={FOLDER} size={18} color="var(--ink)" fill={pastel(x.color, p) ?? 'none'} /></span>} />)}
-        {cats.length === 0 && folders.length === 0 && <div style={{ minHeight: MENU_ROW, padding: '0 14px', display: 'flex', alignItems: 'center', color: 'var(--soft-text)', fontSize: 14 }}>{tr('no_categories_found')}</div>}
+        {cats.length === 0 && folders.length === 0 && <div style={{ minHeight: MENU_ROW, padding: '0 14px', display: 'flex', alignItems: 'center', color: 'var(--soft-text)', fontSize: 14 }}>{tr('no_folders_found')}</div>}
       </div>
     </MenuPopup>
   )
