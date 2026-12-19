@@ -917,3 +917,15 @@ html.has-bg body { background: transparent; }
 .segswitch > button.on { background: var(--acc-btn); color: var(--on-btn); }
 .segswitch > button:disabled { opacity: .5; }
 .segswitch img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+
+/* 19 dec (Jobs wens): afspraken uit de agenda in Dag (alleen lezen) */
+.agendarow { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 4px 0 4px 12px; gap: 6px; background: color-mix(in srgb, var(--acc) 8%, transparent); border: 0; text-align: left; color: var(--ink); }
+.agendarow-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.agendarow-name { line-height: 1.25; overflow-wrap: anywhere; }
+.agendarow-sub { font-size: 10.5px; line-height: 14px; color: var(--muted); }
+.agendarow-time { flex: 0 0 auto; color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.agendaday { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 0 0 8px; padding: 0 0 0 12px; border-radius: 10px; border: 0;
+  background: color-mix(in srgb, var(--acc) 12%, transparent); color: var(--ink); font-size: 13px; line-height: 18px; text-align: left; }
+.agendaday-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.agendaday-all { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+.agendaday .rowchip { margin-right: 12px; }

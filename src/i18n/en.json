@@ -1161,5 +1161,19 @@
  "seg_avatar": "Avatar",
  "seg_icon": "Icon",
  "avatar_or_icon": "Avatar or icon",
- "avatar_icon_hint": "What you choose last is shown on the card. The other is kept."
+ "avatar_icon_hint": "What you choose last is shown on the card. The other is kept.",
+ "agenda_title": "Appointments from your calendar",
+ "agenda_intro": "See your appointments between your scheduled habits. You can't change them here.",
+ "agenda_status_0_1": "{0} appointments · imported {1}",
+ "agenda_import": "Import (.ics)",
+ "agenda_import_again": "Import again (.ics)",
+ "agenda_remove": "Remove",
+ "agenda_removed": "Appointments removed",
+ "agenda_imported_0": "{0} appointments imported",
+ "agenda_nothing": "No appointments found in this file.",
+ "agenda_too_big": "There isn't enough space in this browser to keep the appointments.",
+ "agenda_note": "On the web you add appointments with an .ics file from Google Calendar or Apple Calendar. To update them, import again. They stay on your own device and are not included in the export.",
+ "chip_cal": "Cal",
+ "agenda_all_day": "All day",
+ "agenda_item_0": "Appointment from your calendar: {0}"
 }

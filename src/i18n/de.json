@@ -1161,5 +1161,19 @@
  "seg_avatar": "Avatar",
  "seg_icon": "Symbol",
  "avatar_or_icon": "Avatar oder Symbol",
- "avatar_icon_hint": "Was du zuletzt wählst, steht auf der Karte. Das andere bleibt gespeichert."
+ "avatar_icon_hint": "Was du zuletzt wählst, steht auf der Karte. Das andere bleibt gespeichert.",
+ "agenda_title": "Termine aus deinem Kalender",
+ "agenda_intro": "Sieh deine Termine zwischen deinen geplanten Habits. Ändern geht hier nicht.",
+ "agenda_status_0_1": "{0} Termine · importiert am {1}",
+ "agenda_import": "Importieren (.ics)",
+ "agenda_import_again": "Erneut importieren (.ics)",
+ "agenda_remove": "Entfernen",
+ "agenda_removed": "Termine entfernt",
+ "agenda_imported_0": "{0} Termine importiert",
+ "agenda_nothing": "Keine Termine in dieser Datei gefunden.",
+ "agenda_too_big": "In diesem Browser ist nicht genug Platz für die Termine.",
+ "agenda_note": "Im Web fügst du Termine mit einer .ics-Datei aus Google Kalender oder Apple Kalender hinzu. Zum Aktualisieren importierst du erneut. Sie bleiben auf deinem Gerät und kommen nicht mit in den Export.",
+ "chip_cal": "Kal",
+ "agenda_all_day": "Ganztägig",
+ "agenda_item_0": "Termin aus deinem Kalender: {0}"
 }

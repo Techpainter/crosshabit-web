@@ -4,7 +4,7 @@
  * Opruimen en Opnieuw beginnen. Kaarten in één vormgeving; keuzes als pillen; bevestigingen als onderblad (BottomSheet).
  * Op het web bestaan geen meldingen: daarom het agendabestand en alleen "Geluid bij afvinken".
  */
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
@@ -13,6 +13,7 @@ import { Btn, SwitchLine, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, Da
 import { WEB_VERSION, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
 import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
+import { AgendaStore } from '../ui/agendastore'
 import { today } from '../core/dates'
 import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct } from '../core/backgrounds'
 import { Photos, photoVersion } from '../core/photos'
@@ -48,6 +49,7 @@ export function SettingsScreen() {
       <Group title={tr('settings_group_notifications')} testId="groep-meldingen">
         <PauseCard />
         <CalendarCard />
+        <AgendaImportCard />
       </Group>
       {/* 14 dec (6.1): Transparantie & achtergrond staat onder Meldingen, zonder voorbeeld */}
       <Group title={tr('bg_card_title')} testId="groep-achtergrond"><TransparencyCard /></Group>
@@ -196,6 +198,36 @@ function CalendarCard() {
         </button>
         {how && <p class="scard-text" style={{ margin: '2px 0 0' }}>{tr('cal_how_short')}</p>}
       </div>
+    </SCard>
+  )
+}
+
+/** 19 dec (Jobs wens): afspraken uit je agenda (.ics) importeren, opnieuw importeren of verwijderen; alleen lezen, alleen in deze browser. */
+function AgendaImportCard() {
+  const db = AppStore.db; const saved = AgendaStore.get()
+  const file = useRef<HTMLInputElement>(null)
+  const pick = () => file.current?.click()
+  const chosen = (f: File | undefined) => {
+    if (!f) return
+    void f.text().then(text => {
+      const n = AgendaStore.importText(text, today())
+      void Ui.toast(n > 0 ? tr('agenda_imported_0', String(n)) : n === 0 ? tr('agenda_nothing') : tr('agenda_too_big'))
+    })
+  }
+  const when = saved ? new Date(saved.at).toLocaleString(db.lang, { day: 'numeric', month: 'long' }) : ''
+  return (
+    <SCard title={tr('agenda_title')} text={tr('agenda_intro')} testId="agenda-import">
+      {saved != null && <p class="scard-text" data-testid="agenda-stand">{tr('agenda_status_0_1', String(saved.events.length), when)}</p>}
+      <input ref={file} type="file" accept=".ics,text/calendar" style={{ display: 'none' }} data-testid="agenda-bestand"
+        onChange={e => { const el = e.currentTarget as HTMLInputElement; chosen(el.files?.[0]); el.value = '' }} />
+      <div class="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <Btn text={tr(saved == null ? 'agenda_import' : 'agenda_import_again')} primary testId="agenda-importeren" onClick={pick} style={{ flex: '1 1 auto' }} />
+        {saved != null && <Btn text={tr('agenda_remove')} testId="agenda-verwijderen" onClick={() => {
+          const old = AgendaStore.clear()
+          void Ui.toast(tr('agenda_removed'), tr('undo')).then(undo => { if (undo && old) AgendaStore.restore(old) })
+        }} />}
+      </div>
+      <p class="scard-text" style={{ fontSize: 12, lineHeight: '17px', marginTop: 10 }}>{tr('agenda_note')}</p>
     </SCard>
   )
 }

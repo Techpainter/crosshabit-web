@@ -7,14 +7,16 @@
 import type { ComponentChildren, JSX, VNode } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
-import { ALL, TodayParts, doneKeyHabit } from '../core/model'
+import { ALL, DayFonts, TodayParts, doneKeyHabit } from '../core/model'
 import type { Db, Habit, Slot, Task } from '../core/model'
 import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
 import { OvClock, PersonaBar } from '../ui/persona'
 import { useMinute } from '../ui/bglayer'
-import { CLOCK, DASHED_CIRCLE,
+import { AgendaStore } from '../ui/agendastore'
+import type { AgItem } from '../core/agenda'
+import { CAL_ICON, CLOCK, DASHED_CIRCLE, dayFontFamily,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   SwipeCard, pastel, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
@@ -472,7 +474,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
   const tasks = openTasks                  // 5.8: de open to-do's van de gekozen dag (met tijd eerst); afgeronde staan in Gedaan
   // briefing 11: Gedaan staat er altijd, ook leeg
-  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 || openTasks.some(t => t.dueTime != null) : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
+  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 || openTasks.some(t => t.dueTime != null) || AgendaStore.itemsOn(date).length > 0 : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
   const rect = (m: Map<string, HTMLElement>, k: string) => m.get(k)?.getBoundingClientRect() ?? null
   const half = 6, rowGap = 3
 
@@ -534,6 +536,10 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
     if (t.dueTime == null || Ui.taskEdit === t.id) continue
     timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} onToggled={d => taskToggled(t, d)} /> })
   }
+  // 19 dec (Jobs wens): afspraken uit je agenda (alleen lezen) op hun tijd; hele dagen als smalle regel boven het klokje
+  const agenda = AgendaStore.itemsOn(date)
+  const allDay = agenda.filter(a => a.allDay)
+  for (const a of agenda) if (!a.allDay) timedEntries.push({ key: 'ag:' + a.key, min: minOf(a.start), el: <AgendaRow item={a} /> })
   timedEntries.sort((a, b) => a.min - b.min)
   const nowAt = date === today() ? timedEntries.filter(e => e.min <= nowMin).length : -1
   const untimedIds = parts.untimed.map(s => s.id)
@@ -615,6 +621,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer} {...(blockDrag(b) as JSX.HTMLAttributes<HTMLDivElement>)} style={outer.style}>
               <div ref={reg(blockIn, b)}>
+                {allDay.map(a => <AgendaAllDay key={a.key} item={a} />)}
                 {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK, allTasks.filter(t => t.dueTime != null))}
                 {blockActions(b, tr('with_time'))}
                 {open && (
@@ -737,6 +744,37 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
       <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small onNameClick={() => { Ui.taskEdit = task.id; AppStore.dbRaw.settings.tasksOpen = true; Ui.commit() }}
         nameLabel={tr('edit')} onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={onToggled} middle={time} />
     </div>
+  )
+}
+
+/** 19 dec (Jobs wens): afspraak uit je agenda tussen de geplande habits: alleen lezen (geen rondje, niet te slepen, telt niet mee). Tik = tijd en plaats. */
+function AgendaRow({ item }: { item: AgItem }) {
+  const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
+  const range = item.end !== '' ? `${item.start} – ${item.end}` : item.start
+  const info = () => void Ui.toast([range, item.loc].filter(x => x !== '').join(' · '))
+  return (
+    <button type="button" class="agendarow" data-testid="agenda-afspraak" aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
+      <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
+      <span class="agendarow-text">
+        <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
+        <span class="agendarow-sub">{range}</span>
+      </span>
+      <span class="rowchip">{tr('chip_cal')}</span>
+      <span class="agendarow-time">{item.start}</span>
+      <span style={{ width: 44, flex: '0 0 auto' }} />
+    </button>
+  )
+}
+/** 19 dec (Jobs wens): hele-dag-afspraak als smalle regel boven het klokje van Gepland. */
+function AgendaAllDay({ item }: { item: AgItem }) {
+  return (
+    <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
+      onClick={() => { if (item.loc) void Ui.toast(item.loc) }}>
+      <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
+      <span class="agendaday-name">{item.title}</span>
+      <span class="agendaday-all">{tr('agenda_all_day')}</span>
+      <span class="rowchip">{tr('chip_cal')}</span>
+    </button>
   )
 }
 

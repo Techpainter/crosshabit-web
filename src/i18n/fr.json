@@ -1161,5 +1161,19 @@
  "seg_avatar": "Avatar",
  "seg_icon": "Icône",
  "avatar_or_icon": "Avatar ou icône",
- "avatar_icon_hint": "Ton dernier choix s'affiche sur la carte. L'autre est conservé."
+ "avatar_icon_hint": "Ton dernier choix s'affiche sur la carte. L'autre est conservé.",
+ "agenda_title": "Rendez-vous de ton agenda",
+ "agenda_intro": "Vois tes rendez-vous entre tes habitudes prévues. Tu ne peux pas les modifier ici.",
+ "agenda_status_0_1": "{0} rendez-vous · importés le {1}",
+ "agenda_import": "Importer (.ics)",
+ "agenda_import_again": "Importer à nouveau (.ics)",
+ "agenda_remove": "Supprimer",
+ "agenda_removed": "Rendez-vous supprimés",
+ "agenda_imported_0": "{0} rendez-vous importés",
+ "agenda_nothing": "Aucun rendez-vous trouvé dans ce fichier.",
+ "agenda_too_big": "Il n'y a pas assez de place dans ce navigateur pour garder les rendez-vous.",
+ "agenda_note": "Sur le web, tu ajoutes les rendez-vous avec un fichier .ics de Google Agenda ou Apple Calendrier. Pour les mettre à jour, importe à nouveau. Ils restent sur ton appareil et ne sont pas inclus dans l'export.",
+ "chip_cal": "Agd",
+ "agenda_all_day": "Toute la journée",
+ "agenda_item_0": "Rendez-vous de ton agenda : {0}"
 }

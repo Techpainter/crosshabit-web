@@ -1161,5 +1161,19 @@
  "seg_avatar": "Avatar",
  "seg_icon": "Icono",
  "avatar_or_icon": "Avatar o icono",
- "avatar_icon_hint": "Lo último que elijas aparece en la tarjeta. Lo otro se guarda."
+ "avatar_icon_hint": "Lo último que elijas aparece en la tarjeta. Lo otro se guarda.",
+ "agenda_title": "Citas de tu calendario",
+ "agenda_intro": "Ve tus citas entre tus hábitos planificados. Aquí no se pueden cambiar.",
+ "agenda_status_0_1": "{0} citas · importadas el {1}",
+ "agenda_import": "Importar (.ics)",
+ "agenda_import_again": "Importar de nuevo (.ics)",
+ "agenda_remove": "Eliminar",
+ "agenda_removed": "Citas eliminadas",
+ "agenda_imported_0": "{0} citas importadas",
+ "agenda_nothing": "No se encontraron citas en este archivo.",
+ "agenda_too_big": "No hay espacio suficiente en este navegador para guardar las citas.",
+ "agenda_note": "En la web añades las citas con un archivo .ics de Google Calendar o Apple Calendar. Para actualizarlas, vuelve a importar. Se quedan en tu dispositivo y no se incluyen en la exportación.",
+ "chip_cal": "Cal",
+ "agenda_all_day": "Todo el día",
+ "agenda_item_0": "Cita de tu calendario: {0}"
 }

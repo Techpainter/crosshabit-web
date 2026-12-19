@@ -1161,5 +1161,19 @@
  "seg_avatar": "Avatar",
  "seg_icon": "Icoon",
  "avatar_or_icon": "Avatar of icoon",
- "avatar_icon_hint": "Wat je het laatst kiest, staat op de kaart. Het andere blijft bewaard."
+ "avatar_icon_hint": "Wat je het laatst kiest, staat op de kaart. Het andere blijft bewaard.",
+ "agenda_title": "Afspraken uit je agenda",
+ "agenda_intro": "Zie je afspraken tussen je geplande habits. Wijzigen kan hier niet.",
+ "agenda_status_0_1": "{0} afspraken · geïmporteerd op {1}",
+ "agenda_import": "Importeren (.ics)",
+ "agenda_import_again": "Opnieuw importeren (.ics)",
+ "agenda_remove": "Verwijderen",
+ "agenda_removed": "Afspraken verwijderd",
+ "agenda_imported_0": "{0} afspraken geïmporteerd",
+ "agenda_nothing": "Geen afspraken gevonden in dit bestand.",
+ "agenda_too_big": "Er is niet genoeg ruimte in deze browser om de afspraken te bewaren.",
+ "agenda_note": "Op web zet je de afspraken erin met een .ics-bestand uit Google Agenda of Apple Agenda. Wil je ze bijwerken, dan importeer je opnieuw. Ze blijven op je eigen apparaat en gaan niet mee in de export.",
+ "chip_cal": "Cal",
+ "agenda_all_day": "Hele dag",
+ "agenda_item_0": "Afspraak uit je agenda: {0}"
 }
