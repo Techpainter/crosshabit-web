@@ -8,7 +8,9 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { tr } from '../core/i18n'
 import { matchRange } from '../core/personsearch'
-import { Feedback, TextField } from '../ui'
+import { DeviceHints, Feedback, TextField } from '../ui'
+
+const MAX_HITS = 3
 import { isMultiLine, runImport, type ImportMode } from '../ui/importfield'
 
 export interface AddHit { id: string; name: string; sub?: string | null; inList: boolean; avatar?: string | null }
@@ -20,7 +22,7 @@ function Name({ name, query }: { name: string; query: string }) {
 }
 
 /** [onAdd]/[onCreate] geven de naam terug die is toegevoegd, of null (niets toegevoegd, bijv. een dubbele naam). */
-export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode, hint }: {
+export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode, hint }: {
   query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
   onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
   variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words'
@@ -28,6 +30,8 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
   hint?: string
   /** fixes v3 (45): meerregelig plakken (gewoonten of personen). */
   importMode?: ImportMode }) {
+  // 19 dec (Rik): hoogstens 3 resultaten, in Habits en in Inspiratie
+  const hits = allHits.slice(0, MAX_HITS)
   const input = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
   const [mark, setMark] = useState(-1)
@@ -35,6 +39,11 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
   const multi = importMode != null && isMultiLine(query)
   const q = multi ? '' : query.trim()
   const open = focused && q !== ''
+  // 19 dec (Rik): de uitleg alleen de eerste keer; zodra de lijst met uitleg een keer dicht gaat, komt hij niet meer terug (per veld, per apparaat)
+  const hintKey = 'search-hint-' + testId
+  const [hintOn] = useState(() => !DeviceHints.seen(hintKey))
+  const hintShown = useRef(false)
+  useEffect(() => { if (open && hintOn && hint != null) hintShown.current = true; else if (!open && hintShown.current) DeviceHints.done(hintKey) }, [open])
   const anyAvatar = hits.some(h => h.avatar != null)      // 5.16: een kolom met avatars zodra een treffer er een heeft (zoals Android)
   // de melding hoort bij de tekst waarvoor hij gold; verandert de tekst, dan verdwijnt hij
   const [errFor, setErrFor] = useState<{ text: string; msg: string } | null>(null)
@@ -88,7 +97,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
       <div class="suggest" data-open={open}>
         <div class="inner">
           <div class="suggest-box" data-testid={listId}>
-            {open && hint != null && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
+            {open && hint != null && hintOn && !DeviceHints.seen(hintKey) && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
             <div role="listbox" id={listId} aria-label={placeholder}>
               {open && hits.map((h, i) => (
                 <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={h.inList || undefined}
