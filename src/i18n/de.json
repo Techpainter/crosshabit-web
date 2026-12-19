@@ -1151,5 +1151,6 @@
  "schedule_off_days_0": "Nicht geplant. {0} gemerkt.",
  "pause_folder_0": "Ordner {0} pausieren",
  "resume_folder_0": "Ordner {0} fortsetzen",
- "swipe_remove": "Entfernen"
+ "swipe_remove": "Entfernen",
+ "now_0": "Jetzt {0}"
 }

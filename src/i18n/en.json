@@ -1151,5 +1151,6 @@
  "schedule_off_days_0": "Not scheduled. {0} remembered.",
  "pause_folder_0": "Pause folder {0}",
  "resume_folder_0": "Resume folder {0}",
- "swipe_remove": "Remove"
+ "swipe_remove": "Remove",
+ "now_0": "Now {0}"
 }

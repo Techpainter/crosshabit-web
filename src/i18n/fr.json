@@ -1151,5 +1151,6 @@
  "schedule_off_days_0": "Non planifiée. {0} mémorisés.",
  "pause_folder_0": "Mettre le dossier {0} en pause",
  "resume_folder_0": "Reprendre le dossier {0}",
- "swipe_remove": "Retirer"
+ "swipe_remove": "Retirer",
+ "now_0": "Maintenant {0}"
 }

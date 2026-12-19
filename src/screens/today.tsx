@@ -13,6 +13,7 @@ import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
 import { OvClock, PersonaBar } from '../ui/persona'
+import { useMinute } from '../ui/bglayer'
 import { CLOCK, DASHED_CIRCLE,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   SwipeCard, pastel, pickTime, swallowNextClick, usePal, viewportRect,
@@ -515,6 +516,19 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
     return <FoldHeader day title={title} icon={icon} badge={`${n}/${slots.length}`} badgeDesc={tr('0_of_1_done', n, slots.length)} open={open} handle={h} onToggle={onToggle} />
   }
 
+  // 19 dec (Jobs wens): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
+  const nowMin = useMinute()
+  const timedSlot = parts.timed.some(s => !!s.habit.icon)          // 5.6.2: één besluit voor de hele groep
+  const minOf = (t: string | null | undefined) => t != null && /^\d\d:\d\d$/.test(t) ? parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10) : 0
+  const timedEntries: { key: string; min: number; el: VNode }[] = parts.timed.map(sl => {
+    const on = sl.dateOn(date); const shown = Planner.shownTime(AppStore.rt, on, sl.habit.id, sl.time, db)
+    return { key: sl.id, min: minOf(shown) - (on < date ? 1440 : 0), el: (
+      <div class={DoneMove.cls(date, sl)}>
+        <TodayCard slot={sl} screenDate={date} canCheck={canCheck} framed={false} iconSlot={timedSlot} onToggled={d => toggled(sl, d)} readOnly={readOnly} />
+      </div>
+    ) }
+  })
+  const nowAt = date === today() ? timedEntries.filter(e => e.min <= nowMin).length : -1
   const untimedIds = parts.untimed.map(s => s.id)
   const untimedSlot = parts.untimed.some(s => !!s.habit.icon)
   const Untimed = (sl: Slot, i: number) => {
@@ -590,7 +604,6 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
         let content: VNode
         if (b === 'timed') {
           const open = db.settings.timedOpen
-          const timedSlot = parts.timed.some(s => !!s.habit.icon)          // 5.6.2: één besluit voor de hele groep
           // het hele blok (kop en kader) is de sleepgreep
           content = (
             <div {...outer} {...(blockDrag(b) as JSX.HTMLAttributes<HTMLDivElement>)} style={outer.style}>
@@ -599,14 +612,14 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                 {blockActions(b, tr('with_time'))}
                 {open && (
                   <div role="group" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
-                    {parts.timed.map((sl, i) => (
-                      <div key={sl.id} data-flip={sl.id}>
-                        {i > 0 && <div style={{ margin: '0 12px', height: 0.5, background: 'var(--line)' }} />}
-                        <div class={DoneMove.cls(date, sl)}>
-                          <TodayCard slot={sl} screenDate={date} canCheck={canCheck} framed={false} iconSlot={timedSlot} onToggled={d => toggled(sl, d)} readOnly={readOnly} />
-                        </div>
+                    {timedEntries.map((e, i) => (
+                      <div key={e.key} data-flip={e.key}>
+                        {i === nowAt && <NowLine minute={nowMin} />}
+                        {i > 0 && i !== nowAt && <div style={{ margin: '0 12px', height: 0.5, background: 'var(--line)' }} />}
+                        {e.el}
                       </div>
                     ))}
+                    {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} />}
                     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `1.5px solid ${alphaHex(p.acc, 0.4)}`, pointerEvents: 'none' }} />
                   </div>
                 )}
@@ -698,6 +711,17 @@ function alphaHex(hex: string, a: number): string {
 }
 
 /* ---------------- één habitregel ---------------- */
+
+/** 19 dec (Jobs wens): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
+function NowLine({ minute }: { minute: number }) {
+  const hm = String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
+  const label = tr('now_0', hm)
+  return (
+    <div class="nowline" role="separator" aria-label={label} data-testid="nu-lijn">
+      <span class="nowline-pill" aria-hidden="true">{label}</span><span class="nowline-bar" aria-hidden="true" />
+    </div>
+  )
+}
 
 /** 13 dec (6): accentkleur van de map van [h] ("#RRGGBB"), of null (geen map of een map zonder kleur). */
 export function folderFill(db: Db, h: Habit): string | null {

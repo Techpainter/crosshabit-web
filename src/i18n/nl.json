@@ -1151,5 +1151,6 @@
  "schedule_off_days_0": "Niet gepland. {0} onthouden.",
  "pause_folder_0": "Map {0} pauzeren",
  "resume_folder_0": "Map {0} weer aanzetten",
- "swipe_remove": "Verwijderen"
+ "swipe_remove": "Verwijderen",
+ "now_0": "Nu {0}"
 }

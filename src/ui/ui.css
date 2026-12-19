@@ -898,3 +898,8 @@ html.has-bg body { background: transparent; }
 .folderhead.paused > :not(.folder-pause):not(.sr) { opacity: .45; }
 .folder-paused { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 8px; }
 .folder-is-paused .habitrow { opacity: .45; }
+
+/* 19 dec (Jobs wens): nu-lijn in Gepland */
+.nowline { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 12px 0 10px; }
+.nowline-pill { flex: 0 0 auto; background: var(--acc-pressed); color: #FFFFFF; font-size: 11px; line-height: 16px; font-weight: 700; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.nowline-bar { flex: 1 1 auto; height: 2px; border-radius: 1px; background: var(--acc-pressed); }
