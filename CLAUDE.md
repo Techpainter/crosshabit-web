@@ -69,14 +69,18 @@ git push origin gh-pages
 ## Wensen van Job (19 december 2026, nog niet op Android)
 
 - Tab Maand heet Voortgang (Progress). Kopjes Gepland en Ongepland zijn een klokje en een gestippelde cirkel; de naam blijft voor de schermlezer.
-- Zoekvelden in Habits en Inspiratie over de hele breedte ("Zoek of voeg een habit toe…", "Zoek of voeg een persoon toe…"); de uitleg over plakken staat klein bovenaan de zoeklijst, alleen tijdens typen.
+- Zoekvelden in Habits en Inspiratie over de hele breedte ("Zoek of voeg een habit toe…", "Zoek of voeg een persoon toe…"); de uitleg over plakken staat klein bovenaan de zoeklijst.
 - Geen grijpstipjes: slepen door de rij ingedrukt te houden. Bij sortering Handmatig een korte uitleg tot je één keer gesleept hebt.
 - Getypt of geplakt met dagen of een tijd staat meteen in Dag (alleen een tijd = elke dag).
-- Bibliotheek: dikke groene rand als de habit vandaag in Dag staat; agenda-icoon met + (alleen vandaag erbij) of − (alleen vandaag eruit), tooltip bij hover of lang indrukken; het vaste schema verandert daar nooit. Statuschips: elke vaste dag een eigen chip, vandaag donkergroen, onthouden dagen van een uitgezet schema grijs, eenmalig vandaag blauw "Eenmalig". Altijd op één regel.
+- Habitkaart (Jobs specificatie, ronde 2): zeven tikbare dagknoppen en Once op één regel. Grijs = niet gekozen, lichtblauw = gekozen (schema uit), lichtgroen = in de agenda. Ze bewerken hetzelfde schema als Habit bewerken. Bij een actief schema werkt een tik meteen; zonder dagen gaat het schema uit. Agendaknop: + zet het schema aan (geen dagen = elke dag; staat Once klaar, dan ook eenmalig vandaag), − zet het uit en onthoudt de dagen; tooltip "Schema activeren"/"Schema deactiveren". Once staat er alleen als vandaag geen gekozen dag is, verandert het schema nooit en geldt alleen vandaag; "klaar" (blauw) staat in `localStorage` onder `crosshabit-once`, niet in de export. Bij een actief schema wordt Once meteen groen. Dikke groene rand zolang de habit in de agenda staat. Knopjes 20 bij 18, tikvlak groter; icoon 18 pixels.
+- Inspiratie: ook de dagen van de habits van een persoon zijn tikbaar (groen bij Leef als voor die persoon, anders lichtblauw, geen Once). Leef als toont alleen de habits op hun dagen. Geplakte habits bij een bestaande persoon komen op tijd ertussen; zonder tijd achteraan.
+- Standaardinhoud herstellen zet bekende personen helemaal terug, ook dagen en tijden, avatar of icoon en gekozen achtergrond; habits die je zelf bij een bekend persoon zette, gaan weg.
+- Zoeken: hoogstens 3 resultaten; de uitleg over plakken alleen de eerste keer (per veld, per apparaat).
 - Habit bewerken: schakelaar Gepland in plaats van "Alles uit"; uit = dagen onthouden (grijsblauwe rand); aan zonder ooit een schema = elke dag. Geen categorie meer.
 - Categorieën zijn weg uit de app (Instellingen, bewerken, filters). Pauze per map, alleen in Habits (pauze- en afspeelknop, alles grijs). Oude categorieën en hun pauze blijven alleen in de export staan, zodat Android er niet over struikelt; ze verbergen niets meer.
 - Voortgang: filter Alles, Actief, Gepauzeerd en mappen; kopbalk in de mapkleur; in de kalender alleen afgevinkt in de mapkleur.
 - Dag: naar links vegen haalt een habit alleen uit die dag. Nu-lijn ("Nu 13:00") tussen de geplande regels. To-do's met een tijd staan tussen de geplande habits (chip To-do, kleinere tekst); de plek volgt alleen uit de tijd (klokje met plus). Deadline voor to-do's, rood als hij voorbij is.
+- Op een achtergrondfoto: geen balk achter de groepskoppen van Dag (wel een zachte rand), en een lichte blur achter kaarten en balken.
 - Personen: tik op de avatar om een icoon te kiezen; wat je het laatst kiest (avatar of icoon) staat op de kaart.
 - Agenda: afspraken uit een .ics-bestand (Instellingen), alleen lezen, in `localStorage` onder `crosshabit-agenda`, niet in de export. Op Android later live meelezen met toestemming.
 - Nieuwe velden in de export (Android moet ze lezen en bewaren): `folders[].paused`, `tasks[].deadline`, `persons[].iconFirst`.
