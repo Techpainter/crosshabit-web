@@ -1157,5 +1157,9 @@
  "task_deadline": "Fecha límite",
  "deadline_0": "Fecha límite {0}",
  "deadline_passed_0": "Fecha límite pasada: {0}",
- "remove_deadline": "Quitar fecha límite"
+ "remove_deadline": "Quitar fecha límite",
+ "seg_avatar": "Avatar",
+ "seg_icon": "Icono",
+ "avatar_or_icon": "Avatar o icono",
+ "avatar_icon_hint": "Lo último que elijas aparece en la tarjeta. Lo otro se guarda."
 }

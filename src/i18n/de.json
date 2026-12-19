@@ -1157,5 +1157,9 @@
  "task_deadline": "Frist",
  "deadline_0": "Frist {0}",
  "deadline_passed_0": "Frist abgelaufen: {0}",
- "remove_deadline": "Frist entfernen"
+ "remove_deadline": "Frist entfernen",
+ "seg_avatar": "Avatar",
+ "seg_icon": "Symbol",
+ "avatar_or_icon": "Avatar oder Symbol",
+ "avatar_icon_hint": "Was du zuletzt wählst, steht auf der Karte. Das andere bleibt gespeichert."
 }

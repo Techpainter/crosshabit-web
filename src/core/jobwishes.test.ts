@@ -45,4 +45,13 @@ describe('wensen van Job', () => {
     d.endOverride(true)                                                 // schakelaar uit
     expect(d.livePerson()).toBeNull()
   })
+
+  it('avatar of icoon: een gekozen icoon gaat voor, terugwisselen kan, en het blijft bewaard', () => {
+    const d = Db.seeded('en'); const p = d.persons[0]
+    d.setPersonEmoji(p.id, '⚡'); expect(p.iconFirst).toBe(true)
+    d.setPersonIconFirst(p.id, false); expect(p.iconFirst).toBe(false); expect(p.emoji()).toBe('⚡')
+    d.setPersonIconFirst(p.id, true)
+    expect(Json.readV2(JSON.parse(JSON.stringify(Json.writeV2(d))))!.person(p.id)?.iconFirst).toBe(true)
+    d.setPersonEmoji(p.id, null); expect(p.iconFirst).toBe(false)
+  })
 })

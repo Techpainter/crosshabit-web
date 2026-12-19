@@ -103,6 +103,7 @@ export const Json = {
         const o: JObj = { id: p.id, key: p.key ?? null, name: p.customName ?? null, about: p.customAbout ?? null,
           lines: p.customLines != null ? p.customLines.map(l => ({ time: l.time, text: l.text })) : null, habits: [...p.habitIds] }
         if (p.customEmoji != null) o.emoji = p.customEmoji
+        if (p.iconFirst) o.iconFirst = true                // 19 dec: icoon in plaats van de avatar (oudere versies negeren dit)
         return o
       }),
       folders: d.folders.map(f => ({ id: f.id, name: f.customName ?? null, expanded: f.expanded, key: f.key ?? null, color: f.color ?? null, ...(f.paused ? { paused: true } : {}) })),
@@ -186,8 +187,9 @@ export const Json = {
       const lines = la == null ? null : la.filter(isObj).flatMap(l => { const t = str(l, 'time'); return t != null && HM_RE.test(t) ? [new Line(t, optString(l, 'text'))] : [] })
       const hids = (optArray(p, 'habits') ?? []).map(x => toStr(x)).filter(x => d.habit(x) != null)
       const k = str(p, 'key')
-      d.persons.push(new Person(id, { key: k != null && stdPerson(k) ? k : null, customName: str(p, 'name'), customAbout: str(p, 'about'), customLines: lines, habitIds: hids,
-        customEmoji: has(p, 'emoji') && !isNull(p, 'emoji') ? optString(p, 'emoji') : null }))     // "" = bewust geen icoon
+      const np = new Person(id, { key: k != null && stdPerson(k) ? k : null, customName: str(p, 'name'), customAbout: str(p, 'about'), customLines: lines, habitIds: hids,
+        customEmoji: has(p, 'emoji') && !isNull(p, 'emoji') ? optString(p, 'emoji') : null })     // "" = bewust geen icoon
+      np.iconFirst = optBoolean(p, 'iconFirst'); d.persons.push(np)
     }
     const s = optObject(o, 'settings')
     if (s) {

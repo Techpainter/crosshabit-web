@@ -271,6 +271,8 @@ export class Person {
   readonly habitIds: string[]
   /** "" = bewust geen icoon; null = standaardicoon */
   customEmoji: string | null
+  /** 19 dec (Jobs wens): het icoon staat op de kaart in plaats van de avatar (wat je het laatst koos, wint). */
+  iconFirst = false
   constructor(id: string, o: PersonInit = {}) {
     this.id = id; this.key = o.key ?? null; this.customName = o.customName ?? null; this.customAbout = o.customAbout ?? null
     this.customLines = o.customLines ?? null; this.habitIds = o.habitIds ?? []; this.customEmoji = o.customEmoji ?? null
@@ -1598,7 +1600,10 @@ export class Db {
   setPersonEmoji(id: string, emoji: string | null): void {
     const p = this.person(id); if (!p) return
     p.customEmoji = emoji == null ? '' : emoji === stdPerson(p.key)?.emoji ? null : emoji
+    p.iconFirst = emoji != null                       // 19 dec: een gekozen icoon gaat voor de avatar; geen icoon = de avatar weer
   }
+  /** 19 dec (Jobs wens): wisselen tussen avatar en icoon op de kaart (beide blijven bewaard). */
+  setPersonIconFirst(id: string, on: boolean): void { const p = this.person(id); if (p) p.iconFirst = on && p.emoji() !== '' }
   setPersonLines(id: string, lines: Line[]): void { const p = this.person(id); if (p) this.editPerson(id, p.name(this.lang), lines) }
   editPerson(id: string, name: string, lines: Line[]): void {
     const p = this.person(id); if (!p) return

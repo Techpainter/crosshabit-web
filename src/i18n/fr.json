@@ -1157,5 +1157,9 @@
  "task_deadline": "Échéance",
  "deadline_0": "Échéance {0}",
  "deadline_passed_0": "Échéance dépassée : {0}",
- "remove_deadline": "Retirer l'échéance"
+ "remove_deadline": "Retirer l'échéance",
+ "seg_avatar": "Avatar",
+ "seg_icon": "Icône",
+ "avatar_or_icon": "Avatar ou icône",
+ "avatar_icon_hint": "Ton dernier choix s'affiche sur la carte. L'autre est conservé."
 }

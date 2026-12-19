@@ -282,11 +282,14 @@ export const EMOJI_GROUPS: string[][] = [
 ]
 
 /** Schermvullende icoonkiezer: vaste lijst plus een veld voor elke andere emoji (emoji-toetsenbord). */
-export function EmojiSheet({ clearable = false, onDismiss, onPick }: { clearable?: boolean; onDismiss: () => void; onPick: (e: string | null) => void }) {
+export function EmojiSheet({ clearable = false, onDismiss, onPick, title, top }: { clearable?: boolean; onDismiss: () => void; onPick: (e: string | null) => void
+  /** 19 dec: eigen titel en een regel onder de kop (bij een persoon: wisselen tussen avatar en icoon). */
+  title?: string; top?: ComponentChildren }) {
   const [typed, setTyped] = useState('')
   return (
     <Layer onClose={onDismiss}>
-      <LayerHeader title={tr('choose_an_icon')} onClose={onDismiss} trailing={clearable ? <Btn text={tr('no_icon')} onClick={() => onPick(null)} style={{ marginRight: 8 }} /> : undefined} />
+      <LayerHeader title={title ?? tr('choose_an_icon')} onClose={onDismiss} trailing={clearable ? <Btn text={tr('no_icon')} onClick={() => onPick(null)} style={{ marginRight: 8 }} /> : undefined} />
+      {top}
       <div style={{ padding: '8px 12px 0' }}>
         <TextField value={typed} max={16} placeholder="😀 …" ariaLabel={tr('choose_an_icon')} capitalize="none" focusMode="none" bg="var(--surface)"
           onValue={v => { const e = Emoji.single(v); if (e) onPick(e); else setTyped(v) }} />

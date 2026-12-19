@@ -1157,5 +1157,9 @@
  "task_deadline": "Deadline",
  "deadline_0": "Deadline {0}",
  "deadline_passed_0": "Deadline passed: {0}",
- "remove_deadline": "Remove deadline"
+ "remove_deadline": "Remove deadline",
+ "seg_avatar": "Avatar",
+ "seg_icon": "Icon",
+ "avatar_or_icon": "Avatar or icon",
+ "avatar_icon_hint": "What you choose last is shown on the card. The other is kept."
 }

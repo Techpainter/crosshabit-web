@@ -28,7 +28,7 @@ import { openEditHabit } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
 import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, type PendingPhoto } from './avatar'
-import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
+import { avatarKey, OvClock, PersonAvatar, personAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
 import { tapBg, chosenFor, pinnedFor, useMinute, useScreen, useSlot } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
@@ -197,7 +197,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
                 if (bg != null) { void saveDraft(person.id, bg, person.id); setBg(null) }
-                if (av != null) { if (av.blob) void Photos.put(avatarKey(person.id), av.blob); else void Photos.remove(avatarKey(person.id)) }
+                if (av != null) { if (av.blob) { void Photos.put(avatarKey(person.id), av.blob); AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit() } else void Photos.remove(avatarKey(person.id)) }
                 onEditDone()
               }} />
           </div>
@@ -214,7 +214,8 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setPicking(true) }}>
                 <PersonAvatar person={person} lang={db.lang} size={40} />
               </button>
-              {picking && <EmojiSheet clearable={person.emoji() !== ''} onDismiss={() => setPicking(false)}
+              {picking && <EmojiSheet clearable={person.emoji() !== '' && personAvatar(person, db.lang) == null} onDismiss={() => setPicking(false)} title={name}
+                top={personAvatar(person, db.lang) != null ? <AvatarIconSwitch person={person} onDone={() => setPicking(false)} /> : undefined}
                 onPick={e => { AppStore.dbRaw.setPersonEmoji(person.id, e); Ui.commit(); setPicking(false) }} />}
               <div class="grow" style={{ paddingLeft: 10, minWidth: 0 }}>
                 <Body text={name} size={17} weight={700} />
@@ -263,6 +264,30 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
  * H (11 dec): rij "Achtergrond" bij het bewerken van een eigen persoon: miniatuur 40 x 88 (9:20), status, aanbeveling en knoppen.
  * Tik op de miniatuur = kiezen. Verwijderen vraagt om bevestiging. Niets wordt bewaard tot Bevestigen.
  */
+
+/**
+ * 19 dec (Jobs wens): bovenin de icoonkiezer van een persoon met een avatar: wissel tussen Avatar en Icoon. Wat je het laatst kiest, staat
+ * op de kaart; het andere blijft bewaard.
+ */
+function AvatarIconSwitch({ person, onDone }: { person: Person; onDone: () => void }) {
+  const db = AppStore.db; const url = personAvatar(person, db.lang); const emoji = person.emoji()
+  const icon = person.iconFirst && emoji !== ''
+  return (
+    <div style={{ padding: '6px 12px 0' }}>
+      <div class="segswitch" role="radiogroup" aria-label={tr('avatar_or_icon')}>
+        <button type="button" role="radio" aria-checked={!icon} class={!icon ? 'on' : ''} data-testid="kies-avatar"
+          onClick={() => { AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit(); onDone() }}>
+          {url != null && <img src={url} alt="" width={26} height={26} />}<span>{tr('seg_avatar')}</span>
+        </button>
+        <button type="button" role="radio" aria-checked={icon} class={icon ? 'on' : ''} data-testid="kies-icoon" disabled={emoji === ''}
+          onClick={() => { AppStore.dbRaw.setPersonIconFirst(person.id, true); Ui.commit(); onDone() }}>
+          {emoji !== '' && <span aria-hidden="true" style={{ fontSize: 18 }}>{emoji}</span>}<span>{tr('seg_icon')}</span>
+        </button>
+      </div>
+      <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: '16px', padding: '6px 4px 0' }}>{tr('avatar_icon_hint')}</div>
+    </div>
+  )
+}
 
 /**
  * Rolmodellen 8.2: schakelaar "Leef vandaag als [naam]" in de uitgeklapte kaart, met een korte uitleg. Aan: vandaag het schema van deze persoon

@@ -10,6 +10,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Person } from '../core/model'
+import { AppStore } from '../state'
 import { tr } from '../core/i18n'
 import { Photos, photoVersion } from '../core/photos'
 import { avatarUrl } from '../core/avatars'
@@ -41,7 +42,10 @@ export function initials(name: string): string {
 
 /** Eén avatar voor overal (kaart en balk): eigen foto, anders de aangeleverde avatar, anders het icoon, anders de initialen; altijd binnen de cirkel. */
 export function PersonAvatar({ person, lang, size }: { person: Person; lang: string; size: number }) {
-  const url = personAvatar(person, lang); const emoji = person.emoji()
+  // 19 dec (Jobs wens): heb je het laatst een icoon gekozen, dan staat het icoon er in plaats van de avatar.
+  // AppStore.db lezen: anders slaat de signals-optimalisatie dit onderdeel over bij ongewijzigde props
+  void AppStore.db
+  const emoji = person.emoji(); const url = person.iconFirst && emoji !== '' ? null : personAvatar(person, lang)
   return (
     <span class={'pavatar' + (url == null && emoji === '' ? ' ini' : '')} style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden="true">
       {url != null ? <img src={url} alt="" /> : emoji !== '' ? <span class="pavatar-emoji">{emoji}</span> : <span class="pavatar-ini" style={{ fontSize: Math.round(size * 0.36) }}>{initials(person.name(lang))}</span>}
