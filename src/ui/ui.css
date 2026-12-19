@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB; --wk-grey: #FFFCF5; --wk-grey-fg: #6B6256; --wk-grey-line: #D6CCBA; --wk-pick: #E6EDF3; --wk-pick-fg: #3F5A6E; --wk-pick-line: #7895AC; --wk-on: #B7E0BF; --wk-on-fg: #174D28; --wk-on-line: #3F8F57; --disc-add: #A6DAB3; --disc-remove: #F0B1AA;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB; --wk-grey: #FFFCF5; --wk-grey-fg: #6B6256; --wk-grey-line: #D6CCBA; --wk-pick: #E6EDF3; --wk-pick-fg: #3F5A6E; --wk-pick-line: #7895AC; --wk-on: #B7E0BF; --wk-on-fg: #174D28; --wk-on-line: #3F8F57; --disc-add: rgba(166, 218, 179, .6); --disc-remove: rgba(240, 177, 170, .6);
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -314,6 +314,7 @@ svg { display: block; }
 .planswitch.on .plandisc { background: var(--disc-remove); }
 .planicon { position: relative; left: 2px; top: 2px; }
 .planicon rect, .planicon path { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+.planicon .gap0 { fill: var(--rowbg, var(--surface)); }
 .planicon .gap { fill: var(--disc-add); transition: fill 220ms ease; }
 .planswitch.on .planicon .gap { fill: var(--disc-remove); }
 .planicon .badge { fill: var(--plan-green); transition: fill 220ms ease; }

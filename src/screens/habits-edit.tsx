@@ -81,7 +81,7 @@ export function PlanToggle({ h }: { h: Habit }) {
       {anim?.kind === 'pop' && <span class="planrays" key={'r' + anim.n} aria-hidden="true">{[120, 160, 200, 240, 280].map(a => <i key={a} style={{ '--a': a + 'deg' } as JSX.CSSProperties} />)}</span>}
       <svg class="planicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true">
         <rect x="2.6" y="5" width="14.6" height="13.4" rx="2.4" /><path d="M2.6 9.4h14.6" /><path d="M6.6 2.9v4M13.2 2.9v4" />
-        <circle class="gap" cx="17.6" cy="17.6" r="5.6" /><circle class="badge" cx="17.6" cy="17.6" r="4.6" />
+        <circle class="gap0" cx="17.6" cy="17.6" r="5.6" /><circle class="gap" cx="17.6" cy="17.6" r="5.6" /><circle class="badge" cx="17.6" cy="17.6" r="4.6" />
         <path class="mark" d={shown ? 'M15.3 17.6h4.6' : 'M15.3 17.6h4.6M17.6 15.3v4.6'} />
       </svg>
       {tip && <span class="plantip" aria-hidden="true">{label}</span>}
