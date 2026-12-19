@@ -664,7 +664,7 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 .switch { position: relative; flex: 0 0 auto; width: 44px; height: 26px; border-radius: 13px; background: var(--line); transition: background-color 200ms ease; }
 .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF;
   box-shadow: 0 1px 2px rgb(0 0 0 / 30%); transition: transform 200ms ease; }
-.switch.on { background: var(--ov-green); }
+.switch.on { background: var(--acc); }   /* 19 dec: overal grijsblauw (audit W-12) */
 .switch.on::after { transform: translateX(18px); }
 .switchline .switch.on, .cat-pause .switch.on { background: var(--acc); }   /* fixes K5: één schakelaarstijl; in Instellingen in de accentkleur */
 .ovswitch[aria-disabled="true"] .switch { opacity: .5; }
@@ -929,3 +929,23 @@ html.has-bg body { background: transparent; }
 .agendaday-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .agendaday-all { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
 .agendaday .rowchip { margin-right: 12px; }
+
+/* 19 dec (Jobs wens): Tijd, Dag en Deadline van een to-do op één regel; te smal = stap voor stap kleiner */
+.taskedit-when { flex-wrap: nowrap; gap: 12px; overflow: hidden; }
+.taskedit-when > * { flex: 0 0 auto; }
+.taskedit-when[data-fit="tight"] { gap: 8px; }
+.taskedit-when[data-fit="tight"] * { font-size: 13px !important; }
+.taskedit-when[data-fit="tight"] .timefield { padding: 6px 7px; }
+.taskedit-when[data-fit="tight"] .iconbtn { width: 28px !important; }
+.taskedit-when[data-fit="tighter"] { gap: 5px; }
+.taskedit-when[data-fit="tighter"] * { font-size: 12px !important; }
+.taskedit-when[data-fit="tighter"] .timefield { padding: 5px 5px; min-height: 36px; }
+.taskedit-when[data-fit="tighter"] .iconbtn { width: 24px !important; }
+.taskedit-when[data-fit="tightest"] { gap: 3px; }
+.taskedit-when[data-fit="tightest"] * { font-size: 11px !important; }
+.taskedit-when[data-fit="tightest"] .timefield { padding: 4px 4px; min-height: 34px; }
+.taskedit-when[data-fit="tightest"] .iconbtn { width: 22px !important; }
+.taskedit-when[data-fit="micro"] { gap: 2px; }
+.taskedit-when[data-fit="micro"] * { font-size: 10px !important; }
+.taskedit-when[data-fit="micro"] .timefield { padding: 3px 3px; min-height: 32px; }
+.taskedit-when[data-fit="micro"] .iconbtn { width: 18px !important; }

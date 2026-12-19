@@ -208,8 +208,7 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
         </svg>
       </button>
       <span style={{ opacity: dim, display: 'flex' }}><SvgPaths paths={FOLDER} size={20} color={tint} /></span>
-      <span class="grow ellipsis" style={{ color: highlighted ? 'var(--acc)' : 'var(--ink)', fontSize: 16, lineHeight: '24px', fontWeight: 700, paddingLeft: 8,
-        opacity: count === 0 ? .5 : 1 }}>{title}</span>
+      <span class="grow ellipsis" style={{ color: highlighted ? 'var(--acc)' : count === 0 ? 'var(--muted)' : 'var(--ink)', fontSize: 16, lineHeight: '24px', fontWeight: 700, paddingLeft: 8 }}>{title}</span>{/* audit W-09: leeg = gedempte kleur in plaats van doorzichtig (genoeg contrast) */}
       {/* gedimd met 0, maar je kunt erin slepen */}
       {paused && <span class="folder-paused" data-testid="map-gepauzeerd">{tr('filter_paused')}</span>}
       <Muted text={String(count)} size={13} style={{ opacity: paused ? .45 : count === 0 ? .6 : 1, flex: '0 0 auto', paddingLeft: 8, lineHeight: '24px' }} />

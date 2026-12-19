@@ -61,9 +61,9 @@ git push origin gh-pages
 - Plakken in Habits: een habit met een naam die al bestaat, wordt niet nog eens toegevoegd.
 - Plakken herkent alleen uitgeschreven dagen, geen afkortingen als "ma-vr" ("do" zou botsen met het Engelse woord).
 - De balk van Leef vandaag als verdwijnt in Dag als je een andere dag bekijkt.
-- Zet je bij een persoon de schakelaar Leef als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. De schakelaar blijft aan tot je hem zelf uitzet (ook na middernacht); "Mezelf" laat hem aan en toont alleen even je eigen dag.
+- Zet je bij een persoon de schakelaar Leef als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. De schakelaar blijft aan tot je hem zelf uitzet: zolang hij aan staat begint elke dag als die persoon; "Mezelf" laat hem aan en toont alleen voor die dag je eigen schema.
 - De kopjes Gepland, Ongepland, Gedaan en To-do's hebben geen balkje erachter.
-- Schakelaars in Instellingen zijn 44 bij 26 en hebben de accentkleur.
+- Alle schakelaars zijn 44 bij 26 en grijsblauw (de accentkleur #7895AC), ook bij Leef als.
 - In het Nederlands heet de knop ook "Reset app", net als in het Engels.
 
 ## Wensen van Job (19 december 2026, nog niet op Android)

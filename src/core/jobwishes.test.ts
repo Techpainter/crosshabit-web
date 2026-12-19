@@ -40,7 +40,7 @@ describe('wensen van Job', () => {
     d.startOverride(p.id, '2026-12-19')
     d.endOverride()                                                     // Mezelf
     expect(d.overridePerson('2026-12-19')).toBeNull(); expect(d.livePerson()?.id).toBe(p.id)
-    d.startOverride(p.id, '2026-12-19'); d.expireOverride('2026-12-20')  // nieuwe dag, nog steeds als die persoon
+    d.expireOverride('2026-12-20')                                      // nieuwe dag: weer als die persoon, ook na Mezelf
     expect(d.overridePerson('2026-12-20')?.id).toBe(p.id)
     d.endOverride(true)                                                 // schakelaar uit
     expect(d.livePerson()).toBeNull()

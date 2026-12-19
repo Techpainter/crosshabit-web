@@ -775,17 +775,18 @@ export class Db {
     if (clearLast) this.lastPersonId = null              // 5.16: uitgezet bij de persoon = ook de wisselknop in Dag weg; "Mezelf" in Dag houdt hem
     return prev
   }
-  restoreOverride(prev: DayOverride | null): void { this.dayOverride = prev == null ? null : { ...prev, done: { ...prev.done } } }
+  restoreOverride(prev: DayOverride | null): void { this.dayOverride = prev == null ? null : { ...prev, done: { ...prev.done } }; if (prev?.personId != null) this.lastPersonId = prev.personId }
   private copyOverride(): DayOverride | null {
     const o = this.dayOverride; return o == null ? null : { date: o.date, personId: o.personId, done: Object.fromEntries(Object.entries(o.done).map(([k, v]) => [k, [...v]])) }
   }
   /** Na middernacht of als de persoon weg is: stil wissen. Geeft true als er iets veranderde. */
   expireOverride(today: string): boolean {
-    const o = this.dayOverride; if (o == null) return false
+    const o = this.dayOverride
+    if (o == null) { const lp = this.lastPerson(); if (lp == null) return false; this.dayOverride = { date: today, personId: lp.id, done: {} }; return true }
     if (o.personId != null && this.person(o.personId) == null) { this.dayOverride = null; return true }
-    // 19 dec (Jobs wens): Leef als blijft aan tot je hem zelf uitzet: een nieuwe dag begint weer als die persoon (met lege vinkjes);
-    // had je op Mezelf getikt, dan begint de nieuwe dag in je eigen schema (de knop "Leef als" blijft)
-    if (o.date !== today) { this.dayOverride = o.personId != null && this.lastPersonId === o.personId ? { date: today, personId: o.personId, done: {} } : null; return true }
+    // 19 dec (Jobs wens): Leef als blijft aan zolang de schakelaar bij de persoon aan staat: elke nieuwe dag begint weer als die persoon
+    // (met lege vinkjes), ook als je gisteren via Mezelf even je eigen dag bekeek
+    if (o.date !== today) { const lp = this.lastPerson(); this.dayOverride = lp != null ? { date: today, personId: lp.id, done: {} } : null; return true }
     return false
   }
   /** 19 dec: de persoon wiens schakelaar Leef als aan staat (ook als je even je eigen dag bekijkt), of null. */

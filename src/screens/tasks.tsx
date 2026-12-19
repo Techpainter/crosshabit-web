@@ -4,7 +4,7 @@
  * G1 (11 dec): open to-do's schuiven elke nieuwe dag door naar vandaag (Db.rollTasks); er is geen archief meer.
  */
 import type { ComponentChildren, VNode } from 'preact'
-import { useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { Feedback, bringIntoView } from '../ui/dom'
 import { TASK_MAX, DayFonts } from '../core/model'
@@ -104,6 +104,12 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
   const [deadline, setDeadline] = useState<string | null>(task?.deadline ?? null)
   const d = DayTokens.of(db.settings.dayView)
   const btns = useRef<HTMLDivElement>(null)
+  const when = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = when.current; if (!el) return
+    const fit = () => { for (const c of ['', 'tight', 'tighter', 'tightest', 'micro']) { el.dataset.fit = c; if (el.scrollWidth <= el.clientWidth + 1) return } }
+    fit(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; ro?.observe(el); return () => ro?.disconnect()
+  })
   const showBtns = () => setTimeout(() => { if (btns.current?.isConnected) bringIntoView(btns.current, 16) }, 80)
   const save = () => {
     const problem = AppStore.dbRaw.taskProblem(text, task?.id ?? null, day)
@@ -126,7 +132,8 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
           </button>
         )} />
       {error != null && <div role="alert" style={{ color: 'var(--remove)', fontSize: 13, lineHeight: '18px', padding: '2px 0 0 4px' }}>{error}</div>}
-      <div class="row taskedit-when" style={{ paddingTop: 6, gap: 12, flexWrap: 'wrap' }} data-testid="taak-wanneer">
+      {/* 19 dec (Jobs wens): Tijd, Dag en Deadline op één regel; past het niet, dan wordt de hele regel kleiner */}
+      <div ref={when} class="row taskedit-when" style={{ paddingTop: 6 }} data-testid="taak-wanneer">
         <TimeField label={tr('time')} value={time} clearable onPick={v => { setTime(v); showBtns() }} />
         {(task == null || task.active) && (
           <div class="row">
