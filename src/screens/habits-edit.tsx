@@ -147,14 +147,14 @@ export function EditHabitLayer({ id, onClose, planOnSave = false }: { id: string
         style={{ width: '100%', maxWidth: 520, maxHeight: '100%', borderRadius: 16, background: 'var(--bg)', padding: 16, display: 'flex', flexDirection: 'column', minHeight: 0, boxSizing: 'border-box' }}>
         <style>{'.edit-habit-form > div:first-child { padding-top: 8px; margin-top: -8px; }'}</style>
         <HabitForm class="edit-habit-form" initName={h.name(db.lang)} initTimes={h.times} initDays={h.inLibrary || planOnSave ? db.formDays(h) : h.days} initCat={h.categoryId} initGoal={h.goal} initIcon={h.icon} onCancel={onClose}
-          scheduleSwitch={h.inLibrary || planOnSave} initScheduled={h.active && h.days.size > 0}
+          scheduleSwitch={h.inLibrary || planOnSave} initScheduled={h.active && h.days.size > 0} initTimeDays={h.timeDays}
           extra={<FolderDropdown value={folder} onChange={setFolder} />} style={{ flex: '0 1 auto', maxHeight: '100%' }}
-          onSave={(name, times, days, cat, goal, icon, scheduled) => {
+          onSave={(name, times, days, cat, goal, icon, scheduled, timeDays) => {
             // 5.2: alleen een nieuwe naam wordt gecontroleerd; het bijwerken gebeurt altijd op het id van deze habit
             const renamed = name.trim().toLowerCase() !== h.name(db.lang).trim().toLowerCase()
             if (renamed && db.nameTakenFor(h, name)) { setError(tr('a_habit_with_that_name_already')); return }
             const wasActive = h.active
-            db.editHabit(h.id, name, times, days, cat, goal); db.setHabitIcon(h.id, icon); db.setHabitFolder(h.id, folder)
+            db.editHabit(h.id, name, times, days, cat, goal); db.setHabitIcon(h.id, icon); db.setHabitFolder(h.id, folder); db.setTimeDays(h.id, timeDays)
             // B1-B3: dagen gekozen = gepland op die dagen (ook morgen); geen dagen = niet gepland. Eén bron: h.days + h.active.
             if (h.inLibrary || planOnSave) db.setSchedule(h.id, scheduled, days, today())
             const plan = !wasActive && h.active

@@ -1015,3 +1015,5 @@ html.has-bg body { background: transparent; }
   .searchadd-row .tf-trail { margin-right: 0; }
   .searchadd-row { column-gap: 0; }
 }
+/* 19 dec (versie 25): gekozen tijd in Habit bewerken; de dagenrij geldt dan voor die tijd */
+.timechip.sel { box-shadow: inset 0 0 0 2px var(--acc); }

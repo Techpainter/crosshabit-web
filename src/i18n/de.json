@@ -1184,5 +1184,6 @@
  "days_hide_all": "Tage bei allen Habits ausblenden",
  "days_show_0": "Tage zeigen: {0}",
  "days_hide_0": "Tage ausblenden: {0}",
- "status_today": "Heute"
+ "status_today": "Heute",
+ "days_for_time_0": "Tage für {0}"
 }

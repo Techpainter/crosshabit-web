@@ -60,3 +60,18 @@ describe('dagknoppen en Once', () => {
     expect(d.todaySlots(SAT).length).toBe(before - h2.times.length - (h2.times.length === 0 ? 1 : 0))
   })
 })
+
+describe('tijden per dag (versie 25)', () => {
+  it('een tijd met eigen dagen staat alleen op die dagen in Dag, en blijft bewaard', async () => {
+    const { Json } = await import('./store')
+    const d = Db.seeded('en'); const h = d.createHabit('Hardlopen', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
+    d.addTime(h.id, '07:00'); d.addTime(h.id, '09:00'); d.setSchedule(h.id, true, new Set([1, 2, 3, 4, 5, 6, 7]), SAT)
+    d.setTimeDays(h.id, { '07:00': [1, 2, 3, 4, 5], '09:00': [6, 7] })
+    expect(d.timesOn(h, SAT)).toEqual(['09:00'])
+    expect(d.timesOn(h, '2026-12-21')).toEqual(['07:00'])
+    const slots = d.todaySlots(SAT).filter(s => s.habit.id === h.id).map(s => s.time)
+    expect(slots).toEqual(['09:00'])
+    const back = Json.readV2(JSON.parse(JSON.stringify(Json.writeV2(d))))!
+    expect(back.habit(h.id)!.timeDays).toEqual({ '07:00': [1, 2, 3, 4, 5], '09:00': [6, 7] })
+  })
+})

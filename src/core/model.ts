@@ -805,13 +805,13 @@ export class Db {
     if (op != null) {
       const wd = this.weekday(date)
       const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId) && h.days.has(wd))
-      const slots = hs.flatMap(h => (h.times.length ? h.times : [null]).map(t => new Slot(h, t)))
+      const slots = hs.flatMap(h => (h.times.length ? h.times.filter(t => this.timeOnDay(h, t, wd)) : [null]).map(t => new Slot(h, t)))
       return new TodayParts(slots.filter(s => s.time == null), sortedBy(slots.filter(s => s.time != null), s => s.time ?? ''))
     }
     const base = this.planned(date, filter).flatMap(h => {
       const scheduled = this.scheduledOn(h, date)
       let ts: (string | null)[]
-      if (scheduled) ts = h.times.length ? [...h.times] : [null]
+      if (scheduled) ts = h.times.length ? this.timesOn(h, date) : [null]      // 19 dec: alleen de tijden die vandaag gelden
       else {
         ts = distinct([...this.checks.values()].filter(c => c.habitId === h.id && c.date === date).map(c => c.time))
         ts = sortedBy(ts, t => t ?? '')
@@ -820,7 +820,7 @@ export class Db {
     }).filter(sl => !nightCarry(sl.time, this.dayTime(date, sl.habit.id, sl.time)))      // 5.6: na middernacht verschoven = morgen
     // 5.6: regels van gisteren die na middernacht zijn verschoven, staan vandaag (afvinken telt voor gisteren)
     const prev = addDaysKey(date, -1)
-    const carried = this.planned(prev, filter).flatMap(h => h.times.map(t => new Slot(h, t, prev)))
+    const carried = this.planned(prev, filter).flatMap(h => this.timesOn(h, prev).map(t => new Slot(h, t, prev)))
       .filter(s0 => this.scheduledOn(s0.habit, prev) && nightCarry(s0.time, this.dayTime(prev, s0.habit.id, s0.time)))
     return new TodayParts(base.filter(s => s.time == null),
       sortedBy([...base.filter(s => s.time != null), ...carried], s => this.dayTime(s.dateOn(date), s.habit.id, s.time) ?? ''))
@@ -1218,6 +1218,11 @@ export class Db {
     if (days.size === 0) { h.days = days; h.active = false; if (h.startDate == null) h.startDate = date; return }
     this.setSchedule(id, true, days, date)
     if (days.has(this.weekday(date))) h.skipDates = h.skipDates.filter(d => d !== date)
+  }
+  /** 19 dec (versie 25): eigen dagen per tijd zetten (alleen tijden die bestaan). */
+  setTimeDays(id: string, td: Record<string, number[]>): void {
+    const h = this.habit(id); if (!h) return
+    h.timeDays = Object.fromEntries(Object.entries(td).filter(([t, v]) => h.times.includes(t) && v.length > 0).map(([t, v]) => [t, [...v].sort((a, b) => a - b)]))
   }
   /** Tijden die op [date] gelden (19 dec: per tijd kunnen eigen dagen gelden). */
   timesOn(h: Habit, date: string): string[] { const wd = this.weekday(date); return h.times.filter(t => this.timeOnDay(h, t, wd)) }

@@ -248,17 +248,27 @@ export function HabitPicker({ exclude, onPick }: { exclude: readonly string[]; o
  * Habit bewerken, zo compact mogelijk: icoon + naam, Doel, tijden als chips (tik = wijzigen, ✕ = weg, "+ Tijd"), weekdagen, categorie
  * (en [extra], bijv. de mapkeuze). Opslaan blijft altijd eerst en in beeld. In een begrensde ouder scrollen alleen de velden.
  */
-export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, initCat = null, initGoal = null, initIcon = null, onCancel, extra, onSave, class: c, style, scheduleSwitch = false, initScheduled }: {
+export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, initCat = null, initGoal = null, initIcon = null, onCancel, extra, onSave, class: c, style, scheduleSwitch = false, initScheduled, initTimeDays }: {
   initName?: string; initTimes?: readonly string[]; initDays?: ReadonlySet<number>; initCat?: string | null; initGoal?: string | null; initIcon?: string | null
   onCancel?: () => void; extra?: ComponentChildren
   /** 19 dec (Jobs wens): schakelaar Gepland in plaats van "Alles uit"; uit = de dagen blijven onthouden. */
   scheduleSwitch?: boolean; initScheduled?: boolean
-  onSave: (name: string, times: string[], days: Set<number>, cat: string | null, goal: string | null, icon: string | null, scheduled: boolean) => void
+  /** 19 dec (versie 25): eigen dagen per tijd. */
+  initTimeDays?: Readonly<Record<string, readonly number[]>>
+  onSave: (name: string, times: string[], days: Set<number>, cat: string | null, goal: string | null, icon: string | null, scheduled: boolean, timeDays: Record<string, number[]>) => void
   class?: string; style?: JSX.CSSProperties }) {
   const [name, setName] = useState(initName); const [times, setTimes] = useState<string[]>(() => normTimes(initTimes))
   const [icon, setIcon] = useState<string | null>(initIcon); const [days, setDays] = useState<Set<number>>(() => new Set(initDays))
   const [cat] = useState<string | null>(initCat); const [goal, setGoal] = useState(initGoal ?? '')
   const [scheduled, setScheduled] = useState(() => initScheduled ?? initDays.size > 0)
+  // 19 dec (versie 25): tik op een tijd = de dagenrij geldt voor alleen die tijd; nog een tik = de tijd wijzigen
+  const [timeDays, setTimeDays] = useState<Record<string, number[]>>(() => Object.fromEntries(Object.entries(initTimeDays ?? {}).map(([k, v]) => [k, [...v]])))
+  const [selTime, setSelTime] = useState<string | null>(null)
+  const cleanTD = (td: Record<string, number[]>, ts: string[], ds: Set<number>) => {
+    const out: Record<string, number[]> = {}
+    for (const t of ts) { const v = (td[t] ?? []).filter(d => ds.has(d)).sort((a, b) => a - b); if (v.length > 0 && v.length < ds.size) out[t] = v }
+    return out
+  }
   const box = useRef<HTMLDivElement>(null); const [fixed, setFixed] = useState(false)
   // 5.4: categorie en map vast boven Opslaan zolang daar ruimte voor is (alleen in een begrensde ouder)
   useEffect(() => {
@@ -295,10 +305,18 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         <TextField style={{ marginTop: 6 }} value={goal} onValue={setGoal} max={80} label={tr('goal_optional')} placeholder={webText('goal_placeholder')} mic={tr('goal')} testId="doelveld" />
         <div class="flow" style={{ paddingTop: 8 }}>
           {times.map(tm => (
-            <span key={tm} class="row" style={{ height: 40, borderRadius: 20, background: 'var(--chip-bg)' }}>
-              <button type="button" aria-label={tr('change_time_0', tm)} onClick={() => pickTime(tm, nv => { if (nv !== tm && times.includes(nv)) say(webText('time_exists', nv)); else set(times.map(x => x === tm ? nv : x)) })}
+            <span key={tm} class={'row timechip' + (selTime === tm ? ' sel' : '')} style={{ height: 40, borderRadius: 20, background: 'var(--chip-bg)' }}>
+              <button type="button" aria-pressed={selTime === tm} aria-label={selTime === tm ? tr('change_time_0', tm) : tr('days_for_time_0', tm)} data-testid={'tijdchip-' + tm}
+                onClick={() => {
+                  if (selTime !== tm) { setSelTime(tm); return }
+                  pickTime(tm, nv => {
+                    if (nv !== tm && times.includes(nv)) { say(webText('time_exists', nv)); return }
+                    set(times.map(x => x === tm ? nv : x)); setSelTime(nv)
+                    setTimeDays(td => { const n = { ...td }; if (n[tm]) { n[nv] = n[tm]; delete n[tm] } return n })
+                  })
+                }}
                 style={{ height: '100%', padding: '0 4px 0 12px', color: 'var(--chip-text)', fontSize: 15, fontWeight: 600 }}>{tm}</button>
-              <button type="button" class="iconbtn" aria-label={tr('remove_time_0', tm)} onClick={() => setTimes(times.filter(x => x !== tm))}
+              <button type="button" class="iconbtn" aria-label={tr('remove_time_0', tm)} onClick={() => { setTimes(times.filter(x => x !== tm)); if (selTime === tm) setSelTime(null); setTimeDays(td => { const n = { ...td }; delete n[tm]; return n }) }}
                 style={{ width: 36, height: 36, color: 'var(--chip-text)', fontSize: 13 }}>✕</button>
             </span>
           ))}
@@ -307,7 +325,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
         <div role="status" aria-live="polite" data-testid="tijd-melding" style={{ color: 'var(--muted)', fontSize: 13, paddingTop: timeMsg ? 4 : 0 }}>{timeMsg}</div>
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
         <div class="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 8 }}>
-          <Legend text={tr('weekdays')} />
+          <Legend text={selTime != null ? tr('days_for_time_0', selTime) : tr('weekdays')} />
           {scheduleSwitch
             ? <button type="button" role="switch" aria-checked={scheduled} class="schedswitch" data-testid="gepland-schakelaar" onClick={flip}>
                 <span>{tr('scheduled')}</span><span class={'switch' + (scheduled ? ' on' : '')} aria-hidden="true" />
@@ -317,8 +335,11 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
                 onClick={() => { if (noDays) setDays(new Set(ALL_DAYS)); else { setDays(new Set()); setTimes([]) } }}>{tr(noDays ? 'habit_days_all_on' : 'habit_days_all_off')}</button>}
         </div>
         {/* een dag aantikken terwijl het schema uit staat, zet het weer aan met die keuze (dat is dan het nieuwe schema) */}
-        <WeekdayPicker days={days} off={scheduleSwitch && !scheduled}
-          onChange={d => { if (scheduleSwitch) { if (!scheduled) setScheduled(true); setDays(d); if (d.size === 0) setScheduled(false) } else { setDays(d); if (d.size === 0) setTimes([]) } }} />
+        {selTime != null
+          ? <WeekdayPicker days={new Set(timeDays[selTime]?.length ? timeDays[selTime] : [...days])}
+              onChange={d => { if (d.size === 0) return; const all = new Set([...days, ...d]); setDays(all); if (scheduleSwitch && !scheduled) setScheduled(true); setTimeDays(td => ({ ...td, [selTime]: [...d] })) }} />
+          : <WeekdayPicker days={days} off={scheduleSwitch && !scheduled}
+              onChange={d => { if (scheduleSwitch) { if (!scheduled) setScheduled(true); setDays(d); if (d.size === 0) setScheduled(false) } else { setDays(d); if (d.size === 0) setTimes([]) } }} />}
         <div role="status" aria-live="polite" data-testid="plan-samenvatting" style={{ color: 'var(--muted)', fontSize: 14, paddingTop: 6 }}>{summary}</div>
         {!fixed && pickers}
       </div>
@@ -326,7 +347,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
       {/* U9 (11 dec): Annuleren links van Opslaan, beide rechts uitgelijnd */}
       <div class="flow" style={{ paddingTop: 10, justifyContent: 'flex-end' }}>
         {onCancel && <Btn text={tr('cancel')} onClick={onCancel} />}
-        <Btn text={'✓  ' + tr('save')} primary enabled={ok} onClick={() => onSave(name.trim(), times, days, cat, goal.trim() === '' ? null : goal.trim(), icon, scheduleSwitch ? scheduled && days.size > 0 : days.size > 0)} />
+        <Btn text={'✓  ' + tr('save')} primary enabled={ok} onClick={() => onSave(name.trim(), times, days, cat, goal.trim() === '' ? null : goal.trim(), icon, scheduleSwitch ? scheduled && days.size > 0 : days.size > 0, cleanTD(timeDays, times, days))} />
       </div>
     </div>
   )

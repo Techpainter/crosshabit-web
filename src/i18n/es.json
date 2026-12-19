@@ -1184,5 +1184,6 @@
  "days_hide_all": "Ocultar los días en todos los hábitos",
  "days_show_0": "Mostrar los días: {0}",
  "days_hide_0": "Ocultar los días: {0}",
- "status_today": "Hoy"
+ "status_today": "Hoy",
+ "days_for_time_0": "Días para {0}"
 }

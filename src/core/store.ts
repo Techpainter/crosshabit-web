@@ -375,6 +375,18 @@ function dateList(o: JObj, k: string): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && KEY_RE.test(x)) : []
 }
 
+/** 19 dec (versie 25): eigen dagen per tijd ({"07:00": [1,2,3,4,5]}); alles wat niet klopt, valt weg. */
+function timeDaysOf(o: JObj): Record<string, number[]> {
+  const v = o.timeDays; const out: Record<string, number[]> = {}
+  if (v == null || typeof v !== 'object' || Array.isArray(v)) return out
+  for (const [k, d] of Object.entries(v as Record<string, unknown>)) {
+    if (!/^\d\d:\d\d$/.test(k) || !Array.isArray(d)) continue
+    const days = d.filter((x): x is number => typeof x === 'number' && x >= 1 && x <= 7)
+    if (days.length > 0) out[k] = [...new Set(days)].sort((a, b) => a - b)
+  }
+  return out
+}
+
 function habitJson(h: Habit): JObj {
   const o: JObj = { id: h.id, key: h.key ?? null, name: h.customName ?? null, times: [...h.times] }
   if (h.goal != null) o.goal = h.goal
@@ -386,6 +398,7 @@ function habitJson(h: Habit): JObj {
   if (h.libraryHabitId != null) o.libraryId = h.libraryHabitId
   if (h.onceDates.length > 0) o.once = [...h.onceDates]
   if (h.skipDates.length > 0) o.skip = [...h.skipDates]
+  if (Object.keys(h.timeDays).length > 0) o.timeDays = Object.fromEntries(Object.entries(h.timeDays).map(([k, v]) => [k, [...v]]))
   o.days = [...h.days].sort((a, b) => a - b); o.category = h.categoryId ?? null
   o.active = h.active; o.source = h.source
   o.inLibrary = h.inLibrary
@@ -415,7 +428,7 @@ function readHabit(h: JObj, d: Db): Habit | null {
     goal: str(h, 'goal'), startDate: (() => { const s = str(h, 'start'); return s != null && KEY_RE.test(s) ? s : null })(), below: optBoolean(h, 'below'),
     created: has(h, 'created') ? optLong(h, 'created') : createdFromId(id), origin: str(h, 'origin'),
     icon: str(h, 'symbol'), pickedFrom: str(h, 'picked'), libraryHabitId: str(h, 'libraryId'),
-    onceDates: dateList(h, 'once'), skipDates: dateList(h, 'skip'),
+    onceDates: dateList(h, 'once'), skipDates: dateList(h, 'skip'), timeDays: timeDaysOf(h),
   })
 }
 
