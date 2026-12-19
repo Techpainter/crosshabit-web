@@ -239,7 +239,7 @@ export function FilterButton({ tabKey }: { tabKey: string }) {
   const filter = Ui.filter(tabKey)
   // fixes v3 (23): in de categoriekeuze alleen de namen (geen icoontjes, geen smiley met plus)
   const items: Choice[] = db.categories.map(c => ({ id: c.id, label: c.name(db.lang) }))
-  const withStatus = tabKey === 'insp'                 // Actief en Gepauzeerd alleen in Habits
+  const withStatus = tabKey === 'insp' || tabKey === 'month'      // Actief en Gepauzeerd in Habits en Voortgang (19 dec)
   const count = multi ? Ui.habitFilterCount() + (withStatus && Ui.habitStatus() !== '' ? 1 : 0) : 0
   const on = multi ? count > 0 : filter !== ALL
   const rows = multi ? db.categories.length + db.folders.length + 2 + (withStatus ? 2 : 0) : items.length

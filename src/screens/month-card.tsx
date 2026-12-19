@@ -149,7 +149,8 @@ export function MonthCard({ r, fill: folderFill, folderName, planned, icon, icon
   const h = handle as unknown as JSX.HTMLAttributes<HTMLDivElement> | undefined
   // 13 dec: kleuren van de statussen (zonder mapkleur: de kleur van de bevestigknop)
   const ff = folderFill ?? p.accBtn
-  const vars = { '--ff': ff, '--fi': folderFill ? cellInk(folderFill) : p.onBtn, '--fc': folderStrong(ff, p.surface, p.dark) } as unknown as JSX.CSSProperties
+  // 19 dec (Jobs wens): de kopbalk heeft de mapkleur; een map zonder kleur krijgt een rustige beige balk
+  const vars = { '--ff': ff, '--fi': folderFill ? cellInk(folderFill) : p.onBtn, '--fc': folderStrong(ff, p.surface, p.dark), '--fhead': folderFill ?? 'var(--date-bg)' } as unknown as JSX.CSSProperties
   return (
     <div {...h} class="mcard" style={{ ...(handle?.style as object), ...vars }}>
       {/* 13 dec: kop in de neutrale kleur; onder de titel de map als pil en "N× afgevinkt · P%" */}

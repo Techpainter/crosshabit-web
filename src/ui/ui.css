@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #E9DFCD;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #E9DFCD;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -32,14 +32,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
   --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
@@ -544,18 +544,19 @@ svg { display: block; }
  * --ff = mapkleur (vulling), --fi = cijfer op de vulling, --fc = mapkleur als rand en cijfer (leesbaar op de kaart).
  */
 .mcal-wrap { container-type: inline-size; padding: 12px 10px 14px; }
-.mcal { --cell: min(46px, calc((100cqw - 24px) / 7)); width: calc(7 * var(--cell) + 32px); margin: -4px calc((100% - 7 * var(--cell) - 32px) / 2); table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
-.mcal th { padding: 0 0 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); text-align: center; text-transform: capitalize; }
+.mcal { width: 100%; margin: -4px 0; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }   /* 19 dec: lagere, bredere blokjes over de hele breedte */
+.mcal td { width: 14.28%; }
+.mcal th { padding: 0 0 2px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted); text-align: center; text-transform: capitalize; }
 .mcal td { padding: 0; }
-.mcell { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--cell); height: calc(var(--cell) * .7);
-  padding: 0; border-radius: 9px; border: 1.5px solid transparent; background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 1;
+.mcell { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 24px;
+  padding: 0; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink); font: inherit; font-size: 11px; line-height: 1;
   font-variant-numeric: tabular-nums; }
 .mcell.on { background: var(--ff); color: var(--fi); font-weight: 500; }
-.mcell.missed { border-color: var(--fc); color: var(--fc); }
-.mcell.upcoming { border: 1.5px dashed var(--fc); color: var(--fc); }
+.mcell.missed { border-color: var(--mcell-line); color: var(--muted); }   /* 19 dec: alleen afgevinkt krijgt de mapkleur */
+.mcell.upcoming { border: 1px dashed var(--mcell-line); color: var(--muted); }
 .mcell.free-future { color: var(--muted); }
-.mcell.part { border: 1.5px dashed var(--fc); color: var(--fc); background: color-mix(in srgb, var(--ff) 35%, transparent); }
-.mcell.today { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mcell.part { border: 1px dashed var(--mcell-line); color: var(--ink); background: color-mix(in srgb, var(--ff) 45%, transparent); }
+.mcell.today { outline: 2px solid var(--acc); outline-offset: 1px; }
 /* 14 dec (4.3): legenda zonder kaart; kopje en mapknoppen direct op de achtergrond, uitleg achter ⓘ */
 .mlegend { margin: 0 0 10px; }
 .mlegend-head { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -6px 0 0; }
@@ -575,7 +576,7 @@ svg { display: block; }
 :root[data-theme="dark"] .fchip.glass .fdot { background: color-mix(in srgb, var(--fdot) 75%, #fff); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .fchip.glass { background: color-mix(in srgb, var(--fdot) 25%, rgb(35 39 45 / 72%)); color: #EEF1F4; } }
 button.fchip { cursor: pointer; }
-.fchip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.fchip[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc); }   /* 19 dec: dikke grijsblauwe rand */
 .fchip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fdot { width: 7px; height: 7px; border-radius: 50%; background: var(--fdot); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fdot) 55%, var(--ink)); flex: 0 0 auto; }
 .mlegend-panel { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: .5px solid var(--line); }
@@ -595,7 +596,11 @@ html.has-bg .foldheader, html.has-bg .foldheader > * { color: var(--onbg-ink) !i
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
 /* fixes v3 (K11): de kop in de gewone kaartkleur; de mapkleur staat als smalle streep links (4.1) */
-.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: var(--surface); box-shadow: inset 4px 0 0 var(--ff); padding: 14px 12px; text-align: left; }
+.mcard-head { width: 100%; min-height: 44px; display: flex; align-items: center; background: var(--fhead, var(--date-bg)); padding: 14px 12px; text-align: left; }   /* 19 dec: kopbalk in de mapkleur */
+.mcard-head .fchip { background: rgb(255 255 255 / 55%); }
+:root[data-theme="dark"] .mcard-head { background: color-mix(in srgb, var(--fhead, var(--date-bg)) 30%, var(--surface)); }
+:root[data-theme="dark"] .mcard-head .fchip { background: rgb(0 0 0 / 25%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mcard-head { background: color-mix(in srgb, var(--fhead, var(--date-bg)) 30%, var(--surface)); } :root:not([data-theme]) .mcard-head .fchip { background: rgb(0 0 0 / 25%); } }
 .mcard-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding-top: 4px; font-size: 12px; line-height: 16px; color: var(--ink); }
 .tf.tf44 { min-height: 44px; }
 .tf.tf44:not(.focus) fieldset { border-width: .5px; }
