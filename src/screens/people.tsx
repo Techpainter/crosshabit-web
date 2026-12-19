@@ -14,7 +14,7 @@ import { HabitLinks } from '../core/links'
 import { planLabel } from '../core/labels'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, DeviceHints, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -44,7 +44,6 @@ export function PeopleScreen() {
   // fixes v3 (8): zoeken toont treffers, maar laat dichte personen dicht en open personen open
   const onQuery = (v: string) => { setQuery(v) }
   const [searchFocused, setSearchFocused] = useState(false)
-  const [showHint] = useState(() => DeviceHints.firstOpenings('hint-people', 1))   // eigen teller, los van die in Habits
   const q = isMultiLine(query) ? '' : query.trim()                     // fixes v3 (45): plakken van meer regels filtert niet
   const shown = db.sortedPersons(q === '' ? [...db.persons] : db.persons.filter(p => personMatches(p, q, db.lang)))
   // de volgorde komt uit het sorteermenu; 5.2: bij "Handmatig" (en niet tijdens zoeken) versleep je personen zelf
@@ -61,9 +60,6 @@ export function PeopleScreen() {
           <SortIcon current={db.settings.personSort} onPick={k => db.setPersonSort(k)} />
         </>} />
       </div>
-      {db.persons.length === 0
-        ? null
-        : (showHint && <Muted text={tr('tap_a_person_for_the_habits')} size={12} style={{ paddingBottom: 8 }} />)}
       {q !== '' && shown.length === 0 && !searchFocused && <Muted text={tr('no_people_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
       <ReorderColumn items={shown} keyOf={p => p.id} onMove={reorder} render={(person, _dragging, handle) => (
         <div ref={el => { if (el && JustAddedPerson.id === person.id) { JustAddedPerson.id = null; playArrive(el) } }}>
@@ -115,7 +111,7 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
     const name = p.name(AppStore.dbRaw.lang); void Ui.toast(tr('0_added', name)); return name
   }
   return (
-    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_type_role_model')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
+    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_a_person')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
       hits={res.hits.map(h => ({ ...h, avatar: avatarUrl(h.name) }))} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
       onFocusChange={f => { onFocus(f); if (f) load() }}

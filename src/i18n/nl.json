@@ -1001,7 +1001,6 @@
  "pink": "roze",
  "pistachio": "pistache",
  "plan_weekdays": "werkdagen",
- "press_hold_and_drag_onto_a": "Sleep aan het handvat naar een map. Veeg → bewerken, ← verwijderen.",
  "previous_day": "Vorige dag",
  "previous_month": "Vorige maand",
  "progress": "Voortgang",
@@ -1062,8 +1061,6 @@
  "search_folder": "Zoek map",
  "search_or_type_a_habit": "Zoek of typ een habit",
  "search_or_type_habit": "Zoek of typ een habit…",
- "search_or_type_habit_short": "Zoek of typ habit",
- "search_or_type_role_model": "Zoek of typ een rolmodel",
  "search_people": "Zoek personen",
  "search_your_habits": "Zoek habits",
  "selected": "geselecteerd",
@@ -1094,7 +1091,6 @@
  "take_off_daylist": "Van daglijst halen",
  "taken_off_daylist": "Van je daglijst gehaald",
  "tap_a_header_to_fold_or": "Tik op een kop om de groep in of uit te klappen. Lang indrukken en slepen: een kop verplaatst de hele groep; habits zonder tijdstip en taken versleep je binnen hun groep.",
- "tap_a_person_for_the_habits": "Tik op een persoon voor de habits. Veeg op de naam: → naam en rol bewerken, ← verwijderen.",
  "tap_the_circle_for_an_icon": "Tik op het rondje voor een icoon. Veeg naar rechts om te hernoemen, naar links om te verwijderen.",
  "task_day": "Dag",
  "task_day_past": "Kies vandaag of een latere dag.",
@@ -1142,5 +1138,9 @@
  "yesterday": "Gisteren",
  "you_are_editing_0": "Je bewerkt {0}.",
  "you_are_looking_ahead_to_0": "Je kijkt vooruit naar {0}. Afvinken kan op de dag zelf.",
- "your_data_stays_on_this_device": "Je gegevens staan alleen op dit apparaat en werken ook zonder internet."
+ "your_data_stays_on_this_device": "Je gegevens staan alleen op dit apparaat en werken ook zonder internet.",
+ "search_or_add_a_habit": "Zoek of voeg een habit toe…",
+ "search_or_add_a_person": "Zoek of voeg een persoon toe…",
+ "paste_hint_habits": "Je kunt ook habits met tijden en dagen plakken.",
+ "paste_hint_people": "Je kunt ook namen van rolmodellen plakken, gevolgd door : en hun habits, tijden en dagen."
 }

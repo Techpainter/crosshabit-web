@@ -770,6 +770,11 @@ html.has-bg body { background: transparent; }
 .suggest-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .searchadd-row > .iconcol.narrow { min-width: 44px; width: 44px; height: 44px; padding: 0; }   /* fixes K7: tikvlak 44 × 44 */
 .searchadd-row > :not(.tf) { margin-top: 6px; }
+/* 19 dec (Jobs wens): zoekveld over de hele breedte, knoppen op een eigen regel rechts eronder */
+.searchadd-row.wide { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+.searchadd-row.wide > .tf { flex: 1 0 100%; }
+.searchadd-row.wide > :not(.tf) { margin-top: 0; }
+.suggest-hint { padding: 8px 14px 4px; font-size: 12px; line-height: 16px; color: var(--muted); }
 [data-testid=habits-zoekveld] input::placeholder { font-size: 14.5px; }
 .suggest-row { cursor: pointer; }
 .suggest-row[aria-disabled="true"] { cursor: default; }

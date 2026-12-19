@@ -1001,7 +1001,6 @@
  "pink": "rose",
  "pistachio": "pistache",
  "plan_weekdays": "jours ouvrés",
- "press_hold_and_drag_onto_a": "Glisse par la poignée vers un dossier. Balaie → modifier, ← supprimer.",
  "previous_day": "Jour précédent",
  "previous_month": "Mois précédent",
  "progress": "Progression",
@@ -1062,8 +1061,6 @@
  "search_folder": "Chercher un dossier",
  "search_or_type_a_habit": "Cherche ou tape une habitude",
  "search_or_type_habit": "Cherche ou saisis une habitude…",
- "search_or_type_habit_short": "Chercher ou saisir une habitude",
- "search_or_type_role_model": "Chercher ou saisir un modèle",
  "search_people": "Rechercher",
  "search_your_habits": "Rechercher des habitudes",
  "selected": "sélectionné",
@@ -1094,7 +1091,6 @@
  "take_off_daylist": "Retirer de la liste du jour",
  "taken_off_daylist": "Retirée de ta liste du jour",
  "tap_a_header_to_fold_or": "Touche un en-tête pour replier ou déplier le groupe. Appui long pour glisser : un en-tête déplace tout le groupe ; les habitudes sans heure et les tâches se déplacent dans leur groupe.",
- "tap_a_person_for_the_habits": "Touche une personne pour voir ses habitudes. Balaie le nom : → modifier nom et rôle, ← supprimer.",
  "tap_the_circle_for_an_icon": "Touche le rond pour une icône. Balaie vers la droite pour renommer, vers la gauche pour supprimer.",
  "task_day": "Jour",
  "task_day_past": "Choisis aujourd'hui ou un jour suivant.",
@@ -1142,5 +1138,9 @@
  "yesterday": "Hier",
  "you_are_editing_0": "Tu modifies {0}.",
  "you_are_looking_ahead_to_0": "Tu regardes en avance {0}. Tu pourras cocher le jour même.",
- "your_data_stays_on_this_device": "Tes données restent sur cet appareil et fonctionnent sans internet."
+ "your_data_stays_on_this_device": "Tes données restent sur cet appareil et fonctionnent sans internet.",
+ "search_or_add_a_habit": "Chercher ou ajouter une habitude…",
+ "search_or_add_a_person": "Chercher ou ajouter une personne…",
+ "paste_hint_habits": "Tu peux aussi coller des habitudes avec heures et jours.",
+ "paste_hint_people": "Tu peux aussi coller des noms de modèles suivis de : et de leurs habitudes, heures et jours."
 }

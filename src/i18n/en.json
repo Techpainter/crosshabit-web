@@ -1001,7 +1001,6 @@
  "pink": "pink",
  "pistachio": "pistachio",
  "plan_weekdays": "weekdays",
- "press_hold_and_drag_onto_a": "Drag by the handle onto a folder. Swipe → edit, ← delete.",
  "previous_day": "Previous day",
  "previous_month": "Previous month",
  "progress": "Progress",
@@ -1062,8 +1061,6 @@
  "search_folder": "Search folder",
  "search_or_type_a_habit": "Search or type a habit",
  "search_or_type_habit": "Search or type a habit…",
- "search_or_type_habit_short": "Search or type a habit",
- "search_or_type_role_model": "Search or type a role model",
  "search_people": "Search people",
  "search_your_habits": "Search habits",
  "selected": "selected",
@@ -1094,7 +1091,6 @@
  "take_off_daylist": "Take off day list",
  "taken_off_daylist": "Taken off your day list",
  "tap_a_header_to_fold_or": "Tap a header to fold or unfold the group. Press and hold to drag: a header moves the whole group; habits without a time and to-do's move within their group.",
- "tap_a_person_for_the_habits": "Tap a person for the habits. Swipe the name: → edit name and role, ← delete.",
  "tap_the_circle_for_an_icon": "Tap the circle for an icon. Swipe right to rename, left to delete.",
  "task_day": "Day",
  "task_day_past": "Choose today or a later day.",
@@ -1142,5 +1138,9 @@
  "yesterday": "Yesterday",
  "you_are_editing_0": "You are editing {0}.",
  "you_are_looking_ahead_to_0": "You are looking ahead to {0}. You can tick off on the day itself.",
- "your_data_stays_on_this_device": "Your data stays on this device and works offline."
+ "your_data_stays_on_this_device": "Your data stays on this device and works offline.",
+ "search_or_add_a_habit": "Search or add a habit…",
+ "search_or_add_a_person": "Search or add a person…",
+ "paste_hint_habits": "You can also paste habits with times and days.",
+ "paste_hint_people": "You can also paste role model names followed by : and their habits, times and days."
 }

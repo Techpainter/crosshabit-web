@@ -16,7 +16,7 @@ import { tr } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import {
   Btn, FilterChip, FOLDER, FOLDER_PLUS, Grip, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, DeviceHints, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
+  TextField, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { PlanToggle, deleteWithUndo, openEditHabit, planLineOf } from './habits-edit'
@@ -53,8 +53,6 @@ export function InspoScreen() {
   /** Tijdens zoeken zelf open- of dichtgeklapt (geldt alleen zolang je zoekt). */
   const [searchOpen, setSearchOpen] = useState<Record<string, boolean>>({})
   const frozen = useRef<string[] | null>(null)
-  // 5.1: de uitleg verschijnt alleen de eerste 5 keer dat je dit scherm opent
-  const [showHint] = useState(() => DeviceHints.firstOpenings('hint-habits', 1))   // fixes K8: eenmalig
   const q = isMultiLine(query) ? '' : query.trim()                     // fixes v3 (45): plakken van meer regels filtert niet
   useEffect(() => { if (q === '') setSearchOpen({}) }, [q === ''])
   // mappen zichtbaar tijdens slepen: toetsenbord weg
@@ -124,7 +122,6 @@ export function InspoScreen() {
       {/* 14 dec (D3): geen losse invoer "Nieuwe habit" meer; zoeken en toevoegen gaan via één veld met een dropdown */}
       <InspoToolbar query={query} setQuery={setQuery} onNewFolder={() => setAddingFolder(true)} />
       {addingFolder && <NewFolderRow onDone={id => { setAddingFolder(false); if (id) setJustAdded(id) }} />}
-      {q === '' && showHint && <Muted text={tr('press_hold_and_drag_onto_a')} size={11} style={{ paddingLeft: 4, paddingBottom: 8 }} />}
       {sections}
       {/* B13 (11 dec): tijdens zoeken genoeg ruimte eronder, zodat de zoekbalk bovenaan blijft en niet terugzakt */}
       {q !== '' && <div aria-hidden="true" style={{ height: Ui.viewport?.height ?? viewportRect().height }} />}

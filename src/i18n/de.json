@@ -1001,7 +1001,6 @@
  "pink": "rosa",
  "pistachio": "Pistazie",
  "plan_weekdays": "Werktage",
- "press_hold_and_drag_onto_a": "Am Griff auf einen Ordner ziehen. Wischen → bearbeiten, ← löschen.",
  "previous_day": "Vorheriger Tag",
  "previous_month": "Vorheriger Monat",
  "progress": "Fortschritt",
@@ -1062,8 +1061,6 @@
  "search_folder": "Ordner suchen",
  "search_or_type_a_habit": "Habit suchen oder eingeben",
  "search_or_type_habit": "Habit suchen oder eingeben…",
- "search_or_type_habit_short": "Gewohnheit suchen oder eingeben",
- "search_or_type_role_model": "Vorbild suchen oder eingeben",
  "search_people": "Personen suchen",
  "search_your_habits": "Habits suchen",
  "selected": "ausgewählt",
@@ -1094,7 +1091,6 @@
  "take_off_daylist": "Von der Tagesliste nehmen",
  "taken_off_daylist": "Von deiner Tagesliste genommen",
  "tap_a_header_to_fold_or": "Tippe auf eine Überschrift, um die Gruppe ein- oder auszuklappen. Gedrückt halten und ziehen: Eine Überschrift verschiebt die ganze Gruppe; Habits ohne Uhrzeit und Aufgaben verschiebst du innerhalb ihrer Gruppe.",
- "tap_a_person_for_the_habits": "Tippe auf eine Person für ihre Habits. Wisch über den Namen: → Name und Rolle bearbeiten, ← löschen.",
  "tap_the_circle_for_an_icon": "Tippe auf den Kreis für ein Symbol. Wisch nach rechts zum Umbenennen, nach links zum Löschen.",
  "task_day": "Tag",
  "task_day_past": "Wähle heute oder einen späteren Tag.",
@@ -1142,5 +1138,9 @@
  "yesterday": "Gestern",
  "you_are_editing_0": "Du bearbeitest {0}.",
  "you_are_looking_ahead_to_0": "Du schaust voraus auf {0}. Abhaken geht am Tag selbst.",
- "your_data_stays_on_this_device": "Deine Daten bleiben nur auf diesem Gerät und funktionieren auch offline."
+ "your_data_stays_on_this_device": "Deine Daten bleiben nur auf diesem Gerät und funktionieren auch offline.",
+ "search_or_add_a_habit": "Habit suchen oder hinzufügen…",
+ "search_or_add_a_person": "Person suchen oder hinzufügen…",
+ "paste_hint_habits": "Du kannst auch Habits mit Zeiten und Tagen einfügen.",
+ "paste_hint_people": "Du kannst auch Namen von Vorbildern einfügen, gefolgt von : und ihren Habits, Zeiten und Tagen."
 }

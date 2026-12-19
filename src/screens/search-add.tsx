@@ -20,10 +20,12 @@ function Name({ name, query }: { name: string; query: string }) {
 }
 
 /** [onAdd]/[onCreate] geven de naam terug die is toegevoegd, of null (niets toegevoegd, bijv. een dubbele naam). */
-export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode }: {
+export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addRowLabel, onAdd, onCreate, leading, icons, variant, testId, listId, onFocusChange, capitalize = 'sentences', importMode, hint }: {
   query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
   onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
   variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words'
+  /** 19 dec (Jobs wens): kleine uitleg bovenaan de zoeklijst, alleen terwijl je typt. */
+  hint?: string
   /** fixes v3 (45): meerregelig plakken (gewoonten of personen). */
   importMode?: ImportMode }) {
   const input = useRef<HTMLInputElement>(null)
@@ -71,7 +73,8 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
       }}>
       {/* een te lange plaatshouder eindigt op "…" */}
       <style>{`[data-testid=${testId}] input { text-overflow: ellipsis; }`}</style>
-      <div class="row searchadd-row" style={{ alignItems: 'flex-start' }}>
+      {/* 19 dec (Jobs wens): het veld over de hele breedte, de knoppen eronder rechts */}
+      <div class="row searchadd-row wide" style={{ alignItems: 'flex-start' }}>
         <TextField class="grow" value={query} onValue={setQuery} max={importMode != null ? 20000 : 60} multiline={importMode != null} placeholder={placeholder} ariaLabel={placeholder}
           leading={leading} inputRef={input} clearable mic={placeholder} enterKey="done" onEnter={onEnter}
           onFocusChange={f => { setFocused(f); onFocusChange?.(f) }} focusMode="type" bg="var(--surface)" capitalize={capitalize} testId={testId}
@@ -85,6 +88,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits, showAdd, addR
       <div class="suggest" data-open={open}>
         <div class="inner">
           <div class="suggest-box" data-testid={listId}>
+            {open && hint != null && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
             <div role="listbox" id={listId} aria-label={placeholder}>
               {open && hits.map((h, i) => (
                 <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={h.inList || undefined}
