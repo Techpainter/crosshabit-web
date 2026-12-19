@@ -1139,8 +1139,6 @@
  "you_are_editing_0": "Estás editando {0}.",
  "you_are_looking_ahead_to_0": "Estás viendo {0} por adelantado. Podrás marcarlo ese mismo día.",
  "your_data_stays_on_this_device": "Tus datos se quedan solo en este dispositivo y funcionan sin internet.",
- "search_or_add_a_habit": "Busca o añade un hábito…",
- "search_or_add_a_person": "Busca o añade una persona…",
  "paste_hint_habits": "También puedes pegar hábitos con horas y días.",
  "paste_hint_people": "También puedes pegar nombres de referentes seguidos de : y sus hábitos, horas y días.",
  "manual_sort_drag_hint": "Orden manual: mantén pulsado un hábito para arrastrarlo.",
@@ -1180,5 +1178,11 @@
  "deactivate_schedule": "Desactivar el horario",
  "schedule_activated": "Horario activado",
  "schedule_deactivated": "Horario desactivado",
- "once_pick_sr": "Una vez hoy, se añade con el botón de agenda"
+ "once_pick_sr": "Una vez hoy, se añade con el botón de agenda",
+ "search_or_add_short": "Buscar o añadir…",
+ "days_show_all": "Mostrar los días en todos los hábitos",
+ "days_hide_all": "Ocultar los días en todos los hábitos",
+ "days_show_0": "Mostrar los días: {0}",
+ "days_hide_0": "Ocultar los días: {0}",
+ "status_today": "Hoy"
 }

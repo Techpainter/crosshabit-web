@@ -1139,8 +1139,6 @@
  "you_are_editing_0": "Je bewerkt {0}.",
  "you_are_looking_ahead_to_0": "Je kijkt vooruit naar {0}. Afvinken kan op de dag zelf.",
  "your_data_stays_on_this_device": "Je gegevens staan alleen op dit apparaat en werken ook zonder internet.",
- "search_or_add_a_habit": "Zoek of voeg een habit toe…",
- "search_or_add_a_person": "Zoek of voeg een persoon toe…",
  "paste_hint_habits": "Je kunt ook habits met tijden en dagen plakken.",
  "paste_hint_people": "Je kunt ook namen van rolmodellen plakken, gevolgd door : en hun habits, tijden en dagen.",
  "manual_sort_drag_hint": "Sortering staat op handmatig: houd een habit ingedrukt om te slepen.",
@@ -1180,5 +1178,11 @@
  "deactivate_schedule": "Schema deactiveren",
  "schedule_activated": "Schema geactiveerd",
  "schedule_deactivated": "Schema gedeactiveerd",
- "once_pick_sr": "Eenmalig vandaag, kies je met de agendaknop"
+ "once_pick_sr": "Eenmalig vandaag, kies je met de agendaknop",
+ "search_or_add_short": "Zoek of voeg toe…",
+ "days_show_all": "Dagen bij alle habits tonen",
+ "days_hide_all": "Dagen bij alle habits verbergen",
+ "days_show_0": "Dagen tonen: {0}",
+ "days_hide_0": "Dagen verbergen: {0}",
+ "status_today": "Vandaag"
 }

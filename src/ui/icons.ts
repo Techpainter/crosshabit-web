@@ -64,6 +64,8 @@ export const CLOCK = ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5
 /** Dag-kop Ongepland: gestippelde cirkel (10 streepjes, met duidelijke tussenruimte). */
 export const DASHED_CIRCLE = ['M13.62 3.66A8.5 8.5 0 0 1 15.59 4.30', 'M18.22 6.20A8.5 8.5 0 0 1 19.43 7.88', 'M20.44 10.96A8.5 8.5 0 0 1 20.44 13.04', 'M19.43 16.12A8.5 8.5 0 0 1 18.22 17.80', 'M15.59 19.70A8.5 8.5 0 0 1 13.62 20.34', 'M10.38 20.34A8.5 8.5 0 0 1 8.41 19.70', 'M5.78 17.80A8.5 8.5 0 0 1 4.57 16.12', 'M3.56 13.04A8.5 8.5 0 0 1 3.56 10.96', 'M4.57 7.88A8.5 8.5 0 0 1 5.78 6.20', 'M8.41 4.30A8.5 8.5 0 0 1 10.38 3.66']
 /** Agenda-afspraak in Dag. */
+/** 19 dec (versie 25): kalender met v-tje: dagknoppen bij alle habits tonen of verbergen. */
+export const CAL_DAYS = ['M5.5 5.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z', 'M3.5 10h17', 'M8 3.5v4', 'M16 3.5v4', 'M9 14l3 3 3-3']
 export const CAL_ICON = ['M5.5 5.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z', 'M3.5 10h17', 'M8 3.5v4', 'M16 3.5v4']
 /** Map pauzeren en weer aanzetten. */
 export const PAUSE = ['M9 6.5v11', 'M15 6.5v11']

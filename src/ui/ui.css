@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB; --wk-grey: #EFEAE1; --wk-grey-fg: #6B6256; --wk-grey-line: #DDD4C5; --wk-pick: #DCE6EE; --wk-pick-fg: #3F5A6E; --wk-on: #D5ECDB; --wk-on-fg: #1F6236;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB; --wk-grey: #FFFCF5; --wk-grey-fg: #6B6256; --wk-grey-line: #D6CCBA; --wk-pick: #E6EDF3; --wk-pick-fg: #3F5A6E; --wk-pick-line: #7895AC; --wk-on: #B7E0BF; --wk-on-fg: #174D28; --wk-on-line: #3F8F57; --disc-add: #A6DAB3; --disc-remove: #F0B1AA;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -32,14 +32,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #2E333B; --wk-grey-fg: #AEB6C0; --wk-grey-line: #3E444D; --wk-pick: #33465A; --wk-pick-fg: #CFE0EE; --wk-on: #26452F; --wk-on-fg: #BFE6CC; color-scheme: dark;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
   --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #2E333B; --wk-grey-fg: #AEB6C0; --wk-grey-line: #3E444D; --wk-pick: #33465A; --wk-pick-fg: #CFE0EE; --wk-on: #26452F; --wk-on-fg: #BFE6CC; color-scheme: dark;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
@@ -308,27 +308,68 @@ svg { display: block; }
 .planswitch { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
 /* 19 dec (Jobs wens): agenda-icoon met een groene + of rode − rechtsonder; tooltip bij hover of lang indrukken */
 .planswitch { position: relative; }
+.planswitch { width: 48px; height: 48px; display: grid !important; place-items: center; }
+.plandisc { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--disc-add);
+  transition: background-color 220ms ease; }
+.planswitch.on .plandisc { background: var(--disc-remove); }
+.planicon { position: relative; left: 2px; top: 2px; }
 .planicon rect, .planicon path { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
-.planicon .gap { fill: var(--rowbg, var(--surface)); }
-.planicon .badge { fill: var(--plan-green); }
+.planicon .gap { fill: var(--disc-add); transition: fill 220ms ease; }
+.planswitch.on .planicon .gap { fill: var(--disc-remove); }
+.planicon .badge { fill: var(--plan-green); transition: fill 220ms ease; }
 .planswitch.on .planicon .badge { fill: var(--plan-red); }
 .planicon path.mark { stroke: #FFFFFF; stroke-width: 1.8; }
+.planswitch.pop .plandisc { animation: plan-pop 420ms cubic-bezier(.3, 1.4, .5, 1); }
+.planswitch.calm .plandisc { animation: plan-settle 280ms ease-out; }
+.planrays { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.planrays i { position: absolute; left: -1.25px; top: 0; width: 2.5px; height: 6px; border-radius: 2px; background: var(--plan-green); transform-origin: 50% 0;
+  opacity: 0; transform: rotate(var(--a)) translateY(24px); animation: plan-ray 520ms linear forwards; }
+@keyframes plan-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes plan-settle { 0% { transform: scale(.88); } 100% { transform: scale(1); } }
+@keyframes plan-ray { 0% { opacity: 1; transform: rotate(var(--a)) translateY(24px) scaleY(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(34px) scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .planswitch .plandisc, .planrays i { animation: none !important; } .planrays { display: none; } }
 .plantip { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 30; white-space: nowrap; pointer-events: none; padding: 6px 10px; border-radius: 8px;
   background: var(--ink); color: var(--bg); font-size: 12px; line-height: 16px; font-weight: 600; }
 /* statuschips met de dagen (alleen informatie), altijd op één regel */
-.wkbtns { display: flex; flex-wrap: nowrap; gap: 3px; align-items: center; margin-top: 6px; white-space: nowrap; }
-/* 19 dec: klein zichtbaar knopje (20 bij 18), maar het tikvlak loopt 7 px boven en onder en tot halverwege de buren door */
-.wk { position: relative; flex: 0 0 auto; width: 20px; height: 18px; padding: 0; border: 0; border-radius: 5px; font: inherit; font-size: 9.5px; line-height: 18px;
-  font-weight: 600; text-align: center; background: var(--wk-grey); color: var(--wk-grey-fg); box-shadow: inset 0 0 0 1px var(--wk-grey-line);
+.wkbtns { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 7px; white-space: nowrap; }
+/* 19 dec (versie 25): dagen als één balk, één lijn tussen de dagen, ronde hoeken aan de buitenkant; tikvlak loopt 8 px boven en onder door */
+.wkseg { display: inline-flex; }
+.wk { position: relative; flex: 0 0 auto; width: 27px; height: 24px; margin-left: -1px; padding: 0; border: 1px solid var(--wk-grey-line); border-radius: 0;
+  font: inherit; font-size: 11px; line-height: 22px; font-weight: 600; text-align: center; background: var(--wk-grey); color: var(--wk-grey-fg);
   -webkit-tap-highlight-color: transparent; cursor: pointer; }
-.wk::after { content: ''; position: absolute; inset: -7px -2px; }
-.wk.pick { background: var(--wk-pick); color: var(--wk-pick-fg); box-shadow: none; }
-.wk.on { background: var(--wk-on); color: var(--wk-on-fg); box-shadow: none; }
-.wk.once { width: auto; padding: 0 6px; margin-left: 5px; }
-.wk.once::after { inset: -7px -4px; }
-.wk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.wkseg .wk:first-child { margin-left: 0; border-radius: 9px 0 0 9px; }
+.wkseg .wk:last-child { border-radius: 0 9px 9px 0; }
+.wk::after { content: ''; position: absolute; inset: -8px 0; }
+.wk.pick { background: var(--wk-pick); color: var(--wk-pick-fg); border-color: var(--wk-pick-line); z-index: 1; }
+.wk.on { background: var(--wk-on); color: var(--wk-on-fg); border-color: var(--wk-on-line); z-index: 1; }
+.wk.once { width: auto; margin-left: 0; padding: 0 10px; border-radius: 9px; }
+.wk.once::after { inset: -8px -4px; }
+.wk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; z-index: 2; }
+/* 19 dec (versie 25): habitkaart in Habits */
+.hcard { display: grid !important; grid-template-columns: 22px minmax(0, 1fr) auto 28px 48px; column-gap: 12px; align-items: center;
+  padding: 8px 6px 8px 12px !important; border-radius: 16px; border: 3px solid transparent; }
+.hcard.marked { border-color: var(--plan-green); }
+.hcard .rowicon { width: 22px; min-width: 22px; font-size: 18px; line-height: 22px; margin: 0; text-align: center; }
+.hc-name { min-width: 0; display: flex; flex-direction: column; }
+.hc-title { font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; color: var(--ink); }
+.hc-sub { font-size: 12px; line-height: 16px; color: var(--muted); }
+.hc-right { text-align: right; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; }
+.hc-right .st { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--plan-green); }
+.hc-chev { position: relative; width: 28px; height: 28px; margin: 0 -6px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hc-chev::after { content: ''; position: absolute; inset: -8px -4px; }
+.hc-chev svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 320ms cubic-bezier(.3, 1.4, .5, 1); }
+.hcard.open .hc-chev svg { transform: rotate(180deg); }
+.hc-chev:focus-visible { outline: 2px solid var(--acc); }
+.hc-agenda { display: flex; justify-content: flex-end; }
+.hc-drawer { grid-column: 2 / 6; overflow: hidden; }
+.hc-inner { padding-top: 2px; }
+.hc-goal { font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
+.daysall.on { background: color-mix(in srgb, var(--acc) 22%, transparent); border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .hc-chev svg { transition: none; } }
 .rowtime { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.habitrow.tab .rowicon { width: 22px; font-size: 18px; margin: 0 12px 0 4px; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 
@@ -804,7 +845,7 @@ html.has-bg body { background: transparent; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --grip: #8A929C; --inlist: #9DB4C6; } }
 .searchadd { flex: 1 1 auto; min-width: 0; }
 .suggest-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.searchadd-row > .iconcol.narrow { min-width: 44px; width: 44px; height: 44px; padding: 0; }   /* fixes K7: tikvlak 44 × 44 */
+.searchadd-row > .iconcol.narrow { min-width: 38px; width: 38px; height: 44px; padding: 0; }   /* fixes K7: tikvlak 44 × 44 */
 .searchadd-row > :not(.tf) { margin-top: 6px; }
 /* 19 dec (Jobs wens): zoekveld over de hele breedte, knoppen op een eigen regel rechts eronder */
 .searchadd-row.wide { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
@@ -962,3 +1003,15 @@ html.has-bg body { background: transparent; }
 .taskedit-when[data-fit="micro"] * { font-size: 10px !important; }
 .taskedit-when[data-fit="micro"] .timefield { padding: 3px 3px; min-height: 32px; }
 .taskedit-when[data-fit="micro"] .iconbtn { width: 18px !important; }
+/* 19 dec (versie 25): op een telefoon is het zoekveld naast de knoppen smal; de microfoon verschijnt pas als je in het veld tikt */
+@media (max-width: 430px) { .searchadd-row .tf:not(:focus-within) .mic { display: none; } }
+@media (max-width: 430px) {
+  .searchadd-row > .iconcol.narrow, .searchadd-row > :not(.tf) > .iconcol, .searchadd-row > :not(.tf) > button { min-width: 34px !important; width: 34px !important; }
+  .searchadd-row > :not(.tf) { min-width: 0; }
+  .searchadd-row .tf-lead { width: 36px; margin-left: 2px; }
+  /* tekst blijft 16 (anders zoomt iOS in); alleen de plaatshouder is kleiner */
+  .searchadd-row .tf input, .searchadd-row .tf textarea { padding-right: 4px; }
+  .searchadd-row .tf input::placeholder, .searchadd-row .tf textarea::placeholder { font-size: 14px; letter-spacing: 0; }
+  .searchadd-row .tf-trail { margin-right: 0; }
+  .searchadd-row { column-gap: 0; }
+}

@@ -15,7 +15,7 @@ import type { Folder, Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { SpotSearch } from '../core/search'
 import {
-  Btn, FilterChip, FOLDER, FOLDER_PLUS, PAUSE, PLAY, WeekButtons, HabitRow, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Btn, CAL_DAYS, DaysOpen, FilterChip, FOLDER, FOLDER_PLUS, PAUSE, PLAY, HabitCard, Muted, PastelPicker, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, DeviceHints, alpha, bringIntoView, pastel, usePal, viewportRect, webText,
 } from '../ui'
 import type { DragHandle } from '../ui'
@@ -41,9 +41,11 @@ export function InspoScreen() {
   const db = AppStore.db
   // E (11 dec): gecombineerd filter (categorieën en mappen), gedeeld met Maand. Met een mappenfilter staan alleen die mappen er.
   const filter = Ui.habitFilter(); const status = Ui.habitStatus()
-  const showFolder = (id: string) => folderPass(filter, id)
   /** Habits van een map met het filter, ook Actief of Gepauzeerd. */
   const inFolder = (id: string) => db.sortHabits(db.folderHabits(id, filter).filter(h => db.statusPass(h, status)))
+  // 19 dec (versie 25): met een filter alleen mappen waar iets in staat
+  const filtering = status !== '' || filter.folders.length > 0
+  const showFolder = (id: string) => folderPass(filter, id) && (!filtering || inFolder(id).length > 0)
   const [query, setQuery] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [addingFolder, setAddingFolder] = useState(false)
@@ -146,6 +148,12 @@ function InspoToolbar({ query, setQuery, onNewFolder }: { query: string; setQuer
           // B5 (11 dec): staat er één map dicht, dan klapt één klik alles uit; pas als alles open is klapt hij alles in
           const open = AppStore.dbRaw.folders.every(f => f.expanded); AppStore.dbRaw.folders.forEach(f => { f.expanded = !open }); Ui.commit()
         }} />
+        {/* 19 dec (versie 25): kalender met v-tje: dagknoppen bij alle habits tonen of verbergen */}
+        <button type="button" class={'iconcol narrow daysall' + (DaysOpen.all.value ? ' on' : '')} aria-pressed={DaysOpen.all.value}
+          aria-label={tr(DaysOpen.all.value ? 'days_hide_all' : 'days_show_all')} title={tr(DaysOpen.all.value ? 'days_hide_all' : 'days_show_all')}
+          onClick={() => DaysOpen.toggle()} data-testid="dagen-alle">
+          <SvgPaths paths={CAL_DAYS} size={24} color="var(--ink)" />
+        </button>
         <SortIcon current={db.settings.sort} iconSize={24} onPick={k => db.setHabitSort(k)} caption={webText('sort_caption')} />
         <button type="button" class="iconcol narrow" aria-label={tr('new_folder')} title={webText('new_folder_short')} onClick={onNewFolder} data-testid="nieuwe-map">
           <SvgPaths paths={FOLDER_PLUS} size={24} color="var(--ink)" />
@@ -293,9 +301,8 @@ function HabitList({ habits, searchLabel, ctx }: { habits: Habit[]; searchLabel:
     <ReorderColumn items={habits} keyOf={h => h.id} onMove={(from, to) => { if (manual) { AppStore.dbRaw.moveWithin(ids, from, to); DeviceHints.done('drag-habits'); Ui.commit() } }}
       onDragAt={ctx.dragAt} onDropAt={ctx.dropAt}
       render={(h, _d, handle) => (
-        <HabitRow h={h} grip={{ handle, onKey: dir => keyMove(h, dir) }} onIcon={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit() }}
-          style={{ marginBottom: 6 }} onEdit={() => ctx.onEdit(h.id)} onDelete={() => deleteWithUndo(h.id)}
-          subline={searchLabel != null ? `📁 ${searchLabel}` : null} showPlan={false} titleTime={h.times.join(', ')} chips={<WeekButtons h={h} />} trailing={<PlanToggle h={h} />} />
+        <HabitCard h={h} grip={{ handle, onKey: dir => keyMove(h, dir) }} style={{ marginBottom: 6 }} onEdit={() => ctx.onEdit(h.id)} onDelete={() => deleteWithUndo(h.id)}
+          subline={searchLabel != null ? `📁 ${searchLabel}` : null} trailing={<PlanToggle h={h} />} />
       )} />
   )
 }

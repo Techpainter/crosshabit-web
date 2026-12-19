@@ -1139,8 +1139,6 @@
  "you_are_editing_0": "Du bearbeitest {0}.",
  "you_are_looking_ahead_to_0": "Du schaust voraus auf {0}. Abhaken geht am Tag selbst.",
  "your_data_stays_on_this_device": "Deine Daten bleiben nur auf diesem Gerät und funktionieren auch offline.",
- "search_or_add_a_habit": "Habit suchen oder hinzufügen…",
- "search_or_add_a_person": "Person suchen oder hinzufügen…",
  "paste_hint_habits": "Du kannst auch Habits mit Zeiten und Tagen einfügen.",
  "paste_hint_people": "Du kannst auch Namen von Vorbildern einfügen, gefolgt von : und ihren Habits, Zeiten und Tagen.",
  "manual_sort_drag_hint": "Sortierung ist manuell: halte ein Habit gedrückt, um es zu ziehen.",
@@ -1180,5 +1178,11 @@
  "deactivate_schedule": "Plan deaktivieren",
  "schedule_activated": "Plan aktiviert",
  "schedule_deactivated": "Plan deaktiviert",
- "once_pick_sr": "Einmal heute, mit der Kalendertaste hinzufügen"
+ "once_pick_sr": "Einmal heute, mit der Kalendertaste hinzufügen",
+ "search_or_add_short": "Suchen oder hinzufügen…",
+ "days_show_all": "Tage bei allen Habits zeigen",
+ "days_hide_all": "Tage bei allen Habits ausblenden",
+ "days_show_0": "Tage zeigen: {0}",
+ "days_hide_0": "Tage ausblenden: {0}",
+ "status_today": "Heute"
 }

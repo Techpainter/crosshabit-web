@@ -9,7 +9,9 @@ import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
-import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
+import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, reducedMotion, useBackHandler, useEscape, useVisualViewport } from '../ui'
+import type { JSX } from 'preact'
+import { signal } from '@preact/signals'
 import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
@@ -49,23 +51,47 @@ export function PlanToggle({ h }: { h: Habit }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const long = useRef(false)
   const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }
   useEffect(() => clear, [])
+  // 19 dec (versie 25): aanzetten = het groene rondje veert met groene lijntjes en wordt na een kwart seconde rood;
+  // uitzetten = rustig, zonder veren en lijntjes. De stand staat buiten de knop, want de kaart kan na de tik opnieuw worden opgebouwd.
+  const anim = PlanAnim.value[h.id]
+  const hold = anim?.hold === true
+  const press = () => {
+    const turningOn = !on
+    if (!reducedMotion()) {
+      const n = (PlanAnim.value[h.id]?.n ?? 0) + 1
+      PlanAnim.value = { ...PlanAnim.value, [h.id]: { kind: turningOn ? 'pop' : 'calm', n, hold: turningOn } }
+      if (turningOn) setTimeout(() => {
+        const cur = PlanAnim.value[h.id]; if (cur?.n === n) PlanAnim.value = { ...PlanAnim.value, [h.id]: { ...cur, hold: false } }
+      }, PLAN_HOLD_MS)
+      // daarna weg, zodat de animatie niet opnieuw speelt als de kaart later weer verschijnt
+      setTimeout(() => { const cur = PlanAnim.value[h.id]; if (cur?.n === n) { const next = { ...PlanAnim.value }; delete next[h.id]; PlanAnim.value = next } }, 700)
+    }
+    tap()
+  }
+  const shown = on && !hold
   return (
-    <button type="button" class={'planswitch' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
-      onClick={() => { if (long.current) { long.current = false; return } setTip(false); tap() }}
+    <button type="button" class={'planswitch' + (shown ? ' on' : '') + (anim ? ' ' + anim.kind : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
+      onClick={() => { if (long.current) { long.current = false; return } setTip(false); press() }}
       onContextMenu={e => e.preventDefault()}
       onMouseEnter={() => { clear(); timer.current = setTimeout(() => setTip(true), 450) }} onMouseLeave={() => { clear(); setTip(false) }}
-      onPointerDown={e => { if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = setTimeout(() => { long.current = true; setTip(true) }, 500) }}
+      onPointerDown={e => { e.stopPropagation(); if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = setTimeout(() => { long.current = true; setTip(true) }, 500) }}
       onPointerUp={e => { if (e.pointerType === 'mouse') return; clear(); if (long.current) timer.current = setTimeout(() => setTip(false), 1500) }}
       onPointerCancel={() => { clear(); setTip(false) }}>
-      <svg class="planicon" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+      <span class="plandisc" key={'d' + (anim?.n ?? 0)} aria-hidden="true" />
+      {anim?.kind === 'pop' && <span class="planrays" key={'r' + anim.n} aria-hidden="true">{[120, 160, 200, 240, 280].map(a => <i key={a} style={{ '--a': a + 'deg' } as JSX.CSSProperties} />)}</span>}
+      <svg class="planicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true">
         <rect x="2.6" y="5" width="14.6" height="13.4" rx="2.4" /><path d="M2.6 9.4h14.6" /><path d="M6.6 2.9v4M13.2 2.9v4" />
         <circle class="gap" cx="17.6" cy="17.6" r="5.6" /><circle class="badge" cx="17.6" cy="17.6" r="4.6" />
-        <path class="mark" d={on ? 'M15.3 17.6h4.6' : 'M15.3 17.6h4.6M17.6 15.3v4.6'} />
+        <path class="mark" d={shown ? 'M15.3 17.6h4.6' : 'M15.3 17.6h4.6M17.6 15.3v4.6'} />
       </svg>
       {tip && <span class="plantip" aria-hidden="true">{label}</span>}
     </button>
   )
 }
+/** 19 dec (versie 25): zo lang blijft het rondje groen met het plusje voordat het rood wordt. */
+const PLAN_HOLD_MS = 240
+/** Animatiestand van de agendaknoppen, per habit. */
+const PlanAnim = signal<Record<string, { kind: 'pop' | 'calm'; n: number; hold: boolean }>>({})
 /** Vandaag-lijst: melding na plus of min blijft minstens 4 seconden staan. */
 export const TODAY_TOAST_MS = 5000
 

@@ -110,7 +110,7 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
     const name = p.name(AppStore.dbRaw.lang); void Ui.toast(tr('0_added', name)); return name
   }
   return (
-    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_a_person')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
+    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_short')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
       hits={res.hits.map(h => ({ ...h, avatar: avatarUrl(h.name) }))} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
       onFocusChange={f => { onFocus(f); if (f) load() }}

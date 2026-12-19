@@ -164,7 +164,7 @@ export interface HabitInit {
   key?: string | null; customName?: string | null; times?: string[]; days?: Set<number>; categoryId?: string | null; active?: boolean
   source?: string; legacyIcon?: string | null; legacyEmoji?: string | null; inLibrary?: boolean; folderId?: string | null; goal?: string | null
   startDate?: string | null; below?: boolean; created?: number; origin?: string | null; icon?: string | null; pickedFrom?: string | null; libraryHabitId?: string | null
-  onceDates?: string[]; skipDates?: string[]
+  onceDates?: string[]; skipDates?: string[]; timeDays?: Record<string, number[]>
 }
 export class Habit {
   readonly id: string
@@ -206,6 +206,8 @@ export class Habit {
   onceDates: string[]
   /** Vandaag-lijst: op deze dagen overgeslagen (min), terwijl de vaste weekdagen hem plannen. */
   skipDates: string[]
+  /** 19 dec (versie 25): eigen dagen per tijd ("07:00" → [1..5]); ontbreekt een tijd, dan geldt hij op alle dagen van de habit. */
+  timeDays: Record<string, number[]>
   constructor(id: string, o: HabitInit = {}) {
     this.id = id
     this.key = o.key ?? null; this.customName = o.customName ?? null; this.times = o.times ?? []; this.days = o.days ?? new Set(ALL_DAYS)
@@ -215,6 +217,7 @@ export class Habit {
     this.created = o.created ?? 0; this.origin = o.origin ?? null; this.icon = o.icon ?? null; this.pickedFrom = o.pickedFrom ?? null
     this.libraryHabitId = o.libraryHabitId ?? null
     this.onceDates = [...new Set(o.onceDates ?? [])].sort(); this.skipDates = [...new Set(o.skipDates ?? [])].sort()
+    this.timeDays = { ...(o.timeDays ?? {}) }
   }
   /** Eerste tijdstip; zetten vervangt alle tijden door deze ene. */
   get time(): string | null { return this.times[0] ?? null }
@@ -225,7 +228,8 @@ export class Habit {
     return new Habit(this.id, { key: this.key, customName: this.customName, times: [...this.times], days: new Set(this.days), categoryId: this.categoryId,
       active: this.active, source: this.source, legacyIcon: this.legacyIcon, legacyEmoji: this.legacyEmoji, inLibrary: this.inLibrary, folderId: this.folderId,
       goal: this.goal, startDate: this.startDate, below: this.below, created: this.created, origin: this.origin, icon: this.icon,
-      pickedFrom: this.pickedFrom, libraryHabitId: this.libraryHabitId, onceDates: [...this.onceDates], skipDates: [...this.skipDates] })
+      pickedFrom: this.pickedFrom, libraryHabitId: this.libraryHabitId, onceDates: [...this.onceDates], skipDates: [...this.skipDates],
+      timeDays: Object.fromEntries(Object.entries(this.timeDays).map(([k, v]) => [k, [...v]])) })
   }
 }
 
@@ -1210,10 +1214,15 @@ export class Db {
   toggleDay(id: string, day: number, date: string): void {
     const h = this.habit(id); if (!h) return
     const days = new Set(this.formDays(h)); if (days.has(day)) days.delete(day); else days.add(day)
-    h.days = days
-    if (h.active) { if (days.size === 0) h.active = false }
-    else if (h.startDate == null) h.startDate = date
+    // 19 dec (versie 25): één of meer dagen = meteen actief; geen dagen = niet actief
+    if (days.size === 0) { h.days = days; h.active = false; if (h.startDate == null) h.startDate = date; return }
+    this.setSchedule(id, true, days, date)
+    if (days.has(this.weekday(date))) h.skipDates = h.skipDates.filter(d => d !== date)
   }
+  /** Tijden die op [date] gelden (19 dec: per tijd kunnen eigen dagen gelden). */
+  timesOn(h: Habit, date: string): string[] { const wd = this.weekday(date); return h.times.filter(t => this.timeOnDay(h, t, wd)) }
+  /** Geldt tijd [t] op weekdag [wd]? Zonder eigen dagen: op alle dagen van de habit. */
+  timeOnDay(h: Habit, t: string, wd: number): boolean { const d = h.timeDays?.[t]; return d == null || d.length === 0 || d.includes(wd) }
   /** Plus: schema aan op de gekozen dagen (geen dagen = elke dag), met Once ook eenmalig vandaag. Alleen Once en geen dagen: alleen vandaag. */
   activateSchedule(id: string, date: string, withOnce: boolean): void {
     const h = this.habit(id); if (!h) return

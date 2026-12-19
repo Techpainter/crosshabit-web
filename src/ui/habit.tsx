@@ -4,7 +4,7 @@
  * waarin je met het emoji-toetsenbord elke emoji kunt kiezen).
  */
 import type { ComponentChildren, JSX } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { ALL_DAYS, normTimes, suggestNextTime } from '../core/model'
 import type { Habit } from '../core/model'
@@ -17,9 +17,10 @@ import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, We
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
 import { TextField } from './fields'
-import { habitBg } from './theme'
+import { habitBg, reducedMotion } from './theme'
 import { Feedback, pickTime } from './dom'
 import { OncePick } from './oncepick'
+import { DaysOpen } from './daysopen'
 import { webText } from './webtext'
 
 /** Welk handvat is met het toetsenbord opgepakt (blijft staan als de rij door verplaatsen opnieuw wordt getekend). */
@@ -120,6 +121,66 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
 }
 
 /**
+ * 19 dec (versie 25): habitkaart in de tab Habits. Dicht: icoon, naam, rechts de tijd van vandaag met "Vandaag" of "Eenmalig", een vast
+ * v-tje en de agendaknop. Het v-tje (of de kalenderknop boven de lijst) laat de kaart open veren: het doel en daaronder de dagknoppen met
+ * Eenmalig. De hele kaart is de sleepgreep; vegen = bewerken of verwijderen. Groene rand zolang de habit in de agenda staat.
+ */
+export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style }: {
+  h: Habit; grip: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onEdit: () => void; onDelete: () => void
+  subline?: string | null; trailing?: ComponentChildren; style?: JSX.CSSProperties }) {
+  const db = AppStore.db; const name = h.name(db.lang); const now = today()
+  const marked = db.inAgenda(h, now)
+  const times = db.timesOn(h, now)
+  const status = db.onceAdded(h, now) ? tr('chip_once') : db.schedOn(h) && db.weeklyOn(h, now) ? tr('status_today') : null
+  const [open, setOpen] = useState(DaysOpen.all.value)
+  const stamp = DaysOpen.stamp.value
+  const first = useRef(true)
+  useEffect(() => { if (first.current) { first.current = false; return } setOpen(DaysOpen.all.value) }, [stamp])
+  const drawer = useRef<HTMLDivElement>(null)
+  const was = useRef(open)
+  useLayoutEffect(() => {
+    const el = drawer.current; if (!el || was.current === open) return
+    was.current = open
+    const inner = el.firstElementChild as HTMLElement | null; if (!inner) return
+    if (reducedMotion() || typeof el.animate !== 'function') { el.style.height = open ? 'auto' : '0px'; return }
+    const from = el.getBoundingClientRect().height; const to = open ? inner.getBoundingClientRect().height : 0
+    el.style.height = to + 'px'
+    const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }],
+      { duration: open ? 420 : 240, easing: open ? 'cubic-bezier(.3,1.45,.5,1)' : 'cubic-bezier(.4,0,.2,1)' })
+    a.onfinish = () => { if (open) el.style.height = 'auto' }
+  }, [open])
+  const stop = (e: Event) => e.stopPropagation()
+  const rowHandle = grip.handle
+  const content = (
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
+      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart">
+      {grip.onKey != null && <>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
+        <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
+      </>}
+      <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>
+      <div class="hc-name">
+        <span class="hc-title">{name}</span>
+        {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
+      </div>
+      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times.join(', ')}</span>}{status != null && <span class="st">{status}</span>}</div>
+      <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
+        onPointerDown={stop} onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      <div class="hc-agenda">{trailing}</div>
+      <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
+        <div class="hc-inner">
+          {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
+          {open && <WeekButtons h={h} />}
+        </div>
+      </div>
+    </div>
+  )
+  return <SwipeCard onEdit={onEdit} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={style}>{content}</SwipeCard>
+}
+
+/**
  * 19 dec (Jobs specificatie): zeven tikbare dagknoppen en Once op de habitkaart. Grijs = niet gekozen, blauw = gekozen (schema uit),
  * groen = in de agenda. Ze bewerken hetzelfde schema als Habit bewerken. Once staat er alleen als vandaag geen gekozen dag is en verandert
  * het schema nooit. [person]: habit bij een persoon in Inspiratie; groen als Leef als voor die persoon aan staat, geen Once.
@@ -148,6 +209,7 @@ export function WeekButtons({ h, person }: { h: Habit; person?: { live: boolean 
   }
   return (
     <div class="wkbtns" data-testid="dagknoppen" onPointerDown={stop}>
+      <div class="wkseg" role="group" aria-label={tr('weekdays')}>
       {[1, 2, 3, 4, 5, 6, 7].map(d => {
         const on = picked.has(d)
         return (
@@ -155,6 +217,7 @@ export function WeekButtons({ h, person }: { h: Habit; person?: { live: boolean 
             onClick={e => { e.stopPropagation(); tapDay(d) }}>{letters[d - 1]}</button>
         )
       })}
+      </div>
       {showOnce && (
         <button type="button" class={'wk once' + (onceOn ? ' on' : oncePick ? ' pick' : '')} aria-pressed={onceOn || oncePick}
           aria-label={onceOn ? tr('chip_once_sr') : tr('once_pick_sr')} data-testid="once-knop" onClick={e => { e.stopPropagation(); tapOnce() }}>{tr('chip_once')}</button>

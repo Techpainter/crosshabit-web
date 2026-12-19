@@ -1139,8 +1139,6 @@
  "you_are_editing_0": "Tu modifies {0}.",
  "you_are_looking_ahead_to_0": "Tu regardes en avance {0}. Tu pourras cocher le jour même.",
  "your_data_stays_on_this_device": "Tes données restent sur cet appareil et fonctionnent sans internet.",
- "search_or_add_a_habit": "Chercher ou ajouter une habitude…",
- "search_or_add_a_person": "Chercher ou ajouter une personne…",
  "paste_hint_habits": "Tu peux aussi coller des habitudes avec heures et jours.",
  "paste_hint_people": "Tu peux aussi coller des noms de modèles suivis de : et de leurs habitudes, heures et jours.",
  "manual_sort_drag_hint": "Tri manuel : maintiens une habitude pour la déplacer.",
@@ -1180,5 +1178,11 @@
  "deactivate_schedule": "Désactiver le planning",
  "schedule_activated": "Planning activé",
  "schedule_deactivated": "Planning désactivé",
- "once_pick_sr": "Une fois aujourd'hui, ajouté avec le bouton agenda"
+ "once_pick_sr": "Une fois aujourd'hui, ajouté avec le bouton agenda",
+ "search_or_add_short": "Chercher ou ajouter…",
+ "days_show_all": "Afficher les jours de toutes les habitudes",
+ "days_hide_all": "Masquer les jours de toutes les habitudes",
+ "days_show_0": "Afficher les jours : {0}",
+ "days_hide_0": "Masquer les jours : {0}",
+ "status_today": "Aujourd'hui"
 }

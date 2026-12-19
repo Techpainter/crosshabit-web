@@ -33,7 +33,7 @@ export function HabitSearchBar({ query, setQuery, icons }: { query: string; setQ
   const res = search(habitCandidates(db), q, HABIT_HITS)
   const done = (name: string) => { Ui.commit(); void Ui.toast(tr('0_added', name)); return name }
   return (
-    <SearchAddBar query={query} setQuery={setQuery} placeholder={tr('search_or_add_a_habit')} hint={tr('paste_hint_habits')} variant="habitsearch" testId="habits-zoekveld" listId="habit-treffers"
+    <SearchAddBar query={query} setQuery={setQuery} placeholder={tr('search_or_add_short')} hint={tr('paste_hint_habits')} variant="habitsearch" testId="habits-zoekveld" listId="habit-treffers"
       hits={res.hits.map(c => ({ id: c.id, name: c.name, inList: c.atPerson }))} showAdd={res.showAdd} addRowLabel={t => tr('add_habit_0', t)}
       leading={<FilterButton tabKey="insp" />} icons={icons}
       onAdd={c => { const d = AppStore.dbRaw; const h = c.id.startsWith('std:') ? d.addToLibrary(c.name, c.id.slice(4)) : null; return h ? done(h.name(d.lang)) : null }}
