@@ -186,7 +186,7 @@ export function BigAddBox({ title, open, onOpen, children }: { title: string; op
 /** Knop "Habit toevoegen" (opent de Spotlight-zoeker). */
 export function AddHabitButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" class="row" onClick={onClick} style={{ width: '100%', marginTop: 6, minHeight: 48, borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--line)', padding: '0 12px', textAlign: 'left' }}>
+    <button type="button" class="row" onClick={onClick} style={{ width: '100%', marginTop: 6, minHeight: 48, borderRadius: 12, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', padding: '0 12px', textAlign: 'left' }}>
       <span class="grow" style={{ color: 'var(--ink)', fontSize: 15, fontWeight: 600 }}>{tr('add_a_habit')}</span>
       <span style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><PlusMark size={16} stroke={2.6} color="var(--add-plus)" /></span>
     </button>

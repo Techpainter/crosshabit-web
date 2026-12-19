@@ -36,7 +36,7 @@ function Highlight({ hit }: { hit: Hit }) {
 
 function rowStyle(marked: boolean, accent: string) {
   return { width: '100%', minHeight: 56, borderRadius: 12, background: marked ? alpha(accent, .12) : 'var(--surface)',
-    border: `1px solid ${marked ? alpha(accent, .6) : 'var(--line)'}`, padding: '8px 12px', textAlign: 'left' as const, flex: '0 0 auto' }
+    border: `var(--bw) solid ${marked ? alpha(accent, .6) : 'var(--line)'}`, padding: '8px 12px', textAlign: 'left' as const, flex: '0 0 auto' }
 }
 function Badge({ linked }: { linked: boolean }) {
   return <span style={{ width: 32, height: 32, borderRadius: '50%', background: linked ? 'var(--green)' : 'var(--chip-bg)', color: linked ? '#fff' : 'var(--chip-text)',

@@ -180,7 +180,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   useEffect(() => { if (!isEditing) { dropBg(); dropAv() } }, [isEditing])
   const own = person.key == null
   return (
-    <div data-testid="persoon-kaart" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', overflow: 'hidden' }}>
+    <div data-testid="persoon-kaart" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', overflow: 'hidden' }}>
       {isEditing
         ? (
           <div style={{ padding: 12 }}>

@@ -329,7 +329,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0')
 /** Uren en minuten als twee keuzelijsten (op de iPhone draaiwieltjes); altijd 24-uurs, net als op Android. */
 function TimeWheels({ value, onValue }: { value: string; onValue: (v: string) => void }) {
   const [h, m] = value.split(':')
-  const sel = { fontSize: 26, fontWeight: 600, padding: '8px 10px', minWidth: 84, textAlign: 'center' as const, border: '1px solid var(--line)', borderRadius: 10,
+  const sel = { fontSize: 26, fontWeight: 600, padding: '8px 10px', minWidth: 84, textAlign: 'center' as const, border: 'var(--bw) solid var(--line)', borderRadius: 10,
     background: 'var(--bg)', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }
   return (
     <div class="row" data-testid="tijdkiezer" style={{ justifyContent: 'center', gap: 8, padding: '4px 0' }}>
@@ -356,7 +356,7 @@ function PickerHost() {
     <Dialog onDismiss={() => setAsk(null)} buttons={<><TextBtn text={tr('cancel')} onClick={() => setAsk(null)} /><TextBtn text={tr('choose')} onClick={ok} /></>}>
       {ask.kind === 'time' ? <TimeWheels value={v} onValue={setV} /> : (
         <input type={ask.kind} value={v} autoFocus onInput={e => setV((e.currentTarget as HTMLInputElement).value)}
-          style={{ fontSize: 22, padding: 8, width: '100%', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--bg)', color: 'var(--ink)' }} />
+          style={{ fontSize: 22, padding: 8, width: '100%', border: 'var(--bw) solid var(--line)', borderRadius: 8, background: 'var(--bg)', color: 'var(--ink)' }} />
       )}
     </Dialog>
   )

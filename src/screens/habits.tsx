@@ -197,7 +197,7 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
   const bg = highlighted ? alpha(p.acc, .22) : fixed ? alpha(base, .5) : base
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
-  const border = fixed && !highlighted ? '1px solid transparent' : highlighted ? '2px solid var(--acc)' : '1px solid var(--line)'
+  const border = fixed && !highlighted ? 'var(--bw) solid transparent' : highlighted ? '2px solid var(--acc)' : 'var(--bw) solid var(--line)'
   // 4.9.1: bij "Ongesorteerd" zijn pijltje en mapicoon half doorzichtig; naam, aantal en habits niet
   const dim = fixed && !highlighted ? .5 : 1
   const tint = highlighted ? 'var(--acc)' : 'var(--muted)'

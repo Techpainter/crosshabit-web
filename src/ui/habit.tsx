@@ -174,7 +174,11 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
           {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
-          {open && <WeekButtons h={h} />}
+          {/* 19 dec (versie 25, Rik): rechtsonder een klein potlood: Habit bewerken (naast vegen naar rechts) */}
+          {open && <div class="hc-foot"><WeekButtons h={h} />
+            <button type="button" class="hc-edit" aria-label={tr('edit') + ': ' + name} data-testid="habit-bewerk" onClick={e => { e.stopPropagation(); onEdit() }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h3.8L18.6 9.2a2.2 2.2 0 0 0-3.1-3.1L5.2 16.4z" /><path d="M14 7.6l3.1 3.1" /></svg>
+            </button></div>}
         </div>
       </div>
     </div>
@@ -238,7 +242,7 @@ export function HabitPicker({ exclude, onPick }: { exclude: readonly string[]; o
       {q.trim() !== '' && matches.length === 0 && <Muted text={tr('nothing_found_in_habits')} size={12} style={{ paddingTop: 4 }} />}
       {matches.map(h => (
         <button key={h.id} type="button" class="row" onClick={() => { onPick(h); setQ('') }}
-          style={{ width: '100%', marginTop: 4, borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)', padding: '10px 12px', textAlign: 'left' }}>
+          style={{ width: '100%', marginTop: 4, borderRadius: 10, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', padding: '10px 12px', textAlign: 'left' }}>
           <Body text={h.name(db.lang)} size={14} class="grow" /><span style={{ color: 'var(--acc)', fontSize: 18, fontWeight: 700 }}>+</span>
         </button>
       ))}
@@ -369,7 +373,7 @@ export function EmojiButton({ emoji, fallback, description, size = 44, onPick, c
   return (
     <>
       <button type="button" class="iconbtn" style={{ width: Math.max(size, 48), height: Math.max(size, 48) }} aria-label={description} onClick={() => setOpen(true)}>
-        <span style={{ width: size, height: size, borderRadius: '50%', background: 'var(--bg)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        <span style={{ width: size, height: size, borderRadius: '50%', background: 'var(--bg)', border: 'var(--bw) solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: size * 0.55, lineHeight: 1, letterSpacing: 0 }}>
           {(emoji == null || emoji === '') && plusWhenEmpty ? <SmileyPlus size={size * 0.7} /> : Emoji.show(emoji, fallback)}
         </span>

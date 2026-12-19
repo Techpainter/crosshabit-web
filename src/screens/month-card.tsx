@@ -255,7 +255,7 @@ export function FoldAllButton({ anyOpen, enabled, onClick, testId = 'maand-alles
 export function NavBtn({ txt, label, enabled, onClick }: { txt: string; label: string; enabled: boolean; onClick: () => void }) {
   return (
     <button type="button" aria-label={label} disabled={!enabled} onClick={onClick}
-      style={{ width: 36, height: 36, margin: 4, flex: '0 0 auto', borderRadius: 9, background: 'var(--surface)', border: '1px solid var(--line)', opacity: enabled ? 1 : 0.35,
+      style={{ width: 36, height: 36, margin: 4, flex: '0 0 auto', borderRadius: 9, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', opacity: enabled ? 1 : 0.35,
         display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', fontSize: 18, lineHeight: '18px', cursor: enabled ? 'pointer' : 'default' }}>
       <span aria-hidden="true" style={{ transform: 'translateY(-1px)' }}>{txt}</span>
     </button>

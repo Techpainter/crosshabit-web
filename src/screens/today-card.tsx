@@ -18,7 +18,7 @@ export type CardStyle = 'plain' | 'framed' | 'task' | 'archived'
 
 const CSS = `
 .dcard { display: flex; align-items: center; width: 100%; position: relative; overflow: hidden; padding: var(--dvp) 8px var(--dvp) 12px; }
-.dcard.box { border-radius: 12px; background: var(--dbg, var(--surface)); box-shadow: inset 0 0 0 1px var(--line); }
+.dcard.box { border-radius: 12px; background: var(--dbg, var(--surface)); box-shadow: inset 0 0 0 var(--bw) var(--line); }
 .dcard.task { min-height: calc(48px + 2 * var(--dvp)); }
 .dname { flex: 1 1 0; min-width: 0; position: relative; padding: 2px 0; text-align: left; overflow-wrap: anywhere; display: block; }
 button.dname { min-height: 36px; border-radius: 6px; }
