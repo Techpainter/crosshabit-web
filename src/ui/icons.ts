@@ -61,7 +61,7 @@ export function markPath(kind: 'check' | 'plus', size: number = MARK.size): stri
 /** 18 dec: speldje voor een vastgezette achtergrond (lijnen, 24 x 24). */
 /** Dag-kop Gepland: klokje. */
 export const CLOCK = ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5V12l3 2']
-/** Dag-kop Ongepland: gestippelde cirkel (12 streepjes). */
-export const DASHED_CIRCLE = ['M12.44 3.51A8.5 8.5 0 0 1 15.05 4.06', 'M16.63 4.87A8.5 8.5 0 0 1 18.61 6.65', 'M19.57 8.14A8.5 8.5 0 0 1 20.40 10.67', 'M20.49 12.44A8.5 8.5 0 0 1 19.94 15.05', 'M19.13 16.63A8.5 8.5 0 0 1 17.35 18.61', 'M15.86 19.57A8.5 8.5 0 0 1 13.33 20.40', 'M11.56 20.49A8.5 8.5 0 0 1 8.95 19.94', 'M7.37 19.13A8.5 8.5 0 0 1 5.39 17.35', 'M4.43 15.86A8.5 8.5 0 0 1 3.60 13.33', 'M3.51 11.56A8.5 8.5 0 0 1 4.06 8.95', 'M4.87 7.37A8.5 8.5 0 0 1 6.65 5.39', 'M8.14 4.43A8.5 8.5 0 0 1 10.67 3.60']
+/** Dag-kop Ongepland: gestippelde cirkel (10 streepjes, met duidelijke tussenruimte). */
+export const DASHED_CIRCLE = ['M13.62 3.66A8.5 8.5 0 0 1 15.59 4.30', 'M18.22 6.20A8.5 8.5 0 0 1 19.43 7.88', 'M20.44 10.96A8.5 8.5 0 0 1 20.44 13.04', 'M19.43 16.12A8.5 8.5 0 0 1 18.22 17.80', 'M15.59 19.70A8.5 8.5 0 0 1 13.62 20.34', 'M10.38 20.34A8.5 8.5 0 0 1 8.41 19.70', 'M5.78 17.80A8.5 8.5 0 0 1 4.57 16.12', 'M3.56 13.04A8.5 8.5 0 0 1 3.56 10.96', 'M4.57 7.88A8.5 8.5 0 0 1 5.78 6.20', 'M8.41 4.30A8.5 8.5 0 0 1 10.38 3.66']
 export const PIN = ['M9 3h6', 'M10 3v6l-3 4h10l-3-4V3', 'M12 13v8']
 export const LOCK = ['M7 11V8a5 5 0 0 1 10 0v3', 'M5.5 11h13a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z']

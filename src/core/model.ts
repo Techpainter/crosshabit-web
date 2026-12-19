@@ -1366,6 +1366,8 @@ export class Db {
       const it = keep[i]
       const h = this.createHabit(it.text, it.time ?? null, it.days ? new Set(it.days) : ALL_DAYS, null)
       h.created = now + (keep.length - 1 - i)                              // Nieuwste: de eerste regel is de nieuwste
+      // 19 dec (Jobs wens): met dagen of een tijd staat hij meteen in Dag (alleen een tijd = elke dag); zonder beide alleen in de bibliotheek
+      if ((it.days != null && it.days.length > 0) || it.time != null) { h.active = true; h.startDate = todayKey() }
       this.toTopOfUnsorted(h); rec.habits.push(h.id)
     }
     rec.habits.reverse()
