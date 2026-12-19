@@ -83,7 +83,8 @@ export function pastel(hex: string | null | undefined, p: Pal): string | null {
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
   let h = d === 0 ? 0 : max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4)
   if (h < 0) h += 360
-  const sat = Math.min(0.12 + 0.5 * s, 0.55)
+  // 19 dec (versie 25): in donker voller en levendiger (was 0,12 + 0,5 × s, hoogstens 0,55)
+  const sat = Math.min(0.24 + 0.62 * s, 0.72)
   const ink = parseHex(p.ink)!
   let lt = 0.36; let out = hsl(h, sat, lt)
   while (lt > 0.18 && ratio(out, ink) < 4.6) { lt -= 0.01; out = hsl(h, sat, lt) }

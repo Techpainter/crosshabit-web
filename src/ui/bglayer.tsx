@@ -10,7 +10,7 @@ import { AppStore, Ui } from '../state'
 import { today } from '../core/dates'
 import { signal } from '@preact/signals'
 import { chosenIndex, famousImages, isWide, isPinned, tapChoice, minuteOfDay, pickFamous, rotationAt, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
-import { ownBg } from '../core/personbg'
+import { bgSetOf, ownBg } from '../core/personbg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
 import { alpha, reducedMotion } from './theme'
@@ -90,7 +90,11 @@ export function personBg(p: Person | null, minute: number, w: number, h: number)
   return own(ownBg(p.id, slots[i], w, h, p.id))
 }
 /** Dagdelen (0–3) waarvoor een eigen persoon een foto heeft, in volgorde. */
-export function ownSlots(owner: string, w: number, h: number): number[] { return [0, 1, 2, 3].filter(k => ownBg(owner, k, w, h, owner) != null) }
+export function ownSlots(owner: string, w: number, h: number): number[] {
+  // 19 dec (versie 25): dezelfde foto in meer vakjes ("één foto voor alle") telt één keer
+  const set = bgSetOf(owner, owner); const seen = new Set<string>()
+  return [0, 1, 2, 3].filter(k => { const s = set?.slots[k]; if (s == null || seen.has(s.bron) || ownBg(owner, k, w, h, owner) == null) return false; seen.add(s.bron); return true })
+}
 const own = (src: string | null): BgPick | null => (src == null ? null : { src, pos: POS_CENTER })
 const slotOfMinute = (m: number): number => slotAt(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 /** 14 dec (D5, 6.3): eigenaar van de app-achtergrond uit Instellingen (één foto, staand en liggend kader). */
@@ -119,7 +123,7 @@ export function cardVars(p: Pal, pct: number): JSX.CSSProperties {
     '--surface': alpha(p.surface, a), '--date-bg': alpha(p.dateBg, a), '--bar-bg': alpha(p.bg, a),
     '--seg-bg': alpha(p.dark ? '#333840' : '#F8F3EA', a),
     // 19 dec (versie 25): ook de habitkaarten (met mapkleur), de kaarten bij personen en alles met --card-a doen mee
-    '--card-a': String(a), '--insp-card': alpha(p.dark ? '#16191D' : '#F0E8DB', a),
+    '--card-a': String(a), '--insp-card': alpha(p.dark ? '#16191D' : '#F0E8DB', a * 0.82),   // habits bij personen iets doorzichtiger
   } as unknown as JSX.CSSProperties
 }
 

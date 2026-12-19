@@ -280,6 +280,8 @@ export const Ui = {
     Ui.touch()
   },
   togglePerson(id: string): void { Ui.setPersonOpen(id, !openPersons.includes(id)) },
+  /** 19 dec (versie 25): de knop "alles open/dicht" in Inspiratie mag wel alle personen tegelijk openen. */
+  setPersonsOpen(ids: readonly string[]): void { openPersons.length = 0; openPersons.push(...ids); Ui.touch() },
   /** Welke groepen (categorieën/mappen) opengeklapt zijn; sleutel → open. */
   get open(): Readonly<Record<string, boolean>> { void uiVersion.value; return open },
   isOpen(key: string, def: boolean = false): boolean { void uiVersion.value; return open[key] ?? def },

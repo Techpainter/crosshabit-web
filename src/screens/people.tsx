@@ -54,7 +54,8 @@ export function PeopleScreen() {
         <RoleModelSearch query={query} onQuery={onQuery} onFocus={setSearchFocused} icons={<>
           {/* 5.8 (punt 15): alle personen in- of uitklappen, links van het sorteericoon (zelfde knop als in Maand) */}
           <FoldAllButton anyOpen={shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id))} enabled testId="personen-alles" onClick={() => {
-            const open = shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id)); shown.forEach(p => Ui.setPersonOpen(p.id, !open))
+            // 19 dec: losse personen gaan één tegelijk open; deze knop opent of sluit ze allemaal
+            const open = shown.length > 0 && shown.every(p => Ui.isPersonOpen(p.id)); Ui.setPersonsOpen(open ? [] : shown.map(p => p.id))
           }} />
           <SortIcon current={db.settings.personSort} onPick={k => db.setPersonSort(k)} />
         </>} />
@@ -127,8 +128,10 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
  * zijn de velden leeg en staat de cursor weer in naam). Enter in naam → naar rol; Enter in rol = Bevestigen. Zonder naam gebeurt
  * er niets. Bevestigen is #7895AC zolang naam of rol geselecteerd is, anders donker beige (punt 10).
  */
-function NameRoleEditor({ initName, initRole, onCancel, onSave, keepOpen = false, extra }: {
-  initName: string; initRole: string; onCancel: () => void; onSave: (name: string, role: string) => void; keepOpen?: boolean; extra?: ComponentChildren }) {
+function NameRoleEditor({ initName, initRole, onCancel, onSave, keepOpen = false, extra, icon }: {
+  initName: string; initRole: string; onCancel: () => void; onSave: (name: string, role: string) => void; keepOpen?: boolean; extra?: ComponentChildren
+  /** 19 dec (versie 25): icoonkiezer naast het naamveld. */
+  icon?: ComponentChildren }) {
   const [name, setName] = useState(initName); const [role, setRole] = useState(initRole); const [focused, setFocused] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null); const roleRef = useRef<HTMLInputElement>(null)
   useEscape(onCancel)
@@ -140,8 +143,11 @@ function NameRoleEditor({ initName, initRole, onCancel, onSave, keepOpen = false
   const onFocus = (f: boolean) => { if (f) setFocused(true); else setTimeout(() => setFocused(document.activeElement === nameRef.current || document.activeElement === roleRef.current), 0) }
   return (
     <div style={{ width: '100%' }} data-testid={keepOpen ? 'persoon-invoer' : undefined}>
-      <TextField value={name} onValue={setName} max={60} label={tr('name')} mic={tr('name')} capitalize="words" radius={10} bg="var(--surface)" inputRef={nameRef} autoFocus={keepOpen}
-        enterKey="next" onEnter={() => { if (name.trim() !== '') roleRef.current?.focus() }} onFocusChange={onFocus} testId="persoon-naam" />
+      <div class="row" style={{ gap: 8, alignItems: 'center' }}>
+        {icon}
+        <TextField class="grow" value={name} onValue={setName} max={60} label={tr('name')} mic={tr('name')} capitalize="words" radius={10} bg="var(--surface)" inputRef={nameRef} autoFocus={keepOpen}
+          enterKey="next" onEnter={() => { if (name.trim() !== '') roleRef.current?.focus() }} onFocusChange={onFocus} testId="persoon-naam" />
+      </div>
       <TextField value={role} onValue={setRole} max={60} label={tr('person_description_label')} placeholder={tr('for_example_composer')} mic={tr('person_description_label')} capitalize="sentences" radius={10} bg="var(--surface)" style={{ marginTop: 6 }}
         inputRef={roleRef} enterKey="done" onEnter={save} onFocusChange={onFocus} testId="persoon-rol" />
       {extra}
@@ -179,19 +185,18 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
         ? (
           <div style={{ padding: 12 }}>
             <NameRoleEditor initName={name} initRole={about} onCancel={() => { dropBg(); dropAv(); onEditDone() }}
+              // 19 dec (versie 25): de icoonkiezer staat naast het naamveld
+              icon={<span data-testid="persoon-icoon-rij"><EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={44} clearable
+                onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} /></span>}
               extra={(
                 <>
-                  {/* 14 dec: het icoon kies je bij het bewerken (een tik op de avatar in de kop klapt nu de kaart uit) */}
-                  <div class="row" style={{ gap: 10, marginTop: 10 }} data-testid="persoon-icoon-rij">
-                    <EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={40} clearable
-                      onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} />
-                    <span class="bgrow-label" style={{ margin: 0 }}>{tr('person_icon_row')}</span>
-                  </div>
                   {own && <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
 }
-                  {own && <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
-                    labels={[1, 2, 3, 4].map(n => tr('photo_0', n))}
-                    title={tr('person_background_row')} hint={tr('bg_hint_person')} />}
+                  {/* 19 dec (versie 25): de vier achtergrondvakjes klappen open met een v-tje naast "Achtergrond" */}
+                  {own && <BgFold title={tr('person_background_row')}>
+                    <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
+                      labels={[1, 2, 3, 4].map(n => tr('photo_0', n))} title="" hint={tr('bg_hint_person')} />
+                  </BgFold>}
                 </>
               )}
               onSave={(n, r) => {
@@ -212,7 +217,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
               {/* fixes v3 (17): een tik op het icoon opent de bestaande icoonkiezer; de keuze wordt meteen bewaard */}
               <button type="button" class={'pavatar-btn' + (trying ? ' ov-ring' : '')} data-testid="persoon-avatar" aria-label={tr('person_icon_pick_description')}
                 onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setPicking(true) }}>
-                <PersonAvatar person={person} lang={db.lang} size={40} />
+                <PersonAvatar person={person} lang={db.lang} size={50} />
               </button>
               {picking && <EmojiSheet clearable={person.emoji() !== '' && personAvatar(person, db.lang) == null} onDismiss={() => setPicking(false)} title={name}
                 top={personAvatar(person, db.lang) != null ? <AvatarIconSwitch person={person} onDone={() => setPicking(false)} /> : undefined}
@@ -410,3 +415,16 @@ function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle;
 
 /** Habit bewerken: dezelfde laag als in Habits (map vooraf gekozen via de gekoppelde habit). */
 function editHabit(id: string): void { openEditHabit(id) }
+
+/** 19 dec (versie 25): "Achtergrond" met een v-tje; de vakjes staan standaard dicht. */
+function BgFold({ title, children }: { title: string; children?: ComponentChildren }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div class="bgfold">
+      <button type="button" class="bgfold-head" aria-expanded={open} data-testid="achtergrond-uitklap" onClick={() => setOpen(o => !o)}>
+        <span>{title}</span><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }}><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      <Expand open={open}>{children}</Expand>
+    </div>
+  )
+}

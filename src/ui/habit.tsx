@@ -154,7 +154,9 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const rowHandle = grip.handle
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
-      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}>
+      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}
+      // 19 dec (versie 25): een tik op de balk zelf klapt hem open of dicht (knoppen en de open inhoud doen hun eigen ding)
+      onClick={e => { if ((e.target as Element).closest('button, .hc-drawer, input, a')) return; setSel(null); setOpen(o => !o) }}>
       {grip.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>

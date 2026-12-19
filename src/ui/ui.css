@@ -32,14 +32,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; color-scheme: dark;
+    --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; --icon-halo: drop-shadow(0 0 1px rgba(255, 255, 255, .75)) drop-shadow(0 0 3px rgba(255, 255, 255, .22)); color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
   --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
-  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; color-scheme: dark;
+  --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; --icon-halo: drop-shadow(0 0 1px rgba(255, 255, 255, .75)) drop-shadow(0 0 3px rgba(255, 255, 255, .22)); color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
 
@@ -657,8 +657,13 @@ button.fchip { cursor: pointer; }
 .mlegend-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
 /* fixes v3 (13): tekst direct op een achtergrondfoto staat op een egale scrim met vaste dekking (geen tekstschaduw);
    de tekstkleur kiest textOn() op basis van de scrimkleur, dus het contrast is altijd minstens 4,5 : 1 */
-html.has-bg .onbg { color: var(--onbg-ink) !important; background: var(--onbg-scrim); border-radius: 8px; padding: 2px 8px;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; width: fit-content; }
+/* 19 dec (versie 25): in Voortgang geen balkjes meer achter de samenvatting, de i-knop en de legenda; een zachte rand om de letters houdt het leesbaar */
+html.has-bg .onbg { color: var(--ink) !important; background: transparent; border-radius: 8px; padding: 2px 4px;
+  text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px color-mix(in srgb, var(--bg) 70%, transparent); }
+html.has-bg .mlegend-info.onbg { filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 4px var(--bg)); text-shadow: none; }
+html.has-bg .mlegend-panel { background: transparent; border-color: transparent; padding-left: 4px;
+  text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px color-mix(in srgb, var(--bg) 70%, transparent); }
+html.has-bg .mlegend-panel .lg { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, transparent); }
 /* 19 dec (Rik): geen balk achter de groepskoppen van Dag op een foto; een zachte rand in de kaartkleur houdt icoon en tekst leesbaar */
 html.has-bg .foldheader { flex: 0 1 auto; width: auto; background: transparent; padding-right: 12px; min-height: 40px; margin: 4px 0;
   filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
@@ -669,8 +674,9 @@ html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, 
   -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 /* 19 dec (versie 25, optie C): bovenaan loopt de achtergrondkleur zacht over in de foto, achter datum en tabs, zonder rand of vlak */
 html.has-bg .frame { isolation: isolate; }
-html.has-bg .frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 200px; z-index: -1; pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 100%); }
+html.has-bg .frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 42%,
+    color-mix(in srgb, var(--bg) 38%, transparent) 70%, color-mix(in srgb, var(--bg) 12%, transparent) 88%, transparent 100%); }
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
 /* fixes v3 (K11): de kop in de gewone kaartkleur; de mapkleur staat als smalle streep links (4.1) */
@@ -1046,7 +1052,7 @@ html.has-bg body { background: transparent; }
 .libicon path { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .libicon .gap { fill: var(--rowbg, var(--surface)); }
 .libicon .badge { fill: var(--plan-green); transform-box: fill-box; transform-origin: center; }
-.libicon path.mark { stroke: #FFFFFF; stroke-width: 1.8; }
+.libicon path.mark { stroke: #FFFFFF; stroke-width: 2; }
 .libicon path.ck { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .libtoggle.writing .ck { animation: lib-write 520ms cubic-bezier(.45, 0, .25, 1) 120ms both; }
 .libtoggle.writing .badge { animation: lib-badge 640ms cubic-bezier(.3, 1.5, .5, 1); }
@@ -1089,3 +1095,26 @@ html.has-bg .grip-count { color: var(--ink); background: color-mix(in srgb, var(
 @keyframes tv-in { 0% { opacity: 0; transform: translateY(18px) scale(1.06); filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
 @keyframes tv-bar { 0% { opacity: 0; transform: translateX(-14px) scale(.97); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tv-out, .tv-in, .tv-bar { animation: none; } }
+
+/* 19 dec (versie 25): Achtergrond inklapbaar in Persoon bewerken */
+.bgfold { margin-top: 10px; }
+.bgfold-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bgfold-head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 240ms ease; }
+.bgfold .bged-label:empty { display: none; }
+
+/* 19 dec (versie 25): donkere iconen krijgen in donkere modus een subtiele witte gloed */
+.rowicon, [data-testid=dag-icoon], .foldrow-icons > span:not(.foldrow-more), [data-testid=habit-icoontje] { filter: var(--icon-halo, none); }
+/* habitbalk: de hele balk klapt open en dicht; open neemt hij minder ruimte in en de tijdknopjes zijn klein */
+.hcard { cursor: pointer; }
+.hcard .hc-inner { padding-top: 0; }
+.hcard .hc-goal { margin-top: 1px; }
+.hcard .hc-lbl { font-size: 11px; line-height: 14px; margin: 6px 0 3px; }
+.hcard .hc-times { gap: 4px; }
+.hcard .hc-time { border-radius: 11px; }
+.hcard .hc-tb { font-size: 11.5px; padding: 1px 8px; min-height: 22px; line-height: 20px; }
+.hcard .hc-tb i { font-size: 10px; margin-left: 4px; }
+.hcard .hc-time.sel .hc-tb { padding-right: 2px; }
+.hcard .hc-tx { font-size: 10.5px; padding: 1px 7px 1px 1px; min-height: 22px; }
+.hcard .hc-addtime { width: 22px; height: 22px; font-size: 15px; line-height: 22px; }
+.hcard .hc-addtime::after { inset: -11px; }
+.hcard .hc-tb::after, .hcard .hc-tx::after { inset: -11px -2px; }

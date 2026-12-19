@@ -33,7 +33,8 @@ export function pastel(hex: string | null | undefined, p: Pal = usePal()): strin
 export function habitBg(h: Habit, p: Pal = usePal()): string {
   // 19 dec (versie 25): volgt de schuif "Kaarten en balkjes" (--card-a), net als de andere kaarten
   const c = pastelCore(AppStore.db.habitColor(h), p)
-  return c == null ? 'var(--surface)' : `color-mix(in srgb, ${c} calc(var(--card-a, 1) * 100%), transparent)`
+  // 19 dec (versie 25): gekleurde habits iets doorzichtiger dan de gewone kaarten (85 %)
+  return c == null ? 'var(--surface)' : `color-mix(in srgb, ${c} calc(var(--card-a, 1) * 85%), transparent)`
 }
 
 /** Kleur met doorzichtigheid: "#RRGGBB" + alpha → rgba(…). */
