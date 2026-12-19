@@ -131,7 +131,8 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const db = AppStore.db; const name = h.name(db.lang); const now = today()
   const marked = db.inAgenda(h, now)
   const times = db.timesOn(h, now)
-  const status = db.onceAdded(h, now) ? tr('chip_once') : db.schedOn(h) && db.weeklyOn(h, now) ? tr('status_today') : null
+  // 19 dec (Rik): geen "Vandaag" meer; alleen de tijd (verticaal in het midden), en "Eenmalig" als hij vandaag eenmalig erbij staat
+  const status = db.onceAdded(h, now) ? tr('chip_once') : null
   const [open, setOpen] = useState(DaysOpen.all.value)
   const stamp = DaysOpen.stamp.value
   const first = useRef(true)

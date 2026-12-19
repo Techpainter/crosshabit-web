@@ -353,7 +353,7 @@ svg { display: block; }
 .hc-name { min-width: 0; display: flex; flex-direction: column; }
 .hc-title { font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; color: var(--ink); }
 .hc-sub { font-size: 12px; line-height: 16px; color: var(--muted); }
-.hc-right { text-align: right; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; }
+.hc-right { text-align: right; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; justify-content: center; align-self: center; }
 .hc-right .st { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--plan-green); }
 .hc-chev { position: relative; width: 28px; height: 28px; margin: 0 -6px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
   display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
