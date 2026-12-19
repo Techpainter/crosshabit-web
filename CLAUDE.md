@@ -61,10 +61,25 @@ git push origin gh-pages
 - Plakken in Habits: een habit met een naam die al bestaat, wordt niet nog eens toegevoegd.
 - Plakken herkent alleen uitgeschreven dagen, geen afkortingen als "ma-vr" ("do" zou botsen met het Engelse woord).
 - De balk van Leef vandaag als verdwijnt in Dag als je een andere dag bekijkt.
-- Zet je bij een persoon de schakelaar Leef vandaag als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag.
+- Zet je bij een persoon de schakelaar Leef als uit, dan verdwijnt ook de knop "Leef als [naam]" in Dag. De schakelaar blijft aan tot je hem zelf uitzet (ook na middernacht); "Mezelf" laat hem aan en toont alleen even je eigen dag.
 - De kopjes Gepland, Ongepland, Gedaan en To-do's hebben geen balkje erachter.
 - Schakelaars in Instellingen zijn 44 bij 26 en hebben de accentkleur.
 - In het Nederlands heet de knop ook "Reset app", net als in het Engels.
+
+## Wensen van Job (19 december 2026, nog niet op Android)
+
+- Tab Maand heet Voortgang (Progress). Kopjes Gepland en Ongepland zijn een klokje en een gestippelde cirkel; de naam blijft voor de schermlezer.
+- Zoekvelden in Habits en Inspiratie over de hele breedte ("Zoek of voeg een habit toe…", "Zoek of voeg een persoon toe…"); de uitleg over plakken staat klein bovenaan de zoeklijst, alleen tijdens typen.
+- Geen grijpstipjes: slepen door de rij ingedrukt te houden. Bij sortering Handmatig een korte uitleg tot je één keer gesleept hebt.
+- Getypt of geplakt met dagen of een tijd staat meteen in Dag (alleen een tijd = elke dag).
+- Bibliotheek: dikke groene rand als de habit vandaag in Dag staat; agenda-icoon met + (alleen vandaag erbij) of − (alleen vandaag eruit), tooltip bij hover of lang indrukken; het vaste schema verandert daar nooit. Statuschips: elke vaste dag een eigen chip, vandaag donkergroen, onthouden dagen van een uitgezet schema grijs, eenmalig vandaag blauw "Eenmalig". Altijd op één regel.
+- Habit bewerken: schakelaar Gepland in plaats van "Alles uit"; uit = dagen onthouden (grijsblauwe rand); aan zonder ooit een schema = elke dag. Geen categorie meer.
+- Categorieën zijn weg uit de app (Instellingen, bewerken, filters). Pauze per map, alleen in Habits (pauze- en afspeelknop, alles grijs). Oude categorieën en hun pauze blijven alleen in de export staan, zodat Android er niet over struikelt; ze verbergen niets meer.
+- Voortgang: filter Alles, Actief, Gepauzeerd en mappen; kopbalk in de mapkleur; in de kalender alleen afgevinkt in de mapkleur.
+- Dag: naar links vegen haalt een habit alleen uit die dag. Nu-lijn ("Nu 13:00") tussen de geplande regels. To-do's met een tijd staan tussen de geplande habits (chip To-do, kleinere tekst); de plek volgt alleen uit de tijd (klokje met plus). Deadline voor to-do's, rood als hij voorbij is.
+- Personen: tik op de avatar om een icoon te kiezen; wat je het laatst kiest (avatar of icoon) staat op de kaart.
+- Agenda: afspraken uit een .ics-bestand (Instellingen), alleen lezen, in `localStorage` onder `crosshabit-agenda`, niet in de export. Op Android later live meelezen met toestemming.
+- Nieuwe velden in de export (Android moet ze lezen en bewaren): `folders[].paused`, `tasks[].deadline`, `persons[].iconFirst`.
 
 ## Avatars
 

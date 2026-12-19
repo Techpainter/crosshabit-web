@@ -15,6 +15,10 @@ Android 5.10 (staat in `main` van `Techpainter/crosshabit`) bevat deze onderdele
 - Instellingen in groepen met koppen, back-up herinnering na exporteren;
 - Leef vandaag als: schakelaar op de persoonskaart, balk met avatar, Mezelf en wisselknop in Dag, tijdelijke vinkjes, verloopt na middernacht.
 
+## Wensen van Job (web, 19 december 2026)
+
+Zie `CLAUDE.md`, kopje "Wensen van Job". Voor Android van belang: de nieuwe exportvelden `folders[].paused`, `tasks[].deadline` en `persons[].iconFirst`; categorieën verdwijnen uit de bediening (pauze per map); Leef als blijft aan tot je hem uitzet; agenda live meelezen met toestemming in plaats van een bestand.
+
 ## Nog niet op Android
 
 Vergeleken met web 5.15 (commits sinds `452435d`, de teksten in `src/i18n` en de schermen). Techpainter kiest per punt wat naar Android gaat.
