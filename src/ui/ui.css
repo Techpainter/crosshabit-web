@@ -15,7 +15,7 @@
   --seg-bg: #F8F3EA; --status-amber: #F6E3B4; --status-amber-ink: #2A241C;
   --bg: #F3EDE2; --surface: #FFFCF5; --ink: #2B2620; --muted: #4A443C; --line: #E2D8C6;
   --acc: #7895AC; --on: #FFFFFF; --add: #2F7D47; --on-add: #FFFFFF; --remove: #B03F37; --on-remove: #FFFFFF;
-  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #E9DFCD;
+  --acc-pressed: #55738A; --disabled-bg: #E2D8C6; --disabled-fg: #5E5446; --chip-bg: rgba(120, 149, 172, 0.15); --chip-text: #4F6B80; --date-bg: #E8E0D2; --today-pill: #D9CCB5; --mcell-line: #CDBFA9; --plan-green: #2F7D47; --on-plan-green: #FFFFFF; --plan-red: #B03F37; --chip-green-bg: #DCEBDD; --chip-green-fg: #1F5E33; --chip-blue-bg: #DCE8F3; --chip-blue-fg: #2C4E6E; --chip-off-line: #C9BFAF; --insp-card: #F0E8DB;
   --tab-text: #5E5347; --tab-divider: #D3C6B1; --menu-bg: #FAF7F1; --menu-line: rgba(43, 33, 24, 0.12); --sel-tint: #ECE9E4; --soft-text: #766B5E;
   --today-cell: #D3C6B1; --acc-btn: #55738A; --on-btn: #FFFFFF; --green: #2E7B46; --add-plus: #6A6052;
   /* lettertypen: de rest van de app (zoals Roboto op Android) en het handschrift van de dagplanning */
@@ -593,8 +593,12 @@ button.fchip { cursor: pointer; }
    de tekstkleur kiest textOn() op basis van de scrimkleur, dus het contrast is altijd minstens 4,5 : 1 */
 html.has-bg .onbg { color: var(--onbg-ink) !important; background: var(--onbg-scrim); border-radius: 8px; padding: 2px 8px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; width: fit-content; }
-html.has-bg .foldheader { flex: 0 1 auto; width: auto; background: var(--onbg-scrim); padding-right: 12px; min-height: 40px; margin: 4px 0; }
-html.has-bg .foldheader, html.has-bg .foldheader > * { color: var(--onbg-ink) !important; }
+/* 19 dec (Rik): geen balk achter de groepskoppen van Dag op een foto; een zachte rand in de kaartkleur houdt icoon en tekst leesbaar */
+html.has-bg .foldheader { flex: 0 1 auto; width: auto; background: transparent; padding-right: 12px; min-height: 40px; margin: 4px 0;
+  filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
+/* 19 dec (Rik): met een foto zichtbaar een heel lichte blur achter kaarten en balken (alleen te zien als ze doorzichtig zijn) */
+html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, .archive-row, .tf44, .tabs, .bottombar, .agendarow, .addtask, .folderhead) {
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 /* kaart per habit */
 .mcard { width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); border: .5px solid var(--line); }
 /* fixes v3 (K11): de kop in de gewone kaartkleur; de mapkleur staat als smalle streep links (4.1) */
