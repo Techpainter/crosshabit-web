@@ -124,3 +124,4 @@ Niet met een tekstvergelijking vast te stellen: het donkere grijsblauwe palet (D
 ## Niet getest
 
 Web: alleen Chromium. Firefox, Safari, DuckDuckGo en een echte telefoon zijn niet getest.
+- Versie 25 (19 dec), ook voor Android: nieuwe habitkaart met v-tje en dagbalk, dag kiezen = actief, tijden per dag (`habits[].timeDays`), geen dagknoppen bij personen, Leef als zonder eigen afspraken, greepje in Dag, Voortgang-filter zoals Habits, alles doorzichtig met blur.
