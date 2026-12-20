@@ -1361,3 +1361,10 @@ button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2p
    de ruimte zit in de opvulling, zodat de kaart even groot blijft */
 .hcard:not(.marked) { border-width: 0 !important; padding: 13px !important; }
 .hcard.marked { padding: 10px !important; background-clip: padding-box !important; background-origin: padding-box !important; }
+
+/* 20 dec (versie 26, Techpainter): het glasrandje ook op Today en de kaarten in Voortgang (in plaats van hun lijn) */
+.datepill > span { border: 0 !important; padding-left: 16px !important; padding-right: 16px !important; box-shadow: var(--glass), var(--habit-shadow); }
+.mcard { border: 0 !important; }
+.habitrow:not(.hcard) { box-shadow: var(--glass), var(--habit-shadow) !important; }
+.habitrow.nob:not(.hcard) { padding: 10.5px 10.5px 10.5px 14.5px; }
+.habitrow.tab.nob:not(.hcard) { padding: 7px 9px 7px 3px; }

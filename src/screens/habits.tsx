@@ -199,13 +199,14 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   const col = pastel(color, p)
   const bg = highlighted ? alpha(p.acc, .22) : fixed ? alpha(base, .5) : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent)` : base
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
-  const border = fixed && !highlighted ? 'var(--bw) solid transparent' : highlighted ? '2px solid var(--acc)' : 'var(--bw) solid var(--line)'
+  // 20 dec (versie 26, Techpainter): mapbalken met het glasrandje in plaats van een lijn; alleen als sleepdoel een blauwe rand
+  const border = highlighted ? '2px solid var(--acc)' : 'none'
   // 4.9.1: bij "Ongesorteerd" zijn pijltje en mapicoon half doorzichtig; naam, aantal en habits niet
   const dim = fixed && !highlighted ? .5 : 1
   const tint = highlighted ? 'var(--acc)' : 'var(--muted)'
   return (
     <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class={'folderhead' + (paused ? ' paused' : '')} data-testid="map-kop" onClick={onToggle}
-      style={{ ...(handle?.style as object), background: bg, border, padding: highlighted ? '1px 10px 1px 7px' : '2px 11px 2px 8px' }}>
+      style={{ ...(handle?.style as object), background: bg, border, padding: highlighted ? '2px 11px 2px 8px' : '4px 13px 4px 10px' }}>
       {/* 19 dec (wens van Techpainter): geen grijpstipjes; de hele kop is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen */}
       {handle != null && onKeyMove != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); onKeyMove(-1) }}>{tr('move_up') + ': ' + title}</button>

@@ -80,9 +80,12 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const now = today()
   const marked = tab ? db.inAgenda(h, now) : h.active
   const content = (
-    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill, '--rowbg': bg ?? habitFlat(h),
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '') + (marked ? '' : ' nob')} style={{ background: fill, '--rowbg': bg ?? habitFlat(h),
       // 19 dec (wens van Techpainter): staat hij vandaag in Dag, dan één dikke groene rand
-      border: marked ? (tab ? '3px solid var(--plan-green)' : '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)') : (tab ? '3px solid transparent' : '2.5px solid transparent'), ...rowHandle?.style } as JSX.CSSProperties}>
+      border: marked ? (tab ? '3px solid var(--plan-green)' : '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)') : 'none',
+      // 20 dec (versie 26): zonder rand geen kleur buiten het glasrandje; de ruimte van de rand zit dan in de opvulling
+      ...(marked ? { backgroundClip: 'padding-box', backgroundOrigin: 'padding-box' } : {}),
+      ...rowHandle?.style } as JSX.CSSProperties}>
       {grip?.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
