@@ -533,9 +533,9 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
   const nowMin = useMinute()
   const timedSlot = parts.timed.some(s => !!s.habit.icon)          // 5.6.2: één besluit voor de hele groep
   const minOf = (t: string | null | undefined) => t != null && /^\d\d:\d\d$/.test(t) ? parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10) : 0
-  const timedEntries: { key: string; min: number; el: VNode }[] = parts.timed.map(sl => {
+  const timedEntries: { key: string; min: number; el: VNode; tint?: string | null }[] = parts.timed.map(sl => {
     const on = sl.dateOn(date); const shown = Planner.shownTime(AppStore.rt, on, sl.habit.id, sl.time, db)
-    return { key: sl.id, min: minOf(shown) - (on < date ? 1440 : 0), el: (
+    return { key: sl.id, min: minOf(shown) - (on < date ? 1440 : 0), tint: pastel(db.habitColor(sl.habit), p), el: (
       <div class={DoneMove.cls(date, sl)}>
         <TodayCard slot={sl} screenDate={date} canCheck={canCheck} framed={false} iconSlot={timedSlot} onToggled={d => toggled(sl, d)} readOnly={readOnly} />
       </div>
@@ -638,13 +638,13 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                   <div role="group" class="daybox" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
                     {timedEntries.map((e, i) => (
                       <div key={e.key} data-flip={e.key}>
-                        {i === nowAt && <NowLine minute={nowMin} />}
-                        {i > 0 && i !== nowAt && <div style={{ margin: '0 12px', height: 0.5, background: 'var(--line)' }} />}
+                        {i === nowAt && <NowLine minute={nowMin} tint={e.tint ?? null} />}
+                        {i > 0 && i !== nowAt && <div style={{ margin: '0 12px', height: 1, background: 'var(--line)' }} />}
                         {e.el}
                       </div>
                     ))}
-                    {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} />}
-                    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `1.5px solid ${alphaHex(p.acc, 0.4)}`, pointerEvents: 'none' }} />
+                    {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} tint={timedEntries[timedEntries.length - 1].tint ?? null} />}
+                    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `var(--bw) solid ${alphaHex(p.acc, 0.4)}`, pointerEvents: 'none' }} />
                   </div>
                 )}
               </div>
@@ -807,11 +807,13 @@ function AgendaAllDay({ item }: { item: AgItem }) {
 }
 
 /** 19 dec (wens van Techpainter): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
-function NowLine({ minute }: { minute: number }) {
+/** 20 dec (versie 26, Techpainter): de nu-lijn krijgt de kleur van de habit eronder (de laatste: die erboven), zodat er geen witte balk tussen zit. */
+function NowLine({ minute, tint = null }: { minute: number; tint?: string | null }) {
   const hm = String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
   const label = tr('now_0', hm)
   return (
-    <div class="nowline" role="separator" aria-label={label} data-testid="nu-lijn">
+    <div class="nowline" role="separator" aria-label={label} data-testid="nu-lijn"
+      style={tint != null ? { background: `linear-gradient(90deg, var(--sheen-hi), transparent 70%), linear-gradient(90deg, color-mix(in srgb, ${tint} calc(var(--card-a, 1) * var(--color-a, .85) * 45%), transparent) 0%, color-mix(in srgb, ${tint} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent) 32%)` } : undefined}>
       <span class="nowline-pill" aria-hidden="true">{label}</span><span class="nowline-bar" aria-hidden="true" />
     </div>
   )

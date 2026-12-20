@@ -10,7 +10,7 @@
 
 :root {
   /* 19 dec (versie 25, Rik): randen rond kaarten, velden en knoppen iets dikker */
-  --bw: 1.5px;
+  --bw: 2px;
   /* 5.9 (5): persoon toevoegen is groen, gelijk aan de plusknop in Habits (licht en donker via --add) */
   --person-add: var(--add); --person-add-pressed: color-mix(in srgb, var(--add) 82%, #000); --person-add-ink: var(--on-add);
   /* 5.9 (7a): groep keuzeknoppen en de gele statusbox van de agenda */
@@ -242,7 +242,7 @@ svg { display: block; }
 .filter-badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--acc-btn);
   color: var(--on-btn); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
 .filterchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.menu-divider { height: 0.5px; background: var(--menu-line); flex: 0 0 auto; }
+.menu-divider { height: 1px; background: var(--menu-line); flex: 0 0 auto; }
 .menu-search { margin: 4px; height: 38px; border-radius: 12px; border: var(--bw) solid var(--menu-line); display: flex; align-items: center; padding: 0 10px; flex: 0 0 auto; }
 .menu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; margin-left: 8px; font-size: 15px; letter-spacing: 0; }
 .menu-search input::placeholder { color: var(--soft-text); opacity: 1; }
@@ -658,7 +658,7 @@ button.fchip { cursor: pointer; }
 .mlegend-status li { display: flex; align-items: center; gap: 6px; }
 .mlegend-status .lg { width: 14px; height: 14px; border-radius: 4px; box-sizing: border-box; flex: 0 0 auto; }
 .mlegend-status .lg.on { background: var(--muted); }
-.mlegend-status .lg.missed { border: 1.5px solid var(--muted); }
+.mlegend-status .lg.missed { border: var(--bw) solid var(--muted); }
 .mlegend-status .lg.upcoming { border: 1.5px dashed var(--muted); }
 .mlegend-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
 /* fixes v3 (13): tekst direct op een achtergrondfoto staat op een egale scrim met vaste dekking (geen tekstschaduw);
