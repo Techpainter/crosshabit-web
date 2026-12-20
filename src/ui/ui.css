@@ -1503,3 +1503,23 @@ html.has-bg .frame::before { height: 170px !important;
 .datepillbox { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .70), inset 0 -1px 0 rgb(255 255 255 / .30) !important; }
 :root[data-theme="dark"] .datepillbox { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(255 255 255 / .04) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(255 255 255 / .04) !important; } }
+/* 20 dec (versie 26, Techpainter): dagenbalk als een verzonken bakje met knopjes erin (zoals het voorbeeld), in de eigen kleuren:
+   grijs = niet gekozen, groen = gepland, grijsblauw = gekozen maar schema uit */
+.wkseg { padding: 2px; gap: 0; border-radius: 10px !important; background: rgb(40 30 15 / .12);
+  box-shadow: inset 0 1.5px 3px rgb(40 30 15 / .30), inset 0 -1px 0 rgb(255 255 255 / .55), 0 1px 0 rgb(255 255 255 / .45) !important; }
+.wkseg .wk { border: 0 !important; margin-left: 0 !important; border-radius: 0 !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), inset 0 -1px 0 rgb(40 30 15 / .10) !important; }
+.wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(40 30 15 / .22), inset 0 1px 0 rgb(255 255 255 / .65), inset 0 -1px 0 rgb(40 30 15 / .10) !important; }
+.wkseg .wk:first-child { border-radius: 8px 0 0 8px !important; }
+.wkseg .wk:last-child { border-radius: 0 8px 8px 0 !important; }
+.wkseg .wk.on, .wkseg .wk.pick { box-shadow: inset 1px 0 0 rgb(20 40 25 / .25), inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -1px 0 rgb(20 40 25 / .18) !important; }
+:root[data-theme="dark"] .wkseg { background: rgb(0 0 0 / .38); box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .7), inset 0 -1px 0 rgb(255 255 255 / .06), 0 1px 0 rgb(255 255 255 / .05) !important; }
+:root[data-theme="dark"] .wkseg .wk { box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), inset 0 -1px 0 rgb(0 0 0 / .3) !important; }
+:root[data-theme="dark"] .wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .10), inset 0 -1px 0 rgb(0 0 0 / .3) !important; }
+:root[data-theme="dark"] :is(.wkseg .wk.on, .wkseg .wk.pick) { box-shadow: inset 1px 0 0 rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -1px 0 rgb(0 0 0 / .3) !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wkseg { background: rgb(0 0 0 / .38); box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .7), inset 0 -1px 0 rgb(255 255 255 / .06), 0 1px 0 rgb(255 255 255 / .05) !important; }
+  :root:not([data-theme]) .wkseg .wk { box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), inset 0 -1px 0 rgb(0 0 0 / .3) !important; }
+  :root:not([data-theme]) .wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .10), inset 0 -1px 0 rgb(0 0 0 / .3) !important; } }
+/* Once in hetzelfde bakje */
+.wk.once:not(.wk-ghost) { border: 0 !important; outline: 2px solid transparent; box-shadow: 0 0 0 2px rgb(40 30 15 / .12), inset 0 1px 0 rgb(255 255 255 / .65), 0 0 0 2px rgb(40 30 15 / .12) !important; }
