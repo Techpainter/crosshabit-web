@@ -121,3 +121,4 @@ git push origin gh-pages
 - W-08: `scripts/deploy.sh` publiceert de losse achtergrond-viewer (`public/imageviewer/index.html` en `manifest.json`) niet meer; de beelden zelf wel. De staande beelden van 1440 breed blijven: die zijn voor hoge schermen.
 - W-14: `src/core/model.ts` is opgesplitst in `model-base.ts` (vaste waarden en hulpjes), `model-entities.ts` (de klassen) en `model.ts` (Db). `model.ts` geeft alles door, dus imports blijven `from '../core/model'`.
 - W-03 (IndexedDB) is bewust nog niet gedaan.
+- Versie: de webversie heeft geen eigen nummer; onderaan Instellingen staat "CrossHabit Web · <datum van de build>" (`__BUILD_DATE__` in `vite.config.ts`). Alleen Android heeft een versienummer (`versionName` in `app/build.gradle.kts`).

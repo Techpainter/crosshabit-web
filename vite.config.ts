@@ -37,6 +37,8 @@ self.addEventListener('fetch', e => {
 // base './': de site werkt onder elk pad (tkelder.github.io/crosshabit-web/ en later techpainter.github.io/…)
 export default defineConfig({
   base: './',
+  // 20 dec (versie 26): datum van de build, getoond onderaan Instellingen ("Web · 20 december 2026")
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [preact(), serviceWorker()],
   // 20 dec (versie 26, W-06): het script in stukken: bibliotheken, teksten (vijf talen) en vaste inhoud (citaten, bekende personen,
   // oude doelen) apart van de app zelf. Na een update hoeft de browser alleen de stukken op te halen die echt veranderd zijn.

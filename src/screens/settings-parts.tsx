@@ -8,7 +8,16 @@ import { Calendar } from '../core/calendar'
 import { today } from '../core/dates'
 
 /** Webversie van de app (er is geen i18n-sleutel voor; het nummer is in elke taal hetzelfde). */
-export const WEB_VERSION = '5.16 (web)'
+/** 20 dec (versie 26, Techpainter): de webversie heeft geen eigen nummer meer, maar de datum van de build (vanzelf bij elke publicatie). */
+declare const __BUILD_DATE__: string
+export const BUILD_DATE: string = typeof __BUILD_DATE__ === 'string' ? __BUILD_DATE__ : ''
+/** "Web · 20 december 2026" in de taal van de app. */
+export function webVersionLabel(lang: string): string {
+  if (BUILD_DATE === '') return 'Web'
+  const [y, m, d] = BUILD_DATE.split('-').map(Number)
+  try { return 'Web · ' + new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))) }
+  catch { return 'Web · ' + BUILD_DATE }
+}
 
 export { webText } from '../ui/webtext'
 import { webText } from '../ui/webtext'

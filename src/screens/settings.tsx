@@ -12,7 +12,7 @@ import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
 import { Btn, SwitchLine, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
   SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback, ColorAlpha, setColorAlpha } from '../ui'
-import { WEB_VERSION, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
+import { webVersionLabel, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
 import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
 import { AgendaStore } from '../ui/agendastore'
@@ -64,7 +64,7 @@ export function SettingsScreen() {
         <DefaultContentCard />
         <StartOverCard />
       </Group>
-      <div class="muted" style={{ textAlign: 'center', padding: '8px 0 16px', color: 'var(--muted)', fontSize: 12 }}>{'CrossHabit ' + WEB_VERSION}</div>
+      <div class="muted" style={{ textAlign: 'center', padding: '8px 0 16px', color: 'var(--muted)', fontSize: 12 }}>{'CrossHabit ' + webVersionLabel(AppStore.db.lang)}</div>
     </>
   )
 }
