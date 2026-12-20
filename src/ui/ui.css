@@ -1246,3 +1246,13 @@ html.has-bg .sgroup { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(
 :root { --habit-shadow: 0 3px 4px -1px rgb(60 45 25 / .22); }
 :root[data-theme="dark"] { --habit-shadow: 0 3px 5px -1px rgb(0 0 0 / .65); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --habit-shadow: 0 3px 5px -1px rgb(0 0 0 / .65); } }
+
+/* 20 dec (versie 26, Techpainter): nu-lijn zonder vlak; tussen twee habits ligt hij op de grens, anders boven of onder het kader van Gepland */
+.nowline { background: transparent !important; }
+.nowline.between { position: absolute; left: 0; right: 0; top: -11px; z-index: 3; pointer-events: none; }
+.nowline.before { margin: 0 0 6px; }
+.nowline.after { margin: 6px 0 2px; }
+html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-pill { box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+:root[data-theme="dark"] .nowline-pill { background: #FFFFFF; color: #55738A; }
+:root[data-theme="dark"] .nowline-bar { background: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .nowline-pill { background: #FFFFFF; color: #55738A; } :root:not([data-theme]) .nowline-bar { background: #FFFFFF; } }

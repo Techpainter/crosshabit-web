@@ -635,17 +635,22 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                 {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK, allTasks.filter(t => t.dueTime != null))}
                 {blockActions(b, tr('with_time'))}
                 {open && (
+                  <>
+                  {/* 20 dec (versie 26, Techpainter): de nu-lijn zonder eigen vlak: boven of onder het kader als hij voor de eerste of na de laatste
+                      habit valt, anders precies op de grens tussen twee habits (hij neemt geen ruimte in) */}
+                  {nowAt === 0 && timedEntries.length > 0 && <NowLine minute={nowMin} place="before" />}
                   <div role="group" class="daybox" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
                     {timedEntries.map((e, i) => (
-                      <div key={e.key} data-flip={e.key}>
-                        {i === nowAt && <NowLine minute={nowMin} tint={e.tint ?? null} />}
+                      <div key={e.key} data-flip={e.key} style={{ position: 'relative' }}>
+                        {i === nowAt && i > 0 && <NowLine minute={nowMin} place="between" />}
                         {i > 0 && i !== nowAt && <div style={{ margin: '0 12px', height: 1, background: 'var(--line)' }} />}
                         {e.el}
                       </div>
                     ))}
-                    {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} tint={timedEntries[timedEntries.length - 1].tint ?? null} />}
                     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `var(--bw) solid ${alphaHex(p.acc, 0.4)}`, pointerEvents: 'none' }} />
                   </div>
+                  {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} place="after" />}
+                  </>
                 )}
               </div>
             </div>
@@ -807,13 +812,12 @@ function AgendaAllDay({ item }: { item: AgItem }) {
 }
 
 /** 19 dec (wens van Techpainter): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
-/** 20 dec (versie 26, Techpainter): de nu-lijn krijgt de kleur van de habit eronder (de laatste: die erboven), zodat er geen witte balk tussen zit. */
-function NowLine({ minute, tint = null }: { minute: number; tint?: string | null }) {
+/** 20 dec (versie 26, Techpainter): de nu-lijn: alleen de pil "Nu 13:00" en de lijn, zonder vlak erachter. */
+function NowLine({ minute, place }: { minute: number; place: 'before' | 'between' | 'after' }) {
   const hm = String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
   const label = tr('now_0', hm)
   return (
-    <div class="nowline" role="separator" aria-label={label} data-testid="nu-lijn"
-      style={tint != null ? { background: `linear-gradient(90deg, var(--sheen-hi), transparent 70%), linear-gradient(90deg, color-mix(in srgb, ${tint} calc(var(--card-a, 1) * var(--color-a, .85) * 45%), transparent) 0%, color-mix(in srgb, ${tint} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent) 32%)` } : undefined}>
+    <div class={'nowline ' + place} role="separator" aria-label={label} data-testid="nu-lijn">
       <span class="nowline-pill" aria-hidden="true">{label}</span><span class="nowline-bar" aria-hidden="true" />
     </div>
   )
