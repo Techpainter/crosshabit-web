@@ -44,7 +44,7 @@ export function MonthScreen() {
   const q = query.trim()
   // 5.6: alle habits in je planning staan in Maand (ook zonder afvinking); 5.6.1: verwijderde apart onderaan in "Archief"
   const purging = MonthPurging.value
-  // 19 dec (Jobs wens): onder Alles ook Actief en Gepauzeerd (dezelfde keuze als in Habits)
+  // 19 dec (wens): onder Alles ook Actief en Gepauzeerd (dezelfde keuze als in Habits)
   const status = Ui.habitStatus()
   const all = db.sortMonth(db.month(first, filter, MonthKeep.value)).filter(r => !purging.includes(r.habitId))
     .filter(r => { if (status === '') return true; const h = r.archived ? null : db.habit(r.habitId); return h != null && db.statusPass(h, status) })

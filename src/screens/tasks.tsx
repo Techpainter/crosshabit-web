@@ -30,7 +30,7 @@ export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row,
   const edit = Ui.taskEdit
   const move = (t: Task, to: number) => { db.moveTask(t.id, to); Ui.commit() }
   const loose = tasks.filter(t => t.dueTime == null)
-  // 19 dec (Jobs wens): to-do's met een tijd staan tussen de geplande habits; hier alleen die zonder tijd (en een to-do die je bewerkt)
+  // 19 dec (wens): to-do's met een tijd staan tussen de geplande habits; hier alleen die zonder tijd (en een to-do die je bewerkt)
   const shown = tasks.filter(t => t.dueTime == null || edit === t.id)
   const dayAll = all.filter(t => t.dueTime == null); const dayDone = dayAll.filter(t => t.done).length
   return (
@@ -132,7 +132,7 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
           </button>
         )} />
       {error != null && <div role="alert" style={{ color: 'var(--remove)', fontSize: 13, lineHeight: '18px', padding: '2px 0 0 4px' }}>{error}</div>}
-      {/* 19 dec (Jobs wens): Tijd, Dag en Deadline op één regel; past het niet, dan wordt de hele regel kleiner */}
+      {/* 19 dec (wens): Tijd, Dag en Deadline op één regel; past het niet, dan wordt de hele regel kleiner */}
       <div ref={when} class="row taskedit-when" style={{ paddingTop: 6 }} data-testid="taak-wanneer">
         <TimeField label={tr('time')} value={time} clearable onPick={v => { setTime(v); showBtns() }} />
         {(task == null || task.active) && (
@@ -142,7 +142,7 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
               onClick={e => pickDate(day, k => { if (k < now) Ui.fb = tr('task_day_past'); else { setDay(k); showBtns() } }, e.currentTarget as Element)}>{Days.label(day, now, lang)}</button>
           </div>
         )}
-        {/* 19 dec (Jobs wens): deadline naast Tijd en Dag */}
+        {/* 19 dec (wens): deadline naast Tijd en Dag */}
         <div class="row">
           <span style={{ fontSize: 14, paddingRight: 6 }}>{tr('task_deadline')}</span>
           <button type="button" class="timefield" data-testid="taak-deadline" aria-label={tr('task_deadline') + ' ' + (deadline != null ? Days.spoken(deadline, lang) : tr('none')) + tr('choose_date_2')}
@@ -159,7 +159,7 @@ function TaskEditor({ task, date }: { task: Task | null; date: string }) {
   )
 }
 
-/** 19 dec (Jobs wens): deadline klein links van het afvinkrondje; voorbij en nog niet af = rood. */
+/** 19 dec (wens): deadline klein links van het afvinkrondje; voorbij en nog niet af = rood. */
 export function TaskDeadline({ task }: { task: Task }) {
   if (task.deadline == null) return null
   const now = today(); const lang = AppStore.db.lang; const late = !task.done && task.deadline < now
@@ -169,7 +169,7 @@ export function TaskDeadline({ task }: { task: Task }) {
     <svg class="flag" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 21V4M6 4h10l-2 4 2 4H6" /></svg>{Days.short(task.deadline, now, lang)}</span>
 }
 
-/** 19 dec (Jobs wens): klokje met plus bij een to-do zonder tijd; een tijd kiezen zet hem tussen de geplande habits. */
+/** 19 dec (wens): klokje met plus bij een to-do zonder tijd; een tijd kiezen zet hem tussen de geplande habits. */
 export function TaskClock({ task }: { task: Task }) {
   return (
     <button type="button" class="iconbtn" aria-label={tr('add_time') + ': ' + task.text} data-testid="taak-klok"

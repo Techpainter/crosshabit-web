@@ -26,7 +26,7 @@ export function deleteWithUndo(id: string): void {
 }
 
 /**
- * 19 dec (Jobs specificatie): agendaknop op de habitkaart. Plus (groen): het schema gaat aan op de gekozen dagen (geen dagen = elke dag);
+ * 19 dec (specificatie): agendaknop op de habitkaart. Plus (groen): het schema gaat aan op de gekozen dagen (geen dagen = elke dag);
  * staat Once klaar (blauw), dan komt hij ook eenmalig vandaag erbij. Min (rood): het schema gaat uit, de dagen blijven onthouden; een
  * eenmalige toevoeging gaat eraf en Once staat weer klaar. Na elke actie een melding met "Ongedaan" (minstens 4 s).
  */
@@ -46,7 +46,7 @@ export function PlanToggle({ h }: { h: Habit }) {
       if (undo) { AppStore.dbRaw.schedRestore(h.id, before); OncePick.set(h.id, now, pickBefore); Ui.commit() }
     })
   }
-  // 19 dec (Jobs wens): agenda met + (groen) of − (rood); uitleg als tooltip bij hover of lang indrukken
+  // 19 dec (wens): agenda met + (groen) of − (rood); uitleg als tooltip bij hover of lang indrukken
   const [tip, setTip] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const long = useRef(false)
   const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }

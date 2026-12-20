@@ -1,5 +1,5 @@
 /*
- * 19 dec (Jobs specificatie): Once gekozen maar nog niet toegevoegd (blauw). Geldt alleen voor de dag waarop je hem koos en staat los van
+ * 19 dec (specificatie): Once gekozen maar nog niet toegevoegd (blauw). Geldt alleen voor de dag waarop je hem koos en staat los van
  * het vaste schema; daarom niet in de app-gegevens of de export, maar apart in deze browser.
  */
 import { signal } from '@preact/signals'

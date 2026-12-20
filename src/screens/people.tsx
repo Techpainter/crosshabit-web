@@ -168,7 +168,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   const db = AppStore.db; const name = person.name(db.lang); const about = person.about(db.lang); const emoji = person.emoji()
   const [picking, setPicking] = useState(false)
   const habits = person.habitIds.map(id => db.habit(id)).filter((h): h is Habit => h != null)
-  // 19 dec (Jobs wens): de schakelaar Leef als staat aan tot je hem zelf uitzet, ook als je via Mezelf even je eigen dag bekijkt
+  // 19 dec (wens): de schakelaar Leef als staat aan tot je hem zelf uitzet, ook als je via Mezelf even je eigen dag bekijkt
   const trying = db.livePerson()?.id === person.id
   // H (11 dec): eigen achtergrondfoto (alleen eigen personen); pas bij Bevestigen opgeslagen. null = ongewijzigd, blob null = verwijderen
   // 14 dec (D5): vier achtergronden met eigen uitsnede, als concept tot Bevestigen
@@ -271,7 +271,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
  */
 
 /**
- * 19 dec (Jobs wens): bovenin de icoonkiezer van een persoon met een avatar: wissel tussen Avatar en Icoon. Wat je het laatst kiest, staat
+ * 19 dec (wens): bovenin de icoonkiezer van een persoon met een avatar: wissel tussen Avatar en Icoon. Wat je het laatst kiest, staat
  * op de kaart; het andere blijft bewaard.
  */
 function AvatarIconSwitch({ person, onDone }: { person: Person; onDone: () => void }) {

@@ -123,7 +123,7 @@ export function InspoScreen() {
     <div data-testid="habits-scherm">
       {/* 14 dec (D3): geen losse invoer "Nieuwe habit" meer; zoeken en toevoegen gaan via één veld met een dropdown */}
       <InspoToolbar query={query} setQuery={setQuery} onNewFolder={() => setAddingFolder(true)} />
-      {/* 19 dec (Jobs wens): bij sortering Handmatig een korte uitleg over slepen, tot je een keer gesleept hebt */}
+      {/* 19 dec (wens): bij sortering Handmatig een korte uitleg over slepen, tot je een keer gesleept hebt */}
       {q === '' && db.settings.sort === 'manual' && !DeviceHints.seen('drag-habits') && <Muted text={tr('manual_sort_drag_hint')} size={11} style={{ paddingLeft: 4, paddingBottom: 8 }} />}
       {addingFolder && <NewFolderRow onDone={id => { setAddingFolder(false); if (id) setJustAdded(id) }} />}
       {sections}
@@ -190,7 +190,7 @@ function NewFolderRow({ onDone }: { onDone: (id: string | null) => void }) {
  */
 function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove, description, color, fixed, onToggle, paused = false, onPause }: {
   title: string; count: number; expanded: boolean; highlighted: boolean; handle?: DragHandle; onKeyMove?: (dir: -1 | 1) => void; description: string; color: string | null; fixed: boolean; onToggle: () => void
-  /** 19 dec (Jobs wens): map pauzeren met een pauze- of afspeelknop rechts; gepauzeerd = alles grijs. */
+  /** 19 dec (wens): map pauzeren met een pauze- of afspeelknop rechts; gepauzeerd = alles grijs. */
   paused?: boolean; onPause?: () => void }) {
   const p = usePal()
   const base = pastel(color, p) ?? p.surface
@@ -204,7 +204,7 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   return (
     <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class={'folderhead' + (paused ? ' paused' : '')} data-testid="map-kop" onClick={onToggle}
       style={{ ...(handle?.style as object), background: bg, border, padding: highlighted ? '1px 10px 1px 7px' : '2px 11px 2px 8px' }}>
-      {/* 19 dec (Jobs wens): geen grijpstipjes; de hele kop is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen */}
+      {/* 19 dec (wens): geen grijpstipjes; de hele kop is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen */}
       {handle != null && onKeyMove != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); onKeyMove(-1) }}>{tr('move_up') + ': ' + title}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); onKeyMove(1) }}>{tr('move_down') + ': ' + title}</button>

@@ -529,7 +529,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
     return <FoldHeader day title={title} icon={icon} badge={`${n}/${all}`} badgeDesc={tr('0_of_1_done', n, all)} open={open} handle={h} onToggle={onToggle} />
   }
 
-  // 19 dec (Jobs wens): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
+  // 19 dec (wens): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
   const nowMin = useMinute()
   const timedSlot = parts.timed.some(s => !!s.habit.icon)          // 5.6.2: één besluit voor de hele groep
   const minOf = (t: string | null | undefined) => t != null && /^\d\d:\d\d$/.test(t) ? parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10) : 0
@@ -546,7 +546,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
     if (t.dueTime == null || Ui.taskEdit === t.id) continue
     timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} onToggled={d => taskToggled(t, d)} /> })
   }
-  // 19 dec (Jobs wens): afspraken uit je agenda (alleen lezen) op hun tijd; hele dagen als smalle regel boven het klokje
+  // 19 dec (wens): afspraken uit je agenda (alleen lezen) op hun tijd; hele dagen als smalle regel boven het klokje
   const agenda = live ? [] : AgendaStore.itemsOn(date)
   const allDay = agenda.filter(a => a.allDay)
   for (const a of agenda) if (!a.allDay) timedEntries.push({ key: 'ag:' + a.key, min: minOf(a.start), el: <AgendaRow item={a} /> })
@@ -752,7 +752,7 @@ function alphaHex(hex: string, a: number): string {
 
 /* ---------------- één habitregel ---------------- */
 
-/** 19 dec (Jobs wens): to-do met een tijd tussen de geplande habits: kleinere tekst, chip To-do, tijd tikbaar; naam tikken = bewerken. */
+/** 19 dec (wens): to-do met een tijd tussen de geplande habits: kleinere tekst, chip To-do, tijd tikbaar; naam tikken = bewerken. */
 function TimedTask({ task, date, onToggled }: { task: Task; date: string; onToggled: (nowDone: boolean) => void }) {
   const now = today()
   const time = (
@@ -773,7 +773,7 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
   )
 }
 
-/** 19 dec (Jobs wens): afspraak uit je agenda tussen de geplande habits: alleen lezen (geen rondje, niet te slepen, telt niet mee). Tik = tijd en plaats. */
+/** 19 dec (wens): afspraak uit je agenda tussen de geplande habits: alleen lezen (geen rondje, niet te slepen, telt niet mee). Tik = tijd en plaats. */
 function AgendaRow({ item }: { item: AgItem }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   const range = item.end !== '' ? `${item.start} – ${item.end}` : item.start
@@ -793,7 +793,7 @@ function AgendaRow({ item }: { item: AgItem }) {
     </button>
   )
 }
-/** 19 dec (Jobs wens): hele-dag-afspraak als smalle regel boven het klokje van Gepland. */
+/** 19 dec (wens): hele-dag-afspraak als smalle regel boven het klokje van Gepland. */
 function AgendaAllDay({ item }: { item: AgItem }) {
   return (
     <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
@@ -806,7 +806,7 @@ function AgendaAllDay({ item }: { item: AgItem }) {
   )
 }
 
-/** 19 dec (Jobs wens): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
+/** 19 dec (wens): lijn op de plek van het huidige tijdstip in Gepland, met links een pil "Nu 13:00". */
 function NowLine({ minute }: { minute: number }) {
   const hm = String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
   const label = tr('now_0', hm)
@@ -860,7 +860,7 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
       fill={folderFill(db, h)}
       state={current ? tr('due_now') : null} onToggle={() => AppStore.dbRaw.toggleCheck(h.id, date, time)} onToggled={onToggled} middle={middle} />
   )
-  // 19 dec (Jobs wens): naar links vegen haalt de habit alleen uit deze dag (niet uit Habits); met Ongedaan maken. Niet bij Leef als of een dag in het verleden.
+  // 19 dec (wens): naar links vegen haalt de habit alleen uit deze dag (niet uit Habits); met Ongedaan maken. Niet bij Leef als of een dag in het verleden.
   if (readOnly || date < today()) return card
   const remove = () => {
     const before = AppStore.dbRaw.setInToday(h.id, false, date); if (!before) return

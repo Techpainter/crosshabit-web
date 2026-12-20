@@ -66,7 +66,7 @@ git push origin gh-pages
 - Alle schakelaars zijn 44 bij 26 en grijsblauw (de accentkleur #7895AC), ook bij Leef als.
 - In het Nederlands heet de knop ook "Reset app", net als in het Engels.
 
-## Wensen van Job (19 december 2026, nog niet op Android)
+## Wensenlijst (19 december 2026, nog niet op Android)
 
 - Tab Maand heet Voortgang (Progress). Kopjes Gepland en Ongepland zijn een klokje en een gestippelde cirkel; de naam blijft voor de schermlezer.
 - Zoekvelden in Habits en Inspiratie over de hele breedte ("Zoek of voeg een habit toe…", "Zoek of voeg een persoon toe…"); de uitleg over plakken staat klein bovenaan de zoeklijst.

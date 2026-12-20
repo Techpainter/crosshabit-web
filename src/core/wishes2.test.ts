@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { Db } from './model'
 import { parsePersonImport, planImport } from './habitimport'
 
-/** Wensen van Job, ronde 2 (19 dec). */
-describe('wensen van Job, ronde 2', () => {
+/** Wensenlijst, ronde 2 (19 dec). */
+describe('wensenlijst, ronde 2', () => {
   it('plakken bij een bestaande persoon zet habits met een tijd op hun plek; zonder tijd achteraan', () => {
     const d = Db.seeded('en'); const p = d.persons.find(x => x.key === 'kant')!
     const t = (id: string) => d.habit(id)!.times[0] ?? null

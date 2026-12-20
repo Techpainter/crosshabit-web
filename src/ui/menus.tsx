@@ -290,7 +290,7 @@ function MultiFilterPopup({ anchor, withStatus, fit, maxW, onDismiss }: { anchor
   const f = Ui.habitFilter()
   const searchable = true; const q = query.trim().toLowerCase()   // 14 dec (8.7): het zoekveld staat er altijd
   const hit = (label: string) => !searchable || q === '' || label.toLowerCase().includes(q)
-  const cats = db.categories.filter(() => false)                 // 19 dec (Jobs wens): geen categorieën meer, alleen mappen
+  const cats = db.categories.filter(() => false)                 // 19 dec (wens): geen categorieën meer, alleen mappen
   const folders = db.folders.filter(x => hit(x.name(db.lang)))
   const status = withStatus ? Ui.habitStatus() : ''
   const none = f.cats.length === 0 && f.folders.length === 0 && status === ''

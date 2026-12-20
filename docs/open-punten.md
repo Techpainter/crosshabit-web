@@ -15,9 +15,9 @@ Android 5.10 (staat in `main` van `Techpainter/crosshabit`) bevat deze onderdele
 - Instellingen in groepen met koppen, back-up herinnering na exporteren;
 - Leef vandaag als: schakelaar op de persoonskaart, balk met avatar, Mezelf en wisselknop in Dag, tijdelijke vinkjes, verloopt na middernacht.
 
-## Wensen van Job (web, 19 december 2026)
+## Wensenlijst (web, 19 december 2026)
 
-Zie `CLAUDE.md`, kopje "Wensen van Job". Voor Android van belang: de nieuwe exportvelden `folders[].paused`, `tasks[].deadline` en `persons[].iconFirst`; categorieën verdwijnen uit de bediening (pauze per map); Leef als blijft aan tot je hem uitzet; agenda live meelezen met toestemming in plaats van een bestand.
+Zie `CLAUDE.md`, kopje "Wensenlijst". Voor Android van belang: de nieuwe exportvelden `folders[].paused`, `tasks[].deadline` en `persons[].iconFirst`; categorieën verdwijnen uit de bediening (pauze per map); Leef als blijft aan tot je hem uitzet; agenda live meelezen met toestemming in plaats van een bestand.
 
 - Ronde 2 (19 dec), ook voor Android: tikbare dagknoppen en Once op de habitkaart, + en − zetten het schema aan en uit; dagen tikbaar bij personen en Leef als alleen op die dagen; plakken bij een bestaande persoon op tijd; herstellen haalt eigen habits bij bekende personen weg; zoeken hoogstens 3 resultaten.
 

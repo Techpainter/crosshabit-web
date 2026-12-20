@@ -42,7 +42,7 @@ export function initials(name: string): string {
 
 /** Eén avatar voor overal (kaart en balk): eigen foto, anders de aangeleverde avatar, anders het icoon, anders de initialen; altijd binnen de cirkel. */
 export function PersonAvatar({ person, lang, size }: { person: Person; lang: string; size: number }) {
-  // 19 dec (Jobs wens): heb je het laatst een icoon gekozen, dan staat het icoon er in plaats van de avatar.
+  // 19 dec (wens): heb je het laatst een icoon gekozen, dan staat het icoon er in plaats van de avatar.
   // AppStore.db lezen: anders slaat de signals-optimalisatie dit onderdeel over bij ongewijzigde props
   void AppStore.db
   const emoji = person.emoji(); const url = person.iconFirst && emoji !== '' ? null : personAvatar(person, lang)
