@@ -1472,3 +1472,4 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 .tdiv { height: 0; margin: 0 12px; border-top: 1px solid rgb(40 30 15 / .14); border-bottom: 1px solid rgb(255 255 255 / .55); position: relative; z-index: 1; }
 :root[data-theme="dark"] .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); } }
+.sgroup-body .lang-row { background: transparent !important; }
