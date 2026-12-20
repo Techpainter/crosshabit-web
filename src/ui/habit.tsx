@@ -168,16 +168,17 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       </>}
       {/* 20 dec (versie 26, Techpainter): een tik op het icoon opent meteen de icoonkiezer */}
       {/* 20 dec (versie 26): vegen mag ook vanaf het icoon; de tijd staat klein onderin het icoonvak */}
-      <button type="button" class={'rowicon' + (times.length > 0 ? ' withtime' : '')} aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon"
+      <button type="button" class="rowicon" aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon"
         onClick={e => { e.stopPropagation(); setPickIcon(true) }}>
         <span class="ri-emoji">{h.icon ? Emoji.show(h.icon, '') : <SmileyPlus size={20} />}</span>
-        {times.length > 0 && <span class="ri-time" data-testid="habit-tijd">{times[0]}{times.length > 1 && <span class="ri-more">{'+' + (times.length - 1)}</span>}</span>}
       </button>
       {pickIcon && <EmojiSheet clearable={h.icon != null && h.icon !== ''} onDismiss={() => setPickIcon(false)}
         onPick={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit(); setPickIcon(false) }} />}
       {/* 20 dec (versie 26): alleen de naam en het v-tje klappen de habit open of dicht; de agendaschakelaar nooit */}
       <div class="hc-name" onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <span class="hc-title">{name}</span>
+        {/* 20 dec (versie 26, Techpainter): onder de naam klein en grijs de tijd, met "+4" als er meer tijden zijn */}
+        {times.length > 0 && <span class="hc-when" data-testid="habit-tijd">{times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span>}
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
       </div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
