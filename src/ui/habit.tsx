@@ -154,7 +154,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const stop = (e: Event) => e.stopPropagation()
   const rowHandle = grip.handle
   const content = (
-    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '') + (times.length > 0 ? ' timed' : '') + (h.goal != null && h.goal.trim() !== '' ? ' hasgoal' : '')}
       style={{ background: habitBg(h), '--rowbg': habitFlat(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}
 >
       {grip.onKey != null && <>

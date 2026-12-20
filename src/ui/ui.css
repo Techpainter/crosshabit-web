@@ -1288,4 +1288,16 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hcard > .hc-chev { height: 40px; }
 .hcard > .hc-agenda { margin-top: 0; }
 .hcard .hc-goal { font-size: 12px !important; line-height: 16px !important; padding-right: 92px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.hcard .hc-inner > .hc-goal:first-child { margin-top: -7px; }
+/* 20 dec (versie 26, Techpainter): compacter open: de eerste rij is zo hoog als het icoonvak; doel en dagknoppen direct onder de naam.
+   De tijd staat los van die rij: dicht onder de schakelaar, open op dezelfde hoogte als de eerste regel van het doel */
+.hcard { padding-bottom: 8px !important; transition: padding-bottom 300ms cubic-bezier(.45, 0, .2, 1); }
+.hcard.timed:not(.open) { padding-bottom: 18px !important; }
+.hcard > .hc-agenda { position: relative; height: 40px; justify-content: center !important; }
+.hcard .hc-agenda .planswitch.sw { height: 40px; }
+.hcard .hc-agtime { position: absolute; left: -8px; right: -8px; top: 37px; text-align: center; margin: 0; transition: top 300ms cubic-bezier(.45, 0, .2, 1); }
+.hcard.open.hasgoal .hc-agtime { top: 42px; }
+.hcard .hc-inner { padding: 1px 0 2px !important; }
+.hcard .hc-goal + .hc-foot { margin-top: 6px !important; }
+.hcard .hc-inner > .hc-foot:first-child { margin-top: 4px !important; }
+@media (prefers-reduced-motion: reduce) { .hcard, .hcard .hc-agtime { transition: none; } }
+.hcard.open:not(.hasgoal) .hc-agtime { top: 34px; }
