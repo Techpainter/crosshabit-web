@@ -1341,3 +1341,6 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hcard > .rowicon { background: rgb(40 30 15 / .07) !important; box-shadow: inset 0 1px 3px rgb(40 30 15 / .24), inset 0 0 0 1px rgb(40 30 15 / .05) !important; }
 :root[data-theme="dark"] .hcard > .rowicon { background: rgb(0 0 0 / .22) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .04) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard > .rowicon { background: rgb(0 0 0 / .22) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .04) !important; } }
+/* 20 dec (versie 26): icoonvak iets kleiner (44 in plaats van 52), zodat een lange naam meer ruimte heeft */
+.hcard { grid-template-columns: 44px minmax(0, 1fr) 24px 52px !important; }
+.hcard > .rowicon { width: 44px !important; min-width: 44px !important; height: 44px; border-radius: 12px; font-size: 25px !important; }
