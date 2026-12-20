@@ -9,7 +9,7 @@ import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
-import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
+import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport, reducedMotion } from '../ui'
 import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
@@ -83,8 +83,15 @@ export function openEditHabit(id: string, onClose?: () => void, planOnSave = fal
   Ui.overlay = render
 }
 
-export function EditHabitLayer({ id, onClose, planOnSave = false }: { id: string; onClose: () => void; planOnSave?: boolean }) {
+export function EditHabitLayer({ id, onClose: closeNow, planOnSave = false }: { id: string; onClose: () => void; planOnSave?: boolean }) {
   const db = AppStore.db; const h = db.habit(id)
+  // 20 dec (versie 26, Techpainter): sluiten gaat op dezelfde manier terug als het opkwam (venster zakt weg en vervaagt, achtergrond licht op)
+  const [closing, setClosing] = useState(false)
+  const onClose = () => {
+    if (closing) return
+    if (reducedMotion()) { closeNow(); return }
+    setClosing(true); setTimeout(closeNow, 260)
+  }
   useBackHandler(true, onClose); useEscape(onClose)
   const root = useRef<HTMLDivElement>(null)
   // de gedeelde laag (.overlay) heeft een effen achtergrond; deze laag is een donker scherm over de app
@@ -101,7 +108,7 @@ export function EditHabitLayer({ id, onClose, planOnSave = false }: { id: string
   useEffect(() => { if (h == null) onClose() }, [h == null])
   if (h == null) return null
   return (
-    <div ref={root} data-testid="bewerken-laag"
+    <div ref={root} data-testid="bewerken-laag" class={'editlayer' + (closing ? ' closing' : '')}
       style={{ position: 'absolute', left: 0, right: 0, top: vv.top, height: vv.height, background: 'var(--edit-scrim)', display: 'flex', justifyContent: 'center',
         alignItems: vv.ime ? 'flex-start' : 'center', boxSizing: 'border-box',
         padding: 'calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left))' }}

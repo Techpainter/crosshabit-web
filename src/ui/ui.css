@@ -1523,3 +1523,11 @@ html.has-bg .frame::before { height: 170px !important;
   :root:not([data-theme]) .wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .10), inset 0 -1px 0 rgb(0 0 0 / .3) !important; } }
 /* Once in hetzelfde bakje */
 .wk.once:not(.wk-ghost) { border: 0 !important; outline: 2px solid transparent; box-shadow: 0 0 0 2px rgb(40 30 15 / .12), inset 0 1px 0 rgb(255 255 255 / .65), 0 0 0 2px rgb(40 30 15 / .12) !important; }
+/* 20 dec (versie 26, Techpainter): Habit bewerken gaat terug zoals het kwam: het venster zakt en vervaagt, de donkere achtergrond trekt weg */
+.editlayer { animation: editscrim-in 340ms ease both; }
+.editlayer.closing { animation: editscrim-out 260ms ease both; }
+.editlayer.closing .editpop { animation: editpop-out 260ms cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes editpop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px) scale(.94); } }
+@keyframes editscrim-in { from { background-color: transparent; } }
+@keyframes editscrim-out { to { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .editlayer, .editlayer.closing, .editlayer.closing .editpop { animation: none; } }
