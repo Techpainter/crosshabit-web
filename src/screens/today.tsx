@@ -109,7 +109,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
       )}
       <OvIn key={trying ? 'p:' + trying.id : 'eigen'} on={!OvSwitch.seen(trying?.id ?? null)}>
       <TodayList parts={open} full={parts} done={doneSlots} doneTasks={doneTasks} openTasks={openTasks} allTasks={dayTasks} date={date} canCheck={!future}
-        toggled={toggled} taskToggled={(t, d) => { DoneMove.moved(date + '|task:' + t.id, d); Ui.commit() }} showTasks={date >= now && trying == null} readOnly={trying != null} />
+        toggled={toggled} taskToggled={(t, d) => { DoneMove.moved(date + '|task:' + t.id, d); Ui.commit() }} showTasks={date >= now} readOnly={trying != null} />
       </OvIn>
       {/* 5.5: de uitleg staat er alleen tijdens de eerste 5 keer dat de app wordt geopend */}
       {AppStore.introThisOpening && <Muted text={tr('day_hint_short')} size={11} class="onbg" style={{ paddingTop: 6 }} />}
@@ -477,9 +477,9 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
   const tasks = openTasks                  // 5.8: de open to-do's van de gekozen dag (met tijd eerst); afgeronde staan in Gedaan
   // briefing 11: Gedaan staat er altijd, ook leeg
-  // 19 dec (versie 25): Leef als toont alleen de dag van de persoon: geen eigen afspraken en To-do's (die staan bij Mezelf)
+  // 19 dec (versie 25): Leef als toont de dag van de persoon zonder je eigen afspraken; 20 dec (versie 26, Techpainter): je eigen To-do's blijven wel zichtbaar
   const live = readOnly
-  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 || (!live && (openTasks.some(t => t.dueTime != null) || AgendaStore.itemsOn(date).length > 0)) : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
+  const visible = db.settings.blocks.filter(b => b === 'timed' ? parts.timed.length > 0 || openTasks.some(t => t.dueTime != null) || (!live && AgendaStore.itemsOn(date).length > 0) : b === 'untimed' ? parts.untimed.length > 0 : b === 'done' ? true : showTasks)
   const rect = (m: Map<string, HTMLElement>, k: string) => m.get(k)?.getBoundingClientRect() ?? null
   const half = 6, rowGap = 3
 
@@ -543,7 +543,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
     ) }
   })
   // to-do's met een tijd: tussen de habits op hun tijd, met de chip To-do; de volgorde wijzig je alleen met de tijd
-  for (const t of live ? [] : openTasks) {
+  for (const t of openTasks) {
     if (t.dueTime == null || Ui.taskEdit === t.id) continue
     timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} onToggled={d => taskToggled(t, d)} /> })
   }
@@ -714,11 +714,10 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
 /** 19 dec (versie 25): onder Leef als één kleine regel met wat er vandaag bij Mezelf staat; een tik brengt je naar Mezelf. */
 function MyselfLine({ date }: { date: string }) {
-  const db = AppStore.db
   const appts = AgendaStore.itemsOn(date).length
-  const todos = db.tasksOn(date).filter(t => !t.completions.includes(date)).length
-  if (appts === 0 && todos === 0) return null
-  const parts = [appts > 0 ? tr(appts === 1 ? 'myself_appt_1' : 'myself_appts_0', appts) : null, todos > 0 ? tr(todos === 1 ? 'myself_todo_1' : 'myself_todos_0', todos) : null].filter(Boolean)
+  // 20 dec (versie 26): je To-do's staan nu gewoon in de lijst; deze regel noemt alleen nog je afspraken
+  if (appts === 0) return null
+  const parts = [tr(appts === 1 ? 'myself_appt_1' : 'myself_appts_0', appts)]
   const text = tr('myself_line_0', parts.join(tr('and_join')))
   return (
     <button type="button" class="myself-line" data-testid="mezelf-regel" onClick={() => TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride() })}>
