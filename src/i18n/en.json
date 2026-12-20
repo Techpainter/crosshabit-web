@@ -1203,6 +1203,5 @@
  "sg_sum_notifications": "Pause, calendar and import",
  "sg_sum_bg": "Transparency and photo",
  "sg_sum_data": "Export, share and clean up",
- "sg_sum_reset": "Default content or start over",
- "goal_none": "No goal yet"
+ "sg_sum_reset": "Default content or start over"
 }

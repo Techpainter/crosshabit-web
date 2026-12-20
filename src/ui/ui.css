@@ -1261,6 +1261,7 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hcard { row-gap: 0; }
 .hcard .hc-inner { padding: 2px 0 4px !important; }
 .hcard .hc-goal { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
-.hcard .hc-goal-empty { display: block; padding: 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 18px; font-style: italic; color: var(--muted); cursor: pointer; text-align: left; }
 .hcard .hc-goal + .hc-foot { margin-top: 8px !important; }
-.hcard .hc-drawer { margin-left: -3px; padding-left: 3px; }
+.hcard .hc-drawer { margin-left: -6px; padding-left: 2px; }
+/* naam, doel en dagknoppen iets meer naar links; het icoon blijft staan */
+.hcard .hc-name { margin-left: -4px; }

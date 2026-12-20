@@ -142,13 +142,14 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     const el = drawer.current; if (!el || was.current === open) return
     was.current = open
     const inner = el.firstElementChild as HTMLElement | null; if (!inner) return
-    if (reducedMotion() || typeof el.animate !== 'function') { el.style.height = open ? 'auto' : '0px'; return }
+    if (reducedMotion() || typeof el.animate !== 'function') { el.style.height = open ? 'auto' : '0px'; el.style.overflow = open ? 'visible' : 'hidden'; return }
     const from = el.getBoundingClientRect().height; const to = open ? inner.getBoundingClientRect().height : 0
-    el.style.height = to + 'px'
+    el.style.height = to + 'px'; el.style.overflow = 'hidden'
     // 20 dec (versie 26): hetzelfde rustige uitklappen als in Voortgang (340 ms open, 300 ms dicht, de inhoud vervaagt mee)
     const a = el.animate([{ height: from + 'px', opacity: open ? 0 : 1 }, { height: to + 'px', opacity: open ? 1 : 0 }],
       { duration: open ? 340 : 300, easing: 'cubic-bezier(.45, 0, .2, 1)' })
-    a.onfinish = () => { if (open) el.style.height = 'auto' }
+    // open: niets meer afknippen, zodat de randen van de dagenbalk heel blijven
+    a.onfinish = () => { if (open) { el.style.height = 'auto'; el.style.overflow = 'visible' } }
   }, [open])
   const stop = (e: Event) => e.stopPropagation()
   const rowHandle = grip.handle
@@ -172,13 +173,11 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <div class="hc-agenda">{trailing}</div>
-      <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px' }} aria-hidden={!open}>
+      <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px', overflow: open ? 'visible' : 'hidden' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
           {/* 19 dec (versie 25, Rik): rechtsonder een klein potlood: Habit bewerken (naast vegen naar rechts) */}
-          {/* 20 dec (versie 26): het doel klapt mee open, direct onder de naam; zonder doel een korte grijze regel die naar Habit bewerken gaat */}
-          {h.goal != null && h.goal.trim() !== ''
-            ? <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>
-            : <button type="button" class="hc-goal hc-goal-empty" data-testid="habit-doel-leeg" tabIndex={open ? 0 : -1} onClick={e => { e.stopPropagation(); onEdit() }}>{tr('goal_none')}</button>}
+          {/* 20 dec (versie 26): het doel klapt mee open, direct onder de naam; zonder doel staan de dagknoppen en het potlood er meteen */}
+          {h.goal != null && h.goal.trim() !== '' && <div class="hc-goal" data-testid="habit-doel">{h.goal}</div>}
           {<div class="hc-foot"><WeekButtons h={h} />
             <button type="button" class="hc-edit" aria-label={tr('edit') + ': ' + name} data-testid="habit-bewerk" onClick={e => { e.stopPropagation(); onEdit() }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h3.8L18.6 9.2a2.2 2.2 0 0 0-3.1-3.1L5.2 16.4z" /><path d="M14 7.6l3.1 3.1" /></svg>
