@@ -1301,3 +1301,39 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hcard .hc-inner > .hc-foot:first-child { margin-top: 4px !important; }
 @media (prefers-reduced-motion: reduce) { .hcard, .hcard .hc-agtime { transition: none; } }
 .hcard.open:not(.hasgoal) .hc-agtime { top: 34px; }
+
+/* 20 dec (versie 26, Techpainter): opbouw zoals de schets: groot icoonvak links, vette naam (twee regels), v-tje en schakelaar;
+   open: doel over de volle breedte met rechts klokje en tijd, daaronder de dagenbalk, Once en het potlood */
+.hcard { grid-template-columns: 52px minmax(0, 1fr) 24px 52px !important; column-gap: 10px !important; align-items: center !important; padding: 10px 10px 10px 10px !important; }
+.hcard.timed:not(.open) { padding-bottom: 10px !important; }
+.hcard > .rowicon { align-self: center; width: 52px !important; min-width: 52px !important; height: 52px; margin: 0; border-radius: 14px; font-size: 30px !important;
+  background: #FFF6E6; box-shadow: inset 0 1px 3px rgb(60 45 25 / .22), inset 0 0 0 1px rgb(60 45 25 / .06); }
+:root[data-theme="dark"] .hcard > .rowicon { background: rgb(0 0 0 / .24); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard > .rowicon { background: rgb(0 0 0 / .24); } }
+.hcard > .hc-name { min-height: 52px; margin-left: 0 !important; }
+.hcard .hc-title { font-size: 16.5px; line-height: 21px; font-weight: 700; }
+.hcard > .hc-chev { height: 52px; align-self: center; }
+.hcard > .hc-agenda { height: 52px; }
+.hcard .hc-agenda .planswitch.sw { height: 52px; width: 52px; }
+.hcard .hc-agtime { top: 42px; transition: opacity 200ms ease; }
+.hcard.open .hc-agtime, .hcard.open.hasgoal .hc-agtime { opacity: 0; top: 42px; }
+.hcard > .hc-drawer { grid-column: 1 / 5 !important; margin-left: 0 !important; padding-left: 0 !important; }
+.hcard .hc-inner { padding: 8px 0 0 !important; }
+.hc-goalrow { display: flex; align-items: flex-start; gap: 12px; }
+.hcard .hc-goal { flex: 1 1 auto; min-width: 0; padding-right: 0 !important; font-size: 14px !important; line-height: 19px !important; color: var(--ink) !important; opacity: .82; }
+.hc-clock { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hc-clock svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hc-goalrow:not(:has(.hc-goal)) .hc-clock { margin-top: 0; }
+.hcard .hc-goalrow + .hc-foot { margin-top: 10px !important; }
+.hcard .hc-inner > .hc-foot:first-child { margin-top: 2px !important; }
+.hcard .hc-foot { gap: 10px; }
+.hcard .hc-foot .wkbtns { margin-top: 0; flex: 1 1 auto; gap: 10px; }
+.hcard .hc-foot .wkseg { flex: 1 1 auto; display: flex; }
+.hcard .hc-foot .wkseg .wk { flex: 1 1 0; width: auto; min-width: 0; height: 34px; font-size: 13.5px; }
+.hcard .hc-foot .wkseg .wk:first-child { border-radius: 10px 0 0 10px; }
+.hcard .hc-foot .wkseg .wk:last-child { border-radius: 0 10px 10px 0; }
+.hcard .hc-foot .wk.once { height: 34px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; margin-left: 0; }
+.hcard .hc-edit { margin: 0 -4px 0 0; }
+.hc-foot .hc-clock { margin-top: 0; }
+.hcard .hc-agtime { top: 40px !important; }
+.hcard.open .hc-agtime { opacity: 0; }
