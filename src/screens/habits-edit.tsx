@@ -44,25 +44,15 @@ export function PlanToggle({ h }: { h: Habit }) {
       if (undo) { AppStore.dbRaw.schedRestore(h.id, before); OncePick.set(h.id, now, pickBefore); Ui.commit() }
     })
   }
-  // 19 dec (wens van Techpainter): agenda met + (groen) of − (rood); uitleg als tooltip bij hover of lang indrukken
-  const [tip, setTip] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const long = useRef(false)
-  const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }
-  useEffect(() => clear, [])
   // 20 dec (versie 26, Techpainter): een schakelaar in plaats van het rondje met plus of min. Aan (groen) = gepland en in Dag; uit = grijs.
   // De tik blijft bij de schakelaar: de habit klapt er niet van open.
   return (
     <button type="button" role="switch" aria-checked={on} class={'planswitch sw' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
-      onClick={e => { e.stopPropagation(); if (long.current) { long.current = false; return } setTip(false); tap() }}
-      onContextMenu={e => e.preventDefault()}
-      onMouseEnter={() => { clear(); timer.current = setTimeout(() => setTip(true), 450) }} onMouseLeave={() => { clear(); setTip(false) }}
-      onPointerDown={e => { e.stopPropagation(); if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = setTimeout(() => { long.current = true; setTip(true) }, 500) }}
-      onPointerUp={e => { if (e.pointerType === 'mouse') return; clear(); if (long.current) timer.current = setTimeout(() => setTip(false), 1500) }}
-      onPointerCancel={() => { clear(); setTip(false) }}>
+      // 20 dec (versie 26, Techpainter): geen uitlegballon meer bij de schakelaar; de melding onderin zegt wat er gebeurde
+      onClick={e => { e.stopPropagation(); tap() }} onContextMenu={e => e.preventDefault()} onPointerDown={e => e.stopPropagation()}>
       <span class="sw-track" aria-hidden="true">
         <span class="sw-knob" />
       </span>
-      {tip && <span class="plantip" aria-hidden="true">{label}</span>}
     </button>
   )
 }
