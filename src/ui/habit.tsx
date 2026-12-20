@@ -171,7 +171,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
       <button type="button" class={'rowicon' + (times.length > 0 ? ' withtime' : '')} aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon"
         onClick={e => { e.stopPropagation(); setPickIcon(true) }}>
         <span class="ri-emoji">{h.icon ? Emoji.show(h.icon, '') : <SmileyPlus size={20} />}</span>
-        {times.length > 0 && <span class="ri-time" data-testid="habit-tijd">{times[0]}{times.length > 1 ? '+' : ''}</span>}
+        {times.length > 0 && <span class="ri-time" data-testid="habit-tijd">{times[0]}{times.length > 1 && <span class="ri-more">{'+' + (times.length - 1)}</span>}</span>}
       </button>
       {pickIcon && <EmojiSheet clearable={h.icon != null && h.icon !== ''} onDismiss={() => setPickIcon(false)}
         onPick={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit(); setPickIcon(false) }} />}

@@ -1411,3 +1411,5 @@ html.has-bg .datepillbox .datepill, html.has-bg .datepillbox .dayarrow { -webkit
 .wk-ghost { visibility: hidden; pointer-events: none; }
 /* personen: licht randje bovenin in plaats van een lijn */
 .pcard { box-shadow: var(--glass), var(--habit-shadow); }
+.hcard > .rowicon .ri-time { left: -2px; right: -2px; white-space: nowrap; }
+.hcard > .rowicon .ri-more { font-size: 8.5px; margin-left: 1px; color: var(--chip-text); opacity: 1; }
