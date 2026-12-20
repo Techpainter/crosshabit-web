@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { MONTH_SORTS } from '../core/model'
 import type { MonthRow } from '../core/model'
+import { freshHex } from '../core/colors'
 import { tr, trn } from '../core/i18n'
 import { addMonthsKey, dayLetters, daysInMonth, firstOfMonth, keyOf, parseKey, today as todayKey, weekday } from '../core/dates'
 import { I18n } from '../core/i18n'
@@ -124,7 +125,7 @@ export function MonthScreen() {
   const lead = (weekday(first) - firstDay + 7) % 7
   const heads = weekHeads(db.lang, dayLetters(db.lang), firstDay)
   const folderOf = (r: MonthRow) => { const h = r.archived ? null : db.habit(r.habitId); const f = h ? db.folder(h.folderId) : undefined
-    return { fill: f?.color ? '#' + f.color.replace('#', '') : null, name: f ? f.name(db.lang) : null } }
+    return { fill: f?.color ? '#' + freshHex(f.color) : null, name: f ? f.name(db.lang) : null } }
   // briefing 10: afgevinkte geplande dagen ÷ geplande dagen tot en met vandaag (ook eenmalige, zonder overgeslagen dagen)
   const percentOf = (r: MonthRow) => {
     const plan = [...plannedOf(r)].filter(d => d <= upto)

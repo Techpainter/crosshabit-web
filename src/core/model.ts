@@ -61,9 +61,11 @@ export const DONE_ORDER_DAYS = 62
 /** Sleutel van een afgevinkte habit in de volgorde van Gedaan. */
 export function doneKeyHabit(habitId: string, time: string | null): string { return `h:${habitId}|${time ?? ''}` }
 export const BLOCKS = ['timed', 'untimed', 'tasks', 'done']     // 5.8: 'done' = Gedaan, standaard onderaan
-/** 4.3/5.6: pastelkleuren voor mappen (hex, zonder #), 19 tinten in regenboogvolgorde. */
-export const PASTELS = ['F8D0C8', 'FADCC6', 'EBD8C8', 'F3E3C3', 'F7EBB5', 'E3E7CC', 'E6F0B8', 'DCEBC5', 'D3ECD9', 'C6E5DA',
-  'C9ECE6', 'CFE4F4', 'CDD6F4', 'D8D2F4', 'DCD8E6', 'E0D6F2', 'F2D9EC', 'F6D6DC', 'E4E1DC']
+/** 4.3/5.6: pastelkleuren voor mappen (hex, zonder #), 19 tinten in regenboogvolgorde. 20 dec (versie 26): frisser (oude tinten: zie FRESH in colors.ts). */
+export const PASTELS = ['FFCBC0', 'FFD9B8', 'ECDDCF', 'F8E6BC', 'FFF0A8', 'DCEBC4', 'E4F7A8', 'D6F2BC', 'C6F2D5', 'B9EDDC',
+  'BDF2EA', 'C4E4FF', 'C9D4FF', 'D9CEFF', 'DAD6EE', 'E6D3FF', 'FAD2F0', 'FFD3DF', 'E6E3DE']
+/** 20 dec (versie 26): de oude tinten blijven geldig (opgeslagen mappen en Android-exports); ze worden frisser getoond. */
+export const OLD_PASTELS = ['F6D6DC', 'F8D0C8', 'FADCC6', 'F3E3C3', 'F7EBB5', 'E6F0B8', 'E3E7CC', 'D3ECD9', 'C9ECE6', 'CFE4F4', 'CDD6F4', 'D8D2F4', 'E0D6F2', 'F2D9EC', 'E4E1DC', 'EBD8C8', 'DCEBC5', 'C6E5DA', 'DCD8E6']
 export const TASK_MAX = 100
 export const NEW_FOLDER = 'folder:new'
 /** E (11 dec): gecombineerd filter in Habits en Maand. Binnen categorieën OF, binnen mappen OF, ertussen EN. Leeg = alles. */
@@ -1443,7 +1445,7 @@ export class Db {
   setFolderColor(id: string, color: string | null): void {
     const f = this.folder(id); if (!f || f.system) return
     const c = color?.toUpperCase() ?? null
-    f.color = c != null && PASTELS.includes(c) ? c : null
+    f.color = c != null && (PASTELS.includes(c) || OLD_PASTELS.includes(c)) ? c : null
   }
   /** Kleur van een habit = kleur van zijn map. */
   habitColor(h: Habit): string | null { return this.folder(h.folderId)?.color ?? null }

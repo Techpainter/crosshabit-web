@@ -41,12 +41,12 @@ export function habitFlat(h: Habit, p: Pal = usePal()): string {
 }
 /**
  * 20 dec (versie 26, Techpainter): achtergrond van een gekleurde habit. De kleur volgt de schuif "Gekleurde habits" (--color-a) en
- * op een foto ook "Kaarten en balkjes" (--card-a). Links loopt hij zacht uit; daarover een licht diagonaal verloop: licht linksboven,
- * donkerder rechtsonder (--sheen-hi / --sheen-lo per thema).
+ * op een foto ook "Kaarten en balkjes" (--card-a). Links loopt hij zacht uit; daarover een licht verloop van boven (licht)
+ * naar onder (iets donkerder) (--sheen-hi / --sheen-lo per thema).
  */
 export function colorBg(c: string): string {
   const a = (k: number) => `color-mix(in srgb, ${c} calc(var(--card-a, 1) * var(--color-a, .85) * ${k}%), transparent)`
-  return `linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), linear-gradient(90deg, ${a(45)} 0%, ${a(100)} 32%)`
+  return `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), linear-gradient(90deg, ${a(45)} 0%, ${a(100)} 32%)`
 }
 
 const ALPHA_KEY = 'crosshabit-kleur-alpha'

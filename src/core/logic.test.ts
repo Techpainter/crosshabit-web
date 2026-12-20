@@ -720,9 +720,8 @@ describe('4.3–4.9', () => {
   })
   test('pastels_negentien_duidelijkVerschillend_ookInDonker_leesbaar', () => {
     expect(PASTELS.length).toBe(19); expect(new Set(PASTELS).size).toBe(19)
-    for (const x of ['F6D6DC', 'F8D0C8', 'FADCC6', 'F3E3C3', 'F7EBB5', 'E6F0B8', 'E3E7CC', 'D3ECD9', 'C9ECE6', 'CFE4F4', 'CDD6F4', 'D8D2F4', 'E0D6F2', 'F2D9EC', 'E4E1DC', 'EBD8C8', 'DCEBC5', 'C6E5DA', 'DCD8E6']) expect(PASTELS).toContain(x)
-    expect(PASTELS).toEqual(['F8D0C8', 'FADCC6', 'EBD8C8', 'F3E3C3', 'F7EBB5', 'E3E7CC', 'E6F0B8', 'DCEBC5', 'D3ECD9', 'C6E5DA',
-      'C9ECE6', 'CFE4F4', 'CDD6F4', 'D8D2F4', 'DCD8E6', 'E0D6F2', 'F2D9EC', 'F6D6DC', 'E4E1DC'])
+    for (const x of ['FFD3DF', 'FFCBC0', 'FFD9B8', 'F8E6BC', 'FFF0A8', 'E4F7A8', 'DCEBC4', 'C6F2D5', 'BDF2EA', 'C4E4FF', 'C9D4FF', 'D9CEFF', 'E6D3FF', 'FAD2F0', 'E6E3DE', 'ECDDCF', 'D6F2BC', 'B9EDDC', 'DAD6EE']) expect(PASTELS).toContain(x)
+    expect(PASTELS).toEqual(['FFCBC0', 'FFD9B8', 'ECDDCF', 'F8E6BC', 'FFF0A8', 'DCEBC4', 'E4F7A8', 'D6F2BC', 'C6F2D5', 'B9EDDC', 'BDF2EA', 'C4E4FF', 'C9D4FF', 'D9CEFF', 'DAD6EE', 'E6D3FF', 'FAD2F0', 'FFD3DF', 'E6E3DE'])
     const dist = (a: string, b: string) => { const x = parseHex(a)!, y = parseHex(b)!; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) }
     for (const pal of [LightPal, DarkPal]) {
       const cs = PASTELS.map(p => pastel(p, pal)!)

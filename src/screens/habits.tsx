@@ -197,7 +197,7 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
   // 20 dec (versie 26, Techpainter): een gekleurde mapbalk volgt de schuif "Gekleurde habits", met hetzelfde verloop als de habits
   const col = pastel(color, p)
-  const bg = highlighted ? alpha(p.acc, .22) : fixed ? alpha(base, .5) : col != null ? `linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent)` : base
+  const bg = highlighted ? alpha(p.acc, .22) : fixed ? alpha(base, .5) : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent)` : base
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
   const border = fixed && !highlighted ? 'var(--bw) solid transparent' : highlighted ? '2px solid var(--acc)' : 'var(--bw) solid var(--line)'
   // 4.9.1: bij "Ongesorteerd" zijn pijltje en mapicoon half doorzichtig; naam, aantal en habits niet

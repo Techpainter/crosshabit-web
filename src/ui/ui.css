@@ -1163,9 +1163,9 @@ html.has-bg .foldheader + * { margin-left: auto; }
 :root[data-theme="dark"] { --sheen-hi: rgb(255 255 255 / .16); --sheen-lo: rgb(0 0 0 / .34); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .16); --sheen-lo: rgb(0 0 0 / .34); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); } }
 /* Voortgang: kopbalk in de mapkleur met hetzelfde verloop; in donker de volle (donkere) mapkleur in plaats van 30 % */
-.mcard-head { background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
-:root[data-theme="dark"] .mcard-head { background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mcard-head { background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); } }
+.mcard-head { background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
+:root[data-theme="dark"] .mcard-head { background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mcard-head { background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); } }
 /* zachte schaduw alleen langs de onderrand van habits, overal in de app */
 .hcard, .habitrow, .mcard, .daybox, .dcard.box { box-shadow: var(--habit-shadow); }
 .daybox .dcard { box-shadow: none; }
@@ -1223,8 +1223,8 @@ html.has-bg .done-empty, html.has-bg .suggest-hint { text-shadow: 0 0 2px var(--
   color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sgroup-fold > svg { display: none; }
 .sgroup-ic { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--chip-text);
-  background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), var(--chip-bg); }
-[data-testid="groep-herstellen"] .sgroup-ic { color: var(--remove); background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--remove) 14%, transparent); }
+  background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), var(--chip-bg); }
+[data-testid="groep-herstellen"] .sgroup-ic { color: var(--remove); background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--remove) 14%, transparent); }
 .sgroup-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .sgroup-name { font-size: 15.5px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .sgroup-sum { font-size: 12.5px; line-height: 17px; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1344,3 +1344,10 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 /* 20 dec (versie 26): icoonvak iets kleiner (44 in plaats van 52), zodat een lange naam meer ruimte heeft */
 .hcard { grid-template-columns: 44px minmax(0, 1fr) 24px 52px !important; }
 .hcard > .rowicon { width: 44px !important; min-width: 44px !important; height: 44px; border-radius: 12px; font-size: 25px !important; }
+
+/* 20 dec (versie 26, Techpainter): verloop van boven (licht) naar onder (iets donkerder), iets duidelijker onderaan */
+:root { --sheen-hi: rgb(255 255 255 / .24) !important; --sheen-lo: rgb(60 40 20 / .13) !important; --edit-scrim: rgb(30 22 12 / .30); }
+:root[data-theme="dark"] { --sheen-hi: rgb(255 255 255 / .08) !important; --sheen-lo: rgb(0 0 0 / .30) !important; --edit-scrim: rgb(0 0 0 / .50); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .08) !important; --sheen-lo: rgb(0 0 0 / .30) !important; --edit-scrim: rgb(0 0 0 / .50); } }
+button.rowicon { padding: 0; border: 0; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

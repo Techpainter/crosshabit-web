@@ -133,6 +133,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   // 19 dec (Rik): rechts één tijd, met "+2" als er meer zijn; de open kaart toont alleen het doel en de dagknoppen (tijden in Habit bewerken)
   const times = [...h.times].sort()
   const [open, setOpen] = useState(DaysOpen.all.value)
+  const [pickIcon, setPickIcon] = useState(false)
   const stamp = DaysOpen.stamp.value
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setOpen(DaysOpen.all.value) }, [stamp])
@@ -166,7 +167,11 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
       </>}
-      <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>
+      {/* 20 dec (versie 26, Techpainter): een tik op het icoon opent meteen de icoonkiezer */}
+      <button type="button" class="rowicon" aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon" onPointerDown={stop}
+        onClick={e => { e.stopPropagation(); setPickIcon(true) }}>{h.icon ? Emoji.show(h.icon, '') : <SmileyPlus size={24} />}</button>
+      {pickIcon && <EmojiSheet clearable={h.icon != null && h.icon !== ''} onDismiss={() => setPickIcon(false)}
+        onPick={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit(); setPickIcon(false) }} />}
       {/* 20 dec (versie 26): alleen de naam en het v-tje klappen de habit open of dicht; de agendaschakelaar nooit */}
       <div class="hc-name" onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <span class="hc-title">{name}</span>

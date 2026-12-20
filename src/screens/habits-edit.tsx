@@ -112,12 +112,12 @@ export function EditHabitLayer({ id, onClose, planOnSave = false }: { id: string
   if (h == null) return null
   return (
     <div ref={root} data-testid="bewerken-laag"
-      style={{ position: 'absolute', left: 0, right: 0, top: vv.top, height: vv.height, background: 'transparent', display: 'flex', justifyContent: 'center',
+      style={{ position: 'absolute', left: 0, right: 0, top: vv.top, height: vv.height, background: 'var(--edit-scrim)', display: 'flex', justifyContent: 'center',
         alignItems: vv.ime ? 'flex-start' : 'center', boxSizing: 'border-box',
         padding: 'calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left))' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       {/* 5.5: geen titel "Habit bewerken" meer (meer ruimte); de schermlezer hoort hem nog wel */}
-      {/* 20 dec (versie 26, Techpainter): het venster komt naar voren met een schaduw; geen donkere laag erachter */}
+      {/* 20 dec (versie 26, Techpainter): het venster komt naar voren met een schaduw; de achtergrond wordt iets donkerder */}
       <div role="dialog" aria-modal="true" aria-label={tr('edit_habit')} class="editpop"
         style={{ width: '100%', maxWidth: 520, maxHeight: '100%', borderRadius: 16, background: 'var(--bg)', padding: 16, display: 'flex', flexDirection: 'column', minHeight: 0, boxSizing: 'border-box' }}>
         <style>{'.edit-habit-form > div:first-child { padding-top: 8px; margin-top: -8px; }'}</style>

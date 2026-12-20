@@ -9,7 +9,7 @@ import { HM_RE, KEY_RE, validHm } from './dates'
 import { LANGS } from './i18n'
 import { STD_FOLDERS, stdHabit, stdPerson } from './content'
 import { DONE_ORDER_DAYS,
-  ALL_DAYS, Archived, Category, Check, Db, DayFonts, Folder, Habit, Line, MONTH_SORTS, NEW_FOLDER, PASTELS, Person, SORTS, TASK_MAX, Task,
+  ALL_DAYS, Archived, Category, Check, Db, DayFonts, Folder, Habit, Line, MONTH_SORTS, NEW_FOLDER, OLD_PASTELS, PASTELS, Person, SORTS, TASK_MAX, Task,
   createdFromId, newId, normTimes,
 } from './model'
 import { Runtime, Shown } from './planner'
@@ -154,7 +154,7 @@ export const Json = {
       if (d.folder(id) == null) {
         const k = str(f, 'key'); const col = str(f, 'color')?.toUpperCase() ?? null
         const nf = new Folder(id, str(f, 'name'), optBoolean(f, 'expanded', true), k != null && STD_FOLDERS.some(sf => sf.key === k) ? k : null,
-          col != null && PASTELS.includes(col) ? col : null)
+          col != null && (PASTELS.includes(col) || OLD_PASTELS.includes(col)) ? col : null)
         d.folders.push(nf)
       }
       const ff = d.folder(id); if (ff) ff.paused = optBoolean(f, 'paused')      // 19 dec: pauze per map

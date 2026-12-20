@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { ALL, DayFonts, TodayParts, doneKeyHabit } from '../core/model'
 import type { Db, Habit, Slot, Task } from '../core/model'
+import { freshHex } from '../core/colors'
 import { tr, trn } from '../core/i18n'
 import { today, Days } from '../core/dates'
 import { Planner } from '../core/planner'
@@ -825,7 +826,7 @@ function NowLine({ minute, place }: { minute: number; place: 'before' | 'between
 
 /** 13 dec (6): accentkleur van de map van [h] ("#RRGGBB"), of null (geen map of een map zonder kleur). */
 export function folderFill(db: Db, h: Habit): string | null {
-  const c = db.folder(h.folderId)?.color; return c ? '#' + c.replace('#', '') : null
+  const c = db.folder(h.folderId)?.color; return c ? '#' + freshHex(c) : null
 }
 
 function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, readOnly = false }: { slot: Slot; screenDate: string; canCheck: boolean; framed: boolean; iconSlot: boolean; onToggled: (nowDone: boolean) => void; readOnly?: boolean }) {

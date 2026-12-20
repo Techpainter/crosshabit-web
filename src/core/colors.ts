@@ -75,8 +75,12 @@ export function contrastRatio(a: string, b: string): number { return ratio(parse
  * Pastelkleur (PASTELS) als achtergrond. In donker: dezelfde tint, maar donkerder en voller, zodat de kleuren van elkaar
  * te onderscheiden zijn én de lichte tekst leesbaar blijft (minstens 4,6 : 1). Geeft "#RRGGBB" of null (geen kleur).
  */
+/** 20 dec (versie 26, Techpainter): de oude, wat doffe maptinten worden bij het tonen de nieuwe, frissere tint. De opgeslagen kleur blijft gelijk. */
+export const FRESH: Record<string, string> = {'F6D6DC': 'FFD3DF', 'F8D0C8': 'FFCBC0', 'FADCC6': 'FFD9B8', 'F3E3C3': 'F8E6BC', 'F7EBB5': 'FFF0A8', 'E6F0B8': 'E4F7A8', 'E3E7CC': 'DCEBC4', 'D3ECD9': 'C6F2D5', 'C9ECE6': 'BDF2EA', 'CFE4F4': 'C4E4FF', 'CDD6F4': 'C9D4FF', 'D8D2F4': 'D9CEFF', 'E0D6F2': 'E6D3FF', 'F2D9EC': 'FAD2F0', 'E4E1DC': 'E6E3DE', 'EBD8C8': 'ECDDCF', 'DCEBC5': 'D6F2BC', 'C6E5DA': 'B9EDDC', 'DCD8E6': 'DAD6EE'}
+/** De tint die getoond wordt: een oude tint wordt zijn frissere opvolger. */
+export function freshHex(hex: string): string { const k = hex.replace('#', '').toUpperCase(); return FRESH[k] ?? k }
 export function pastel(hex: string | null | undefined, p: Pal): string | null {
-  const c = parseHex(hex); if (!c) return null
+  const c = parseHex(hex == null ? hex : freshHex(hex)); if (!c) return null
   if (!p.dark) return toHex(c)
   const [r, g, b] = c
   const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
@@ -84,7 +88,7 @@ export function pastel(hex: string | null | undefined, p: Pal): string | null {
   let h = d === 0 ? 0 : max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4)
   if (h < 0) h += 360
   // 20 dec (versie 26): in donker voller dan eerst, maar niet fel (was 0,24 + 0,62 × s, hoogstens 0,72); de contrastlus houdt de tekst leesbaar
-  const sat = Math.min(0.2 + 0.45 * s, 0.52)
+  const sat = Math.min(0.16 + 0.38 * s, 0.48)
   const ink = parseHex(p.ink)!
   let lt = 0.36; let out = hsl(h, sat, lt)
   while (lt > 0.18 && ratio(out, ink) < 4.6) { lt -= 0.01; out = hsl(h, sat, lt) }
@@ -92,12 +96,12 @@ export function pastel(hex: string | null | undefined, p: Pal): string | null {
 }
 /** Namen van de pasteltinten (voor de schermlezer). */
 export function pastelName(hex: string): string {
-  switch (hex) {
-    case 'F6D6DC': return tr('pink'); case 'F8D0C8': return tr('coral'); case 'FADCC6': return tr('peach'); case 'F3E3C3': return tr('sand')
-    case 'F7EBB5': return tr('yellow'); case 'E6F0B8': return tr('lime'); case 'E3E7CC': return tr('sage'); case 'D3ECD9': return tr('mint')
-    case 'C9ECE6': return tr('aqua'); case 'CFE4F4': return tr('blue'); case 'CDD6F4': return tr('cornflower'); case 'D8D2F4': return tr('lavender')
-    case 'E0D6F2': return tr('lilac'); case 'F2D9EC': return tr('orchid'); case 'E4E1DC': return tr('stone')
-    case 'EBD8C8': return tr('latte'); case 'DCEBC5': return tr('pistachio'); case 'C6E5DA': return tr('seafoam'); case 'DCD8E6': return tr('lilac_grey')
+  switch (freshHex(hex)) {
+    case 'FFD3DF': return tr('pink'); case 'FFCBC0': return tr('coral'); case 'FFD9B8': return tr('peach'); case 'F8E6BC': return tr('sand')
+    case 'FFF0A8': return tr('yellow'); case 'E4F7A8': return tr('lime'); case 'DCEBC4': return tr('sage'); case 'C6F2D5': return tr('mint')
+    case 'BDF2EA': return tr('aqua'); case 'C4E4FF': return tr('blue'); case 'C9D4FF': return tr('cornflower'); case 'D9CEFF': return tr('lavender')
+    case 'E6D3FF': return tr('lilac'); case 'FAD2F0': return tr('orchid'); case 'E6E3DE': return tr('stone')
+    case 'ECDDCF': return tr('latte'); case 'D6F2BC': return tr('pistachio'); case 'B9EDDC': return tr('seafoam'); case 'DAD6EE': return tr('lilac_grey')
     default: return hex
   }
 }

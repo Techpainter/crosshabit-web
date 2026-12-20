@@ -9,7 +9,7 @@ import { AppStore, Ui } from '../state'
 import { ALL, SORTS, PASTELS } from '../core/model'
 import { LANGS, pickableLangs, tr } from '../core/i18n'
 import { sortLabel } from '../core/labels'
-import { pastelName } from '../core/colors'
+import { pastelName, freshHex } from '../core/colors'
 import { CHECK, CHEVRON_DOWN, FILTER, FOLDER, SEARCH_ICON, SORT } from './icons'
 import { Muted, Portal, SvgPaths } from './basics'
 import { pastel, usePal } from './theme'
@@ -403,8 +403,8 @@ export function PastelPicker({ value, onChange }: { value: string | null; onChan
         <MenuPopup anchor={ref.current} up={fitFor(ref.current, 260).up} onDismiss={() => setOpen(false)} style={{ maxWidth: 300 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 10px', maxWidth: 280 }}>
             {[null, ...PASTELS].map(hex => (
-              <button key={String(hex)} type="button" class="iconbtn" aria-label={hex ? pastelName(hex) : tr('no_colour')} aria-pressed={hex === value}
-                onClick={() => { onChange(hex); setOpen(false) }}><Dot hex={hex} size={34} selected={hex === value} /></button>
+              <button key={String(hex)} type="button" class="iconbtn" aria-label={hex ? pastelName(hex) : tr('no_colour')} aria-pressed={hex === (value == null ? null : freshHex(value))}
+                onClick={() => { onChange(hex); setOpen(false) }}><Dot hex={hex} size={34} selected={hex === (value == null ? null : freshHex(value))} /></button>
             ))}
           </div>
         </MenuPopup>
