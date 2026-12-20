@@ -1351,3 +1351,9 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .08) !important; --sheen-lo: rgb(0 0 0 / .30) !important; --edit-scrim: rgb(0 0 0 / .50); } }
 button.rowicon { padding: 0; border: 0; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
 button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* 20 dec (versie 26, Techpainter): glasachtige rand: een lichte kant boven, een donkere kant onder en een fijne lichte binnenrand */
+:root { --glass: inset 0 1.5px 0 rgb(255 255 255 / .70), inset 0 -1.5px 0 rgb(60 40 20 / .10), inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 10px 14px -10px rgb(255 255 255 / .45); }
+:root[data-theme="dark"] { --glass: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 -1.5px 0 rgb(0 0 0 / .40), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 10px 14px -10px rgb(255 255 255 / .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --glass: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 -1.5px 0 rgb(0 0 0 / .40), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 10px 14px -10px rgb(255 255 255 / .08); } }
+.hcard, .habitrow, .mcard, .daybox, .dcard.box, .folderhead { box-shadow: var(--glass), var(--habit-shadow) !important; }
+.daybox .dcard { box-shadow: none !important; }
