@@ -38,8 +38,9 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
   const label = Days.label(sel, now, lang)
   // B6/U5 (11 dec): vaste minimale breedte voor Gisteren, Vandaag, Morgen en "zo 13 dec", zodat het pijltje rechts niet verspringt
   const pillMin = useMemo(() => {
-    const keys = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(d => addDaysKey(now, d))
-    return Math.ceil(Math.max(...keys.map(k => textWidth(Days.label(k, now, lang), 20, 700)))) + 28
+    // 20 dec (versie 26, Techpainter): smaller: breed genoeg voor Gisteren, Vandaag en Morgen (de pijltjes zitten nu in de knop)
+    const keys = [-1, 0, 1].map(d => addDaysKey(now, d))
+    return Math.ceil(Math.max(...keys.map(k => textWidth(Days.label(k, now, lang), 20, 700)))) + 10
   }, [now, lang])
   useLayoutEffect(() => {
     const measure = () => {
