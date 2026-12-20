@@ -152,7 +152,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     a.onfinish = () => { if (open) { el.style.height = 'auto'; el.style.overflow = 'visible' } }
   }, [open])
   const stop = (e: Event) => e.stopPropagation()
-  // 20 dec (versie 26): open staat de tijd met een klokje naast het doel; zonder doel naast de dagenbalk (geen lege regel)
+  // 20 dec (versie 26): open staat de tijd met een klokje altijd in de onderste rij, naast de dagenbalk: met en zonder doel op dezelfde plek
   const hasGoal = h.goal != null && h.goal.trim() !== ''
   const clock = times.length > 0 ? <span class="hc-clock" data-testid="habit-tijd-open">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" /><path d="M12 7.4V12l3 2" /></svg>
@@ -183,8 +183,8 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
           {/* 19 dec (versie 25, Rik): rechtsonder een klein potlood: Habit bewerken (naast vegen naar rechts) */}
           {/* 20 dec (versie 26): het doel klapt mee open, direct onder de naam; zonder doel staan de dagknoppen en het potlood er meteen */}
           {/* 20 dec (versie 26, Techpainter): onder icoon en naam het doel over de volle breedte, rechts ernaast de tijd met een klokje */}
-          {hasGoal && <div class="hc-goalrow"><div class="hc-goal" data-testid="habit-doel">{h.goal}</div>{clock}</div>}
-          {<div class="hc-foot"><WeekButtons h={h} />{!hasGoal && clock}
+          {hasGoal && <div class="hc-goalrow"><div class="hc-goal" data-testid="habit-doel">{h.goal}</div></div>}
+          {<div class="hc-foot"><WeekButtons h={h} />{clock}
             <button type="button" class="hc-edit" aria-label={tr('edit') + ': ' + name} data-testid="habit-bewerk" onClick={e => { e.stopPropagation(); onEdit() }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h3.8L18.6 9.2a2.2 2.2 0 0 0-3.1-3.1L5.2 16.4z" /><path d="M14 7.6l3.1 3.1" /></svg>
             </button></div>}
