@@ -5,6 +5,7 @@
  * Op het web bestaan geen meldingen: daarom het agendabestand en alleen "Geluid bij afvinken".
  */
 import { useRef, useState } from 'preact/hooks'
+import { signal } from '@preact/signals'
 import { Expand } from './month-card'
 import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
@@ -30,14 +31,14 @@ export function SettingsScreen() {
     <>
       {/* U3 (11 dec): geen zichtbare dubbele titel (het tandwiel staat al aan); de kop blijft voor de schermlezer */}
       <h1 class="sr">{tr('settings')}</h1>
-      <Group title={tr('settings_group_language')} testId="groep-taal">
+      <Group title={tr('settings_group_language')} summary={langName(AppStore.db.lang)} testId="groep-taal">
         <SCard>
           <LanguageDropdown row current={AppStore.db.lang} onPick={l => { AppStore.db.setLang(l); Ui.commit() }} />
         </SCard>
         {/* 19 dec (wens van Techpainter): geen categorieën meer; pauzeren gaat per map in Habits */}
       </Group>
-      <Group title={tr('settings_group_appearance')} testId="groep-weergave"><AppearanceCard /></Group>
-      <Group title={tr('settings_group_day')} testId="groep-dag">
+      <Group title={tr('settings_group_appearance')} summary={tr(AppStore.db.settings.theme === 'light' ? 'light' : AppStore.db.settings.theme === 'dark' ? 'dark' : 'auto')} testId="groep-weergave"><AppearanceCard /></Group>
+      <Group title={tr('settings_group_day')} summary={tr('sg_sum_day')} testId="groep-dag">
         {/* U4 (11 dec): Dag is één kaart; Dagplanning, Lettertype en Geluid staan erin zonder scheiding */}
         <div class="scard scard-merged">
           <DayPlannerCard />
@@ -47,19 +48,19 @@ export function SettingsScreen() {
           <SCard title={tr('day_help_title')} testId="dag-uitleg"><p class="scard-text" style={{ margin: 0 }}>{tr('tap_a_header_to_fold_or')}</p></SCard>
         </div>
       </Group>
-      <Group title={tr('settings_group_notifications')} testId="groep-meldingen" fold>
+      <Group title={tr('settings_group_notifications')} summary={tr('sg_sum_notifications')} testId="groep-meldingen">
         <PauseCard />
         <CalendarCard />
         <AgendaImportCard />
       </Group>
       {/* 14 dec (6.1): Transparantie & achtergrond staat onder Meldingen, zonder voorbeeld */}
-      <Group title={tr('bg_card_title')} testId="groep-achtergrond"><TransparencyCard /></Group>
-      <Group title={tr('settings_group_data')} testId="groep-gegevens" fold>
+      <Group title={tr('bg_card_title')} summary={tr('sg_sum_bg')} testId="groep-achtergrond"><TransparencyCard /></Group>
+      <Group title={tr('settings_group_data')} summary={tr('sg_sum_data')} testId="groep-gegevens">
         <DataCard />
         <PersonsCard />
         <CleanupCard />
       </Group>
-      <Group title={tr('settings_group_reset')} testId="groep-herstellen" fold>
+      <Group title={tr('settings_group_reset')} summary={tr('sg_sum_reset')} testId="groep-herstellen">
         <DefaultContentCard />
         <StartOverCard />
       </Group>
@@ -69,16 +70,33 @@ export function SettingsScreen() {
 }
 
 /** 19 dec (versie 25): groepen die je zelden gebruikt ([fold]: Meldingen, Gegevensbeheer, Herstellen) zijn inklapbaar en staan standaard dicht. */
-function Group({ title, danger = false, testId, fold = false, children }: { title: string; danger?: boolean; testId: string; fold?: boolean; children?: ComponentChildren }) {
-  const [open, setOpen] = useState(!fold)
+/** 20 dec (versie 26, Techpainter): welke groep open staat; er staat er hoogstens één open, zo blijft Instellingen kort. */
+const OpenGroup = signal<string | null>(null)
+const GROUP_ICONS: Record<string, string[]> = {
+  'groep-taal': ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3.5 12h17', 'M12 3c2.6 2.8 2.6 15.2 0 18', 'M12 3c-2.6 2.8-2.6 15.2 0 18'],
+  'groep-weergave': ['M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z'],
+  'groep-dag': ['M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5V8a2.5 2.5 0 0 1 2.5-2.5z', 'M4 10.2h16', 'M8.5 3.5v4M15.5 3.5v4'],
+  'groep-meldingen': ['M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.6 2H4.6z', 'M10 20.5a2 2 0 0 0 4 0'],
+  'groep-achtergrond': ['M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5z', 'M9 8.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z', 'M4.5 17l4.6-4.4 3 3 2.6-2.6 4.6 4.4'],
+  'groep-gegevens': ['M12 3.6c3.9 0 7 1.2 7 2.6s-3.1 2.6-7 2.6-7-1.2-7-2.6 3.1-2.6 7-2.6z', 'M5 6.2v11.6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6.2', 'M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6'],
+  'groep-herstellen': ['M4.6 12a7.4 7.4 0 1 0 2.2-5.2', 'M4.6 4.4v3.8h3.8'],
+}
+/**
+ * 20 dec (versie 26, Techpainter): elke groep is een kaart met icoon, titel en een korte regel over wat erin zit, en het v-tje van de
+ * habitkaart. Alle groepen zijn inklapbaar; er staat er één tegelijk open. De kaarten in een groep staan zonder eigen vlak onder elkaar.
+ */
+function Group({ title, summary, danger = false, testId, children }: { title: string; summary?: string; danger?: boolean; testId: string; fold?: boolean; children?: ComponentChildren }) {
+  const open = OpenGroup.value === testId
   return (
-    <section class={'sgroup' + (danger ? ' danger' : '') + (fold ? ' foldable' : '')} data-testid={testId} aria-label={title}>
-      {fold
-        ? <h2 class="sgroup-title"><button type="button" class="sgroup-fold" aria-expanded={open} data-testid={testId + '-kop'} onClick={() => setOpen(o => !o)}>
-            <span>{title}</span><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }}><path d="M6 9l6 6 6-6" /></svg>
-          </button></h2>
-        : <h2 class="sgroup-title">{title}</h2>}
-      {fold ? <Expand open={open}>{children}</Expand> : children}
+    <section class={'sgroup' + (danger ? ' danger' : '') + (open ? ' open' : '')} data-testid={testId} aria-label={title}>
+      <h2 class="sgroup-title">
+        <button type="button" class="sgroup-fold" aria-expanded={open} data-testid={testId + '-kop'} onClick={() => { OpenGroup.value = open ? null : testId }}>
+          <span class="sgroup-ic" aria-hidden="true"><SvgPaths paths={GROUP_ICONS[testId] ?? []} size={20} color="currentColor" stroke={1.8} /></span>
+          <span class="sgroup-txt"><span class="sgroup-name">{title}</span>{summary != null && summary !== '' && <span class="sgroup-sum">{summary}</span>}</span>
+          <span class="sgroup-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span>
+        </button>
+      </h2>
+      <Expand open={open}><div class="sgroup-body">{children}</div></Expand>
     </section>
   )
 }
@@ -474,4 +492,9 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
       </div>
     </BottomSheet>
   )
+}
+
+/** De naam van een taal in die taal zelf ("Nederlands", "English"). */
+function langName(lang: string): string {
+  try { const n = new Intl.DisplayNames([lang], { type: 'language' }).of(lang) ?? lang; return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1) } catch { return lang }
 }

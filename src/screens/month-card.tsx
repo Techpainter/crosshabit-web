@@ -165,7 +165,8 @@ export function MonthCard({ r, fill: folderFill, folderName, planned, icon, icon
             <span data-testid="maand-telling">{count}</span>
           </div>
         </div>
-        <Arrow open={open} style={{ paddingLeft: 10 }} />
+        {/* 20 dec (versie 26): hetzelfde v-tje als op de habitkaart */}
+        <span class="chevflip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></span>
       </button>
       <Expand open={open}>
         <div data-testid="maand-kalender" class="mcal-wrap">

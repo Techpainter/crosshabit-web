@@ -1198,5 +1198,10 @@
  "search_or_add_habits": "Habits suchen oder hinzufügen…",
  "search_or_add_people": "Personen suchen oder hinzufügen…",
  "color_alpha_label": "Farbige Habits",
- "color_alpha_desc": "Transparenz farbiger Habits und Kopfleisten"
+ "color_alpha_desc": "Transparenz farbiger Habits und Kopfleisten",
+ "sg_sum_day": "Planung, Schrift und Ton",
+ "sg_sum_notifications": "Pause, Kalender und Import",
+ "sg_sum_bg": "Transparenz und Foto",
+ "sg_sum_data": "Exportieren, teilen und aufräumen",
+ "sg_sum_reset": "Standardinhalte oder neu beginnen"
 }

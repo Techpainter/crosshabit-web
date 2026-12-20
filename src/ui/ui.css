@@ -1159,9 +1159,9 @@ html.has-bg .foldheader + * { margin-left: auto; }
 .hcard .hc-inner > .hc-foot:first-child { margin-top: 6px; }
 
 /* 20 dec (versie 26, Techpainter): licht diagonaal verloop op gekleurde habits en kopbalken (licht linksboven, donkerder rechtsonder) */
-:root { --sheen-hi: rgb(255 255 255 / .20); --sheen-lo: rgb(60 40 20 / .07); --habit-shadow: 0 2px 2px -1px rgb(60 45 25 / .16); }
-:root[data-theme="dark"] { --sheen-hi: rgb(255 255 255 / .09); --sheen-lo: rgb(0 0 0 / .22); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .09); --sheen-lo: rgb(0 0 0 / .22); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); } }
+:root { --sheen-hi: rgb(255 255 255 / .38); --sheen-lo: rgb(60 40 20 / .14); --habit-shadow: 0 2px 2px -1px rgb(60 45 25 / .16); }
+:root[data-theme="dark"] { --sheen-hi: rgb(255 255 255 / .16); --sheen-lo: rgb(0 0 0 / .34); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .16); --sheen-lo: rgb(0 0 0 / .34); --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .55); } }
 /* Voortgang: kopbalk in de mapkleur met hetzelfde verloop; in donker de volle (donkere) mapkleur in plaats van 30 % */
 .mcard-head { background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
 :root[data-theme="dark"] .mcard-head { background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--fhead, var(--date-bg)) calc(var(--color-a, .85) * 100%), var(--surface)); }
@@ -1208,3 +1208,28 @@ html.has-bg .foldheader + * { margin-left: auto; }
 /* kleine uitleg en lege teksten grijs, ook op een foto */
 .done-empty, .bged-hint, .bgrow-hint, .crop-hint, .suggest-hint { color: var(--muted) !important; }
 html.has-bg .done-empty, html.has-bg .suggest-hint { text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg); }
+
+/* 20 dec (versie 26): het v-tje van de habitkaart, ook in Voortgang en Instellingen: klapt om zijn eigen midden open en dicht */
+.chevflip, .sgroup-chev { flex: 0 0 auto; width: 24px; height: 28px; display: grid; place-items: center; color: var(--ink); margin-left: 8px; }
+.chevflip svg, .sgroup-chev svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  transform-origin: 50% 50%; transform: perspective(36px) rotateX(0deg); transition: transform 460ms cubic-bezier(.3, 1.35, .5, 1); }
+.mcard-head[aria-expanded="true"] .chevflip svg, .sgroup-fold[aria-expanded="true"] .sgroup-chev svg { transform: perspective(36px) rotateX(180deg); }
+@media (prefers-reduced-motion: reduce) { .chevflip svg, .sgroup-chev svg { transition: none; } }
+/* Instellingen: elke groep een compacte kaart met icoon, titel, korte regel en v-tje; open = de inhoud in dezelfde kaart */
+.sgroup { margin: 0 0 8px; border-radius: 16px; background: var(--surface); border: var(--bw) solid var(--line); box-shadow: var(--habit-shadow); overflow: hidden; }
+.sgroup.danger { margin-top: 0; }
+.sgroup-title { margin: 0 !important; font-size: inherit; color: inherit; }
+.sgroup-fold { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px 8px 10px !important; border: 0; background: transparent;
+  color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sgroup-fold > svg { display: none; }
+.sgroup-ic { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--chip-text);
+  background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), var(--chip-bg); }
+[data-testid="groep-herstellen"] .sgroup-ic { color: var(--remove); background: linear-gradient(135deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--remove) 14%, transparent); }
+.sgroup-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sgroup-name { font-size: 15.5px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.sgroup-sum { font-size: 12.5px; line-height: 17px; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-testid="groep-herstellen"] .sgroup-title { color: inherit; }
+.sgroup-body { padding: 0 14px 6px; border-top: var(--bw) solid var(--line); }
+.sgroup-body > .scard, .sgroup-body > .scard-merged { background: transparent; border: 0; border-radius: 0; margin: 0; padding: 14px 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sgroup-body > .scard + .scard, .sgroup-body > * + .scard { border-top: var(--bw) solid var(--line); }
+html.has-bg .sgroup { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }

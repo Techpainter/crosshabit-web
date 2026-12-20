@@ -1198,5 +1198,10 @@
  "search_or_add_habits": "Zoek of voeg habits toe…",
  "search_or_add_people": "Zoek of voeg personen toe…",
  "color_alpha_label": "Gekleurde habits",
- "color_alpha_desc": "Doorzichtigheid van gekleurde habits en kopbalken"
+ "color_alpha_desc": "Doorzichtigheid van gekleurde habits en kopbalken",
+ "sg_sum_day": "Planning, lettertype en geluid",
+ "sg_sum_notifications": "Pauze, agenda en importeren",
+ "sg_sum_bg": "Doorzichtigheid en foto",
+ "sg_sum_data": "Exporteren, delen en opschonen",
+ "sg_sum_reset": "Standaardinhoud of opnieuw beginnen"
 }

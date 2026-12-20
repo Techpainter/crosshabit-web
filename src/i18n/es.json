@@ -1198,5 +1198,10 @@
  "search_or_add_habits": "Buscar o añadir hábitos…",
  "search_or_add_people": "Buscar o añadir personas…",
  "color_alpha_label": "Hábitos de color",
- "color_alpha_desc": "Transparencia de hábitos y barras de color"
+ "color_alpha_desc": "Transparencia de hábitos y barras de color",
+ "sg_sum_day": "Planificación, letra y sonido",
+ "sg_sum_notifications": "Pausa, calendario e importación",
+ "sg_sum_bg": "Transparencia y foto",
+ "sg_sum_data": "Exportar, compartir y limpiar",
+ "sg_sum_reset": "Contenido predeterminado o empezar de nuevo"
 }
