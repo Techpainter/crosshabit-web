@@ -1337,3 +1337,7 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hc-foot .hc-clock { margin-top: 0; }
 .hcard .hc-agtime { top: 40px !important; }
 .hcard.open .hc-agtime { opacity: 0; }
+/* 20 dec (versie 26, Techpainter): het icoonvak is een tikje donkerder dan de kaartkleur eronder, dus het past zich aan elke kleur aan */
+.hcard > .rowicon { background: rgb(40 30 15 / .07) !important; box-shadow: inset 0 1px 3px rgb(40 30 15 / .24), inset 0 0 0 1px rgb(40 30 15 / .05) !important; }
+:root[data-theme="dark"] .hcard > .rowicon { background: rgb(0 0 0 / .22) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .04) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard > .rowicon { background: rgb(0 0 0 / .22) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .04) !important; } }
