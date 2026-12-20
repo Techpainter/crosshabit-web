@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { Db } from './model'
 import { Json } from './store'
 
-/** Wensenlijst (19 dec): gedrag dat niet aan één scherm vastzit. */
-describe('wensenlijst', () => {
+/** Wensen van Techpainter (19 dec): gedrag dat niet aan één scherm vastzit. */
+describe('wensen van Techpainter', () => {
   it('een getypte habit met een tijd of dagen staat meteen in Dag; zonder beide alleen in de bibliotheek', () => {
     const d = Db.seeded('en')
     const rec = d.importHabits([{ text: 'Alleen tijd', time: '08:00' }, { text: 'Alleen dagen', days: [1, 3] }, { text: 'Niets erbij' }])

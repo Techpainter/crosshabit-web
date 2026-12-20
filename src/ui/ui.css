@@ -177,7 +177,7 @@ svg { display: block; }
 .weekdays { display: flex; gap: 4px; }
 .weekdays > button { flex: 1 1 0; height: 40px; border-radius: 8px; background: var(--surface); border: var(--bw) solid var(--line); color: var(--ink); font-size: 13px; font-weight: 600; }
 .weekdays > button.on { background: var(--acc-btn); border-color: var(--acc-btn); color: var(--on-btn); }
-/* 19 dec (wens): schema uit; onthouden dagen met een grijsblauwe rand, de rest vaag */
+/* 19 dec (wens van Techpainter): schema uit; onthouden dagen met een grijsblauwe rand, de rest vaag */
 .weekdays.off > button.on { background: var(--surface); border: 2.25px solid var(--acc-pressed); color: var(--ink); }
 .weekdays.off > button:not(.on) { opacity: .5; }
 .schedswitch { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 2px; background: none; border: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
@@ -195,7 +195,7 @@ svg { display: block; }
 .swipe-under { position: absolute; inset: 0; display: flex; align-items: stretch; }
 .swipe-btn { width: 108px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
 .swipe-top { position: relative; will-change: transform; }
-/* 19 dec (wens): naar links vegen in Dag = weg uit vandaag; rood vlak precies zo hoog als de rij */
+/* 19 dec (wens van Techpainter): naar links vegen in Dag = weg uit vandaag; rood vlak precies zo hoog als de rij */
 .swipe-remove { justify-content: flex-end; align-items: center; gap: 6px; padding-right: 20px; background: var(--remove); color: var(--on-remove); font-size: 14px; font-weight: 700; }
 .swipe-top.anim { transition: transform 160ms ease-out; }
 
@@ -308,7 +308,7 @@ svg { display: block; }
 
 /* punt 9: schakelaar op de habitkaart (omlijnd 32 px; groen + of rood −) met label eronder */
 .planswitch { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
-/* 19 dec (wens): agenda-icoon met een groene + of rode − rechtsonder; tooltip bij hover of lang indrukken */
+/* 19 dec (wens van Techpainter): agenda-icoon met een groene + of rode − rechtsonder; tooltip bij hover of lang indrukken */
 .planswitch { position: relative; }
 .planswitch { width: 48px; height: 48px; display: grid !important; place-items: center; }
 .plandisc { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--disc-add);
@@ -734,7 +734,7 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
   opacity: 0; animation: ovPulse 2.2s cubic-bezier(.2, .6, .35, 1) infinite; }
 @keyframes ovPulse { 0% { transform: scale(1); opacity: .85; border-width: 2px; } 80% { opacity: 0; } 100% { transform: scale(1.22); opacity: 0; border-width: 1px; } }
 /* statusicoon (geen knop): aan = groen gevuld met wit icoon, uit = grijs omlijnd */
-/* Wens (19 dec): geen rondje meer; aan = groen icoon, uit = grijs icoon */
+/* Wens van Techpainter (19 dec): geen rondje meer; aan = groen icoon, uit = grijs icoon */
 .ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center;
   color: var(--muted); transition: color 400ms ease; }
 .ov-status.on { color: var(--ov-green); }
@@ -882,7 +882,7 @@ html.has-bg body { background: transparent; }
 .suggest-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .searchadd-row > .iconcol.narrow { min-width: 38px; width: 38px; height: 44px; padding: 0; }   /* fixes K7: tikvlak 44 × 44 */
 .searchadd-row > :not(.tf) { margin-top: 6px; }
-/* 19 dec (wens): zoekveld over de hele breedte, knoppen op een eigen regel rechts eronder */
+/* 19 dec (wens van Techpainter): zoekveld over de hele breedte, knoppen op een eigen regel rechts eronder */
 .searchadd-row.wide { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
 .searchadd-row.wide > .tf { flex: 1 0 100%; }
 .searchadd-row.wide > :not(.tf) { margin-top: 0; }
@@ -981,33 +981,33 @@ html.has-bg body { background: transparent; }
 .tf.multi .tf-lead, .tf.multi .tf-trail { min-height: 56px; }
 .import-err { margin: 6px 4px 0; color: var(--remove); font-size: 14px; line-height: 20px; }
 
-/* 19 dec (wens): map gepauzeerd; naam, aantal, iconen en habits grijs; de afspeelknop blijft goed zichtbaar */
+/* 19 dec (wens van Techpainter): map gepauzeerd; naam, aantal, iconen en habits grijs; de afspeelknop blijft goed zichtbaar */
 .folder-pause { flex: 0 0 auto; width: 40px; height: 40px; margin: -8px -6px -8px 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%; padding: 0; background: none; border: 0; }
 .folder-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .folderhead.paused > :not(.folder-pause):not(.sr) { opacity: .45; }
 .folder-paused { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 8px; }
 .folder-is-paused .habitrow { opacity: .45; }
 
-/* 19 dec (wens): nu-lijn in Gepland */
+/* 19 dec (wens van Techpainter): nu-lijn in Gepland */
 .nowline { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 12px 0 10px; }
 .nowline-pill { flex: 0 0 auto; background: var(--acc-pressed); color: #FFFFFF; font-size: 11px; line-height: 16px; font-weight: 700; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .nowline-bar { flex: 1 1 auto; height: 2px; border-radius: 1px; background: var(--acc-pressed); }
 
-/* 19 dec (wens): chip To-do of Agenda in Gepland, even breed zodat ze recht onder elkaar staan */
+/* 19 dec (wens van Techpainter): chip To-do of Agenda in Gepland, even breed zodat ze recht onder elkaar staan */
 .rowchip { flex: 0 0 auto; width: 44px; box-sizing: border-box; margin: 0 8px 0 6px; padding: 1px 0; border-radius: 999px; text-align: center; background: var(--chip-bg); color: var(--chip-text); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 
-/* 19 dec (wens): deadline van een to-do, klein links van het rondje; te laat = rood */
+/* 19 dec (wens van Techpainter): deadline van een to-do, klein links van het rondje; te laat = rood */
 .taskdeadline { flex: 0 0 auto; margin: 0 4px 0 6px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .taskdeadline.late { color: var(--remove); font-weight: 700; }
 
-/* 19 dec (wens): wissel tussen avatar en icoon bovenin de icoonkiezer van een persoon */
+/* 19 dec (wens van Techpainter): wissel tussen avatar en icoon bovenin de icoonkiezer van een persoon */
 .segswitch { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: var(--date-bg); }
 .segswitch > button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 11px; border: 0; background: transparent; color: var(--ink); font-size: 15px; font-weight: 600; }
 .segswitch > button.on { background: var(--acc-btn); color: var(--on-btn); }
 .segswitch > button:disabled { opacity: .5; }
 .segswitch img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
 
-/* 19 dec (wens): afspraken uit de agenda in Dag (alleen lezen) */
+/* 19 dec (wens van Techpainter): afspraken uit de agenda in Dag (alleen lezen) */
 .agendarow { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 4px 0 4px 12px; gap: 6px; background: color-mix(in srgb, var(--acc) 8%, transparent); border: 0; text-align: left; color: var(--ink); }
 .agendarow-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .agendarow-name { line-height: 1.25; overflow-wrap: anywhere; }
@@ -1019,7 +1019,7 @@ html.has-bg body { background: transparent; }
 .agendaday-all { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
 .agendaday .rowchip { margin-right: 12px; }
 
-/* 19 dec (wens): Tijd, Dag en Deadline van een to-do op één regel; te smal = stap voor stap kleiner */
+/* 19 dec (wens van Techpainter): Tijd, Dag en Deadline van een to-do op één regel; te smal = stap voor stap kleiner */
 .taskedit-when { flex-wrap: nowrap; gap: 12px; overflow: hidden; }
 .taskedit-when > * { flex: 0 0 auto; }
 .taskedit-when[data-fit="tight"] { gap: 8px; }

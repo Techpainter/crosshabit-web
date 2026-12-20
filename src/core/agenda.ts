@@ -1,5 +1,5 @@
 /*
- * 19 dec (wens): afspraken uit een agendabestand (.ics, RFC 5545) alleen lezen, om ze in Dag tussen de geplande habits te tonen.
+ * 19 dec (wens van Techpainter): afspraken uit een agendabestand (.ics, RFC 5545) alleen lezen, om ze in Dag tussen de geplande habits te tonen.
  * Een website kan je agenda niet zelf lezen; je importeert een bestand en importeert opnieuw om bij te werken. Alles blijft op het
  * apparaat en gaat niet mee in de export. Herhalingen: dagelijks, wekelijks (met dagen), maandelijks (dag van de maand of "2e dinsdag"),
  * jaarlijks; met INTERVAL, COUNT, UNTIL, EXDATE en losse wijzigingen (RECURRENCE-ID). Tijden met TZID of in UTC worden omgezet naar de

@@ -108,7 +108,7 @@ export interface CheckCardProps {
   bold?: boolean; state?: string | null; tint?: string | null; icon?: string | null; iconSlot?: boolean
   /** 13 dec (6): kleur van het afvinkrondje als hij gedaan is: de accentkleur van de map ("#RRGGBB"), anders de gewone accentkleur. */
   fill?: string | null
-  /** 19 dec (wens): kleinere tekst (to-do of agenda-afspraak tussen de geplande habits). */
+  /** 19 dec (wens van Techpainter): kleinere tekst (to-do of agenda-afspraak tussen de geplande habits). */
   small?: boolean
   /** Maakt de naam tikbaar (taak bewerken); [nameLabel] = wat de tik doet. */
   onNameClick?: (e?: MouseEvent) => void; nameLabel?: string

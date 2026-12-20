@@ -275,7 +275,7 @@ export class Person {
   readonly habitIds: string[]
   /** "" = bewust geen icoon; null = standaardicoon */
   customEmoji: string | null
-  /** 19 dec (wens): het icoon staat op de kaart in plaats van de avatar (wat je het laatst koos, wint). */
+  /** 19 dec (wens van Techpainter): het icoon staat op de kaart in plaats van de avatar (wat je het laatst koos, wint). */
   iconFirst = false
   constructor(id: string, o: PersonInit = {}) {
     this.id = id; this.key = o.key ?? null; this.customName = o.customName ?? null; this.customAbout = o.customAbout ?? null
@@ -401,7 +401,7 @@ export const DayFonts = {
 export class Task {
   readonly id: string; text: string; done: boolean; status: string; day: string; seq: number
   dueTime: string | null; doneOn: string | null
-  /** 19 dec (wens): de dag waarop de to-do af moet zijn ("yyyy-MM-dd") of null. */
+  /** 19 dec (wens van Techpainter): de dag waarop de to-do af moet zijn ("yyyy-MM-dd") of null. */
   deadline: string | null = null
   /** Briefing 13: elke afronding als datum (oplopend, uniek), zoals afvinkingen bij habits. Terugzetten voegt er een toe. */
   completions: string[]
@@ -428,7 +428,7 @@ export class Folder {
   readonly key: string | null
   /** 4.3: pastelkleur (hex "RRGGBB", zie PASTELS) of null. */
   color: string | null
-  /** 19 dec (wens): gepauzeerd = de habits in deze map staan tijdelijk niet in Dag. */
+  /** 19 dec (wens van Techpainter): gepauzeerd = de habits in deze map staan tijdelijk niet in Dag. */
   paused = false
   constructor(id: string, customName: string | null = null, expanded: boolean = true, key: string | null = null, color: string | null = null) {
     this.id = id; this.customName = customName; this.expanded = expanded; this.key = key; this.color = color
@@ -791,7 +791,7 @@ export class Db {
     const o = this.dayOverride
     if (o == null) { const lp = this.lastPerson(); if (lp == null) return false; this.dayOverride = { date: today, personId: lp.id, done: {} }; return true }
     if (o.personId != null && this.person(o.personId) == null) { this.dayOverride = null; return true }
-    // 19 dec (wens): Leef als blijft aan zolang de schakelaar bij de persoon aan staat: elke nieuwe dag begint weer als die persoon
+    // 19 dec (wens van Techpainter): Leef als blijft aan zolang de schakelaar bij de persoon aan staat: elke nieuwe dag begint weer als die persoon
     // (met lege vinkjes), ook als je gisteren via Mezelf even je eigen dag bekeek
     if (o.date !== today) { const lp = this.lastPerson(); this.dayOverride = lp != null ? { date: today, personId: lp.id, done: {} } : null; return true }
     return false
@@ -927,7 +927,7 @@ export class Db {
     t.text = this.cleanTask(text); return true
   }
   /** 5.8: tijd zetten of wissen (null). Alleen geldige "HH:mm". */
-  /** 19 dec (wens): deadline van een to-do (null = geen). */
+  /** 19 dec (wens van Techpainter): deadline van een to-do (null = geen). */
   setTaskDeadline(id: string, deadline: string | null): boolean {
     const t = this.task(id); if (!t) return false
     if (deadline != null && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false
@@ -1110,7 +1110,7 @@ export class Db {
 
   /** Staat deze categorie op pauze? Habits zonder categorie vallen nooit onder een pauze. */
   isCategoryPaused(id: string | null | undefined): boolean { return id != null && this.settings.pausedCategories.has(id) }
-  /** 19 dec (wens): pauze per map (categorieën pauzeren niet meer; hun oude pauze blijft alleen in de export staan). */
+  /** 19 dec (wens van Techpainter): pauze per map (categorieën pauzeren niet meer; hun oude pauze blijft alleen in de export staan). */
   isPausedHabit(h: Habit): boolean { return h.inLibrary && this.folder(h.folderId ?? NEW_FOLDER)?.paused === true }
   setFolderPaused(id: string, on: boolean): void { const f = this.folder(id); if (f) f.paused = on }
   statusPass(h: Habit, s: HabitStatus): boolean {
@@ -1191,7 +1191,7 @@ export class Db {
     h.inLibrary = true
   }
   /**
-   * 19 dec (wens): schakelaar Gepland. Aan: gepland op [days] (nog nooit dagen gekozen = elke dag). Uit: niet gepland, maar de dagen blijven
+   * 19 dec (wens van Techpainter): schakelaar Gepland. Aan: gepland op [days] (nog nooit dagen gekozen = elke dag). Uit: niet gepland, maar de dagen blijven
    * onthouden; weer aanzetten zet ze terug. Andere dagen kiezen is het nieuwe schema.
    */
   setSchedule(id: string, on: boolean, days: ReadonlySet<number>, from: string): void {
@@ -1203,7 +1203,7 @@ export class Db {
       h.inLibrary = true
     } else h.active = false
   }
-  /* ---- 19 dec (specificatie): weekdagknoppen, Once en de agendaknop op de habitkaart ---- */
+  /* ---- 19 dec (specificatie van Techpainter): weekdagknoppen, Once en de agendaknop op de habitkaart ---- */
   /** Het vaste schema staat aan (groen). */
   schedOn(h: Habit): boolean { return h.active && h.days.size > 0 }
   /** Eenmalig toegevoegd op [date] (en die dag is geen vaste dag). */
@@ -1490,7 +1490,7 @@ export class Db {
       const it = keep[i]
       const h = this.createHabit(it.text, it.time ?? null, it.days ? new Set(it.days) : ALL_DAYS, null)
       h.created = now + (keep.length - 1 - i)                              // Nieuwste: de eerste regel is de nieuwste
-      // 19 dec (wens): met dagen of een tijd staat hij meteen in Dag (alleen een tijd = elke dag); zonder beide alleen in de bibliotheek
+      // 19 dec (wens van Techpainter): met dagen of een tijd staat hij meteen in Dag (alleen een tijd = elke dag); zonder beide alleen in de bibliotheek
       if ((it.days != null && it.days.length > 0) || it.time != null) { h.active = true; h.startDate = todayKey() }
       this.toTopOfUnsorted(h); rec.habits.push(h.id)
     }
@@ -1706,7 +1706,7 @@ export class Db {
     p.customEmoji = emoji == null ? '' : emoji === stdPerson(p.key)?.emoji ? null : emoji
     p.iconFirst = emoji != null                       // 19 dec: een gekozen icoon gaat voor de avatar; geen icoon = de avatar weer
   }
-  /** 19 dec (wens): wisselen tussen avatar en icoon op de kaart (beide blijven bewaard). */
+  /** 19 dec (wens van Techpainter): wisselen tussen avatar en icoon op de kaart (beide blijven bewaard). */
   setPersonIconFirst(id: string, on: boolean): void { const p = this.person(id); if (p) p.iconFirst = on && p.emoji() !== '' }
   setPersonLines(id: string, lines: Line[]): void { const p = this.person(id); if (p) this.editPerson(id, p.name(this.lang), lines) }
   editPerson(id: string, name: string, lines: Line[]): void {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Db } from './model'
 
-/** Specificatie (19 dec): dagknoppen, Once en de agendaknop op de habitkaart. 2026-12-19 is een zaterdag (6). */
+/** Specificatie van Techpainter (19 dec): dagknoppen, Once en de agendaknop op de habitkaart. 2026-12-19 is een zaterdag (6). */
 const SAT = '2026-12-19', SUN = '2026-12-20'
 describe('dagknoppen en Once', () => {
   it('versie 25: een dag tikken maakt de habit meteen actief; min zet uit en onthoudt de dagen; weer een dag tikken = actief', () => {

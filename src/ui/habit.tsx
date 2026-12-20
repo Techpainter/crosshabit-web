@@ -65,7 +65,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   h: Habit; handle?: DragHandle; grip?: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onIcon?: (e: string | null) => void
   bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
   deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; badge?: ComponentChildren; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties
-  /** 19 dec (wens): statuschips met de dagen onder de habit (tab Habits). */
+  /** 19 dec (wens van Techpainter): statuschips met de dagen onder de habit (tab Habits). */
   chips?: ComponentChildren; titleTime?: string | null }) {
   const db = AppStore.db; const name = h.name(db.lang); const fill = bg ?? habitBg(h)
   const tab = grip != null || onIcon != null
@@ -74,14 +74,14 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const dayTag = inDay && h.active ? tr('in_day') : null
   const line = dayTag == null ? plain : [...(plain ? plain.split(' · ') : []), dayTag].map(x => x.replace(/ /g, '\u00a0')).join(' · ')
   const small = !tab && (showPlan || planLine !== undefined) && h.icon ? h.icon : null
-  // 19 dec (wens): geen grijpstipjes meer; de hele rij is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen
+  // 19 dec (wens van Techpainter): geen grijpstipjes meer; de hele rij is de sleepgreep (ingedrukt houden), het toetsenbord gebruikt verborgen knoppen
   const rowHandle = grip == null ? handle : grip.handle
-  // 19 dec (specificatie): in de tab Habits een groene rand zolang de habit in de agenda staat (schema aan of eenmalig vandaag)
+  // 19 dec (specificatie van Techpainter): in de tab Habits een groene rand zolang de habit in de agenda staat (schema aan of eenmalig vandaag)
   const now = today()
   const marked = tab ? db.inAgenda(h, now) : h.active
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill, '--rowbg': fill,
-      // 19 dec (wens): staat hij vandaag in Dag, dan één dikke groene rand
+      // 19 dec (wens van Techpainter): staat hij vandaag in Dag, dan één dikke groene rand
       border: marked ? (tab ? '3px solid var(--plan-green)' : '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)') : (tab ? '3px solid transparent' : '2.5px solid transparent'), ...rowHandle?.style } as JSX.CSSProperties}>
       {grip?.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
@@ -188,7 +188,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
 }
 
 /**
- * 19 dec (specificatie): zeven tikbare dagknoppen en Once op de habitkaart. Grijs = niet gekozen, blauw = gekozen (schema uit),
+ * 19 dec (specificatie van Techpainter): zeven tikbare dagknoppen en Once op de habitkaart. Grijs = niet gekozen, blauw = gekozen (schema uit),
  * groen = in de agenda. Ze bewerken hetzelfde schema als Habit bewerken. Once staat er alleen als vandaag geen gekozen dag is en verandert
  * het schema nooit. [person]: habit bij een persoon in Inspiratie; groen als Leef als voor die persoon aan staat, geen Once.
  */
@@ -258,7 +258,7 @@ export function HabitPicker({ exclude, onPick }: { exclude: readonly string[]; o
 export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, initCat = null, initGoal = null, initIcon = null, onCancel, extra, onSave, class: c, style, scheduleSwitch = false, initScheduled, initTimeDays }: {
   initName?: string; initTimes?: readonly string[]; initDays?: ReadonlySet<number>; initCat?: string | null; initGoal?: string | null; initIcon?: string | null
   onCancel?: () => void; extra?: ComponentChildren
-  /** 19 dec (wens): schakelaar Gepland in plaats van "Alles uit"; uit = de dagen blijven onthouden. */
+  /** 19 dec (wens van Techpainter): schakelaar Gepland in plaats van "Alles uit"; uit = de dagen blijven onthouden. */
   scheduleSwitch?: boolean; initScheduled?: boolean
   /** 19 dec (versie 25): eigen dagen per tijd. */
   initTimeDays?: Readonly<Record<string, readonly number[]>>
@@ -291,7 +291,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
   useEffect(() => () => window.clearTimeout(msgTimer.current), [])
   const pickers = (
     <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
-      {/* 19 dec (wens): geen categorie meer, alleen de map */}
+      {/* 19 dec (wens van Techpainter): geen categorie meer, alleen de map */}
       {extra}
     </div>
   )

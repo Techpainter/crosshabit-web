@@ -26,7 +26,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
   query: string; setQuery: (v: string) => void; placeholder: string; hits: AddHit[]; showAdd: boolean; addRowLabel: (q: string) => string
   onAdd: (h: AddHit) => string | null; onCreate: (text: string) => string | null; leading?: ComponentChildren; icons?: ComponentChildren
   variant: string; testId: string; listId: string; onFocusChange?: (f: boolean) => void; capitalize?: 'sentences' | 'words'
-  /** 19 dec (wens): kleine uitleg bovenaan de zoeklijst, alleen terwijl je typt. */
+  /** 19 dec (wens van Techpainter): kleine uitleg bovenaan de zoeklijst, alleen terwijl je typt. */
   hint?: string
   /** 19 dec (versie 25): "al in je lijst" aantikken springt naar die habit of persoon. */
   onJump?: (h: AddHit) => void

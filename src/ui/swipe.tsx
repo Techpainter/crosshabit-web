@@ -16,7 +16,7 @@ const REVEAL = 116
 export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel, class: c, style, children, onSwipeLeft, swipeLeftLabel, radius = 12 }: {
   onEdit: (() => void) | null | undefined; onDelete: (() => void) | null | undefined; deleteLabel?: string; editButton?: string; editLabel?: string
   class?: string; style?: JSX.CSSProperties; children?: ComponentChildren
-  /** 19 dec (wens): ver genoeg naar links vegen voert dit meteen uit (rood vlak met [swipeLeftLabel]); terugvegen annuleert. */
+  /** 19 dec (wens van Techpainter): ver genoeg naar links vegen voert dit meteen uit (rood vlak met [swipeLeftLabel]); terugvegen annuleert. */
   onSwipeLeft?: (() => void) | null; swipeLeftLabel?: string; radius?: number }) {
   const me = useMemo(() => newId('sw'), [])
   const [x, setX] = useState(0); const [anim, setAnim] = useState(false)

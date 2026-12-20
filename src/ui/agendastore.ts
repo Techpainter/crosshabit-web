@@ -1,5 +1,5 @@
 /*
- * 19 dec (wens): opslag van geïmporteerde agenda-afspraken in deze browser (localStorage, los van de app-gegevens en niet in de export).
+ * 19 dec (wens van Techpainter): opslag van geïmporteerde agenda-afspraken in deze browser (localStorage, los van de app-gegevens en niet in de export).
  */
 import { signal } from '@preact/signals'
 import { itemsOn, keepRelevant, parseIcs, type AgEvent, type AgItem } from '../core/agenda'

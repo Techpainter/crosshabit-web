@@ -34,7 +34,7 @@ export function SettingsScreen() {
         <SCard>
           <LanguageDropdown row current={AppStore.db.lang} onPick={l => { AppStore.db.setLang(l); Ui.commit() }} />
         </SCard>
-        {/* 19 dec (wens): geen categorieën meer; pauzeren gaat per map in Habits */}
+        {/* 19 dec (wens van Techpainter): geen categorieën meer; pauzeren gaat per map in Habits */}
       </Group>
       <Group title={tr('settings_group_appearance')} testId="groep-weergave"><AppearanceCard /></Group>
       <Group title={tr('settings_group_day')} testId="groep-dag">
@@ -209,7 +209,7 @@ function CalendarCard() {
   )
 }
 
-/** 19 dec (wens): afspraken uit je agenda (.ics) importeren, opnieuw importeren of verwijderen; alleen lezen, alleen in deze browser. */
+/** 19 dec (wens van Techpainter): afspraken uit je agenda (.ics) importeren, opnieuw importeren of verwijderen; alleen lezen, alleen in deze browser. */
 function AgendaImportCard() {
   const db = AppStore.db; const saved = AgendaStore.get()
   const file = useRef<HTMLInputElement>(null)

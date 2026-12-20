@@ -45,7 +45,7 @@ describe('11 dec D: Leef vandaag als', () => {
     db.startOverride('ben', T); const prev = db.startOverride('ann', T)
     db.restoreOverride(prev); expect(db.dayOverride!.personId).toBe('ben')
     expect(db.expireOverride(T)).toBe(false)
-    // 19 dec (wens): de schakelaar staat nog aan, dus de nieuwe dag begint weer als die persoon (met lege vinkjes)
+    // 19 dec (wens van Techpainter): de schakelaar staat nog aan, dus de nieuwe dag begint weer als die persoon (met lege vinkjes)
     expect(db.expireOverride('2026-12-13')).toBe(true); expect(db.dayOverride).toEqual({ date: '2026-12-13', personId: 'ben', done: {} })
     db.startOverride('ben', T); db.deletePerson('ben'); expect(db.dayOverride).toBeNull()
   })
