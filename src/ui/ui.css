@@ -1256,3 +1256,11 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 :root[data-theme="dark"] .nowline-pill { background: #FFFFFF; color: #55738A; }
 :root[data-theme="dark"] .nowline-bar { background: #FFFFFF; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .nowline-pill { background: #FFFFFF; color: #55738A; } :root:not([data-theme]) .nowline-bar { background: #FFFFFF; } }
+
+/* 20 dec (versie 26): open habitkaart: doel direct onder de naam, dan de dagenbalk en het potlood; dicht en open even ruim */
+.hcard { row-gap: 0; }
+.hcard .hc-inner { padding: 2px 0 4px !important; }
+.hcard .hc-goal { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.hcard .hc-goal-empty { display: block; padding: 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 18px; font-style: italic; color: var(--muted); cursor: pointer; text-align: left; }
+.hcard .hc-goal + .hc-foot { margin-top: 8px !important; }
+.hcard .hc-drawer { margin-left: -3px; padding-left: 3px; }
