@@ -1459,3 +1459,16 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 .datepillbox .datepill > span { color: var(--ink) !important; text-shadow: none !important; }
 .datepillbox .dayarrow.in { color: var(--ink); }
 .datepillbox .dayarrow.in svg { filter: none; }
+/* 20 dec (versie 26, Techpainter): in Instellingen geen ondoorzichtige vlakken in de groepen: knoppen, keuzebalken, velden en fotovakjes
+   laten de (doorzichtige) groepskaart zien, met alleen een lijn als vorm */
+.sgroup-body :is(.btn:not(.primary):not(.danger-fill):not(.btn-danger), .btn:disabled, .pills, .tf, .bged-img:not(.full)) { background: transparent !important; }
+.sgroup-body .tf { --tf-bg: transparent; }
+/* Today: dezelfde verzonken beige knop, met een verloop: onderaan donkerder */
+.datepillbox { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 94%, #6B5638), color-mix(in srgb, var(--bg) 80%, #6B5638)) !important; }
+:root[data-theme="dark"] .datepillbox { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, #000000), color-mix(in srgb, var(--bg) 66%, #000000)) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, #000000), color-mix(in srgb, var(--bg) 66%, #000000)) !important; } }
+
+/* ingedrukte scheidingslijn: een donker lijntje met een licht lijntje eronder */
+.tdiv { height: 0; margin: 0 12px; border-top: 1px solid rgb(40 30 15 / .14); border-bottom: 1px solid rgb(255 255 255 / .55); position: relative; z-index: 1; }
+:root[data-theme="dark"] .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); } }

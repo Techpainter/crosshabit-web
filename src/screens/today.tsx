@@ -644,7 +644,8 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                     {timedEntries.map((e, i) => (
                       <div key={e.key} data-flip={e.key} style={{ position: 'relative' }}>
                         {i === nowAt && i > 0 && <NowLine minute={nowMin} place="between" />}
-                        {/* 20 dec (versie 26, Techpainter): geen lijntjes tussen de geplande habits; alleen de nu-lijn */}
+                        {/* 20 dec (versie 26, Techpainter): tussen geplande habits een subtiele ingedrukte lijn (niet waar de nu-lijn staat) */}
+                        {i > 0 && i !== nowAt && <div class="tdiv" aria-hidden="true" />}
                         {e.el}
                       </div>
                     ))}
