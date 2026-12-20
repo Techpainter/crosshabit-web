@@ -156,11 +156,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     a.onfinish = () => { if (open) { el.style.height = 'auto'; el.style.overflow = 'visible' } }
   }, [open])
   const stop = (e: Event) => e.stopPropagation()
-  // 20 dec (versie 26): open staat de tijd met een klokje altijd in de onderste rij, naast de dagenbalk: met en zonder doel op dezelfde plek
   const hasGoal = h.goal != null && h.goal.trim() !== ''
-  const clock = times.length > 0 ? <span class="hc-clock" data-testid="habit-tijd-open">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" /><path d="M12 7.4V12l3 2" /></svg>
-    {times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span> : null
   const rowHandle = grip.handle
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '') + (h.goal != null && h.goal.trim() !== '' ? ' hasgoal' : '')}
@@ -171,8 +167,12 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
       </>}
       {/* 20 dec (versie 26, Techpainter): een tik op het icoon opent meteen de icoonkiezer */}
-      <button type="button" class="rowicon" aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon" onPointerDown={stop}
-        onClick={e => { e.stopPropagation(); setPickIcon(true) }}>{h.icon ? Emoji.show(h.icon, '') : <SmileyPlus size={24} />}</button>
+      {/* 20 dec (versie 26): vegen mag ook vanaf het icoon; de tijd staat klein onderin het icoonvak */}
+      <button type="button" class={'rowicon' + (times.length > 0 ? ' withtime' : '')} aria-label={tr('choose_icon_for_0', name)} data-testid="habit-icoon"
+        onClick={e => { e.stopPropagation(); setPickIcon(true) }}>
+        <span class="ri-emoji">{h.icon ? Emoji.show(h.icon, '') : <SmileyPlus size={20} />}</span>
+        {times.length > 0 && <span class="ri-time" data-testid="habit-tijd">{times[0]}{times.length > 1 ? '+' : ''}</span>}
+      </button>
       {pickIcon && <EmojiSheet clearable={h.icon != null && h.icon !== ''} onDismiss={() => setPickIcon(false)}
         onPick={e => { AppStore.dbRaw.setHabitIcon(h.id, e); Ui.commit(); setPickIcon(false) }} />}
       {/* 20 dec (versie 26): alleen de naam en het v-tje klappen de habit open of dicht; de agendaschakelaar nooit */}
@@ -192,7 +192,7 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
           {/* 20 dec (versie 26): het doel klapt mee open, direct onder de naam; zonder doel staan de dagknoppen en het potlood er meteen */}
           {/* 20 dec (versie 26, Techpainter): onder icoon en naam het doel over de volle breedte, rechts ernaast de tijd met een klokje */}
           {hasGoal && <div class="hc-goalrow"><div class="hc-goal" data-testid="habit-doel">{h.goal}</div></div>}
-          {<div class="hc-foot"><WeekButtons h={h} />{clock}
+          {<div class="hc-foot"><WeekButtons h={h} />
             <button type="button" class="hc-edit" aria-label={tr('edit') + ': ' + name} data-testid="habit-bewerk" onClick={e => { e.stopPropagation(); onEdit() }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h3.8L18.6 9.2a2.2 2.2 0 0 0-3.1-3.1L5.2 16.4z" /><path d="M14 7.6l3.1 3.1" /></svg>
             </button></div>}
@@ -245,6 +245,8 @@ export function WeekButtons({ h, person, time = null }: { h: Habit; person?: { l
         <button type="button" class={'wk once' + (onceOn ? ' on' : oncePick ? ' pick' : '')} aria-pressed={onceOn || oncePick}
           aria-label={onceOn ? tr('chip_once_sr') : tr('once_pick_sr')} data-testid="once-knop" onClick={e => { e.stopPropagation(); tapOnce() }}>{tr('chip_once')}</button>
       )}
+      {/* 20 dec (versie 26, Techpainter): zonder Once houdt een onzichtbare plaatshouder de dagenbalk even breed */}
+      {!showOnce && person == null && <span class="wk once wk-ghost" aria-hidden="true">{tr('chip_once')}</span>}
     </div>
   )
 }

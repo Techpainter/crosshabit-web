@@ -1394,3 +1394,20 @@ button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2p
 .dayarrow.in svg { margin-top: 0 !important; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2)); }
 html.has-bg .datepillbox .datepill > span { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.has-bg .datepillbox .datepill, html.has-bg .datepillbox .dayarrow { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: transparent !important; }
+
+/* 20 dec (versie 26, Techpainter): alleen bovenin een subtiel licht randje; iets duidelijkere schaduw */
+:root { --glass: inset 0 1.5px 0 rgb(255 255 255 / .60); --habit-shadow: 0 3px 6px -1px rgb(60 45 25 / .28); }
+:root[data-theme="dark"] { --glass: inset 0 1.5px 0 rgb(255 255 255 / .13); --habit-shadow: 0 3px 7px -1px rgb(0 0 0 / .72); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --glass: inset 0 1.5px 0 rgb(255 255 255 / .13); --habit-shadow: 0 3px 7px -1px rgb(0 0 0 / .72); } }
+/* de schakelaar laat de balk niet meer bewegen (geen overgang meer op de opvulling) */
+.hcard { transition: none !important; }
+/* tijd klein onderin het icoonvak, het icoon iets omhoog */
+.hcard > .rowicon { position: relative; flex-direction: column; }
+.hcard > .rowicon .ri-emoji { display: block; line-height: 1; }
+.hcard > .rowicon.withtime .ri-emoji { transform: translateY(-5px); font-size: 22px; }
+.hcard > .rowicon .ri-time { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 9.5px; line-height: 10px; font-weight: 700; color: var(--ink); opacity: .75;
+  font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
+/* onzichtbare Once houdt de dagenbalk even breed */
+.wk-ghost { visibility: hidden; pointer-events: none; }
+/* personen: licht randje bovenin in plaats van een lijn */
+.pcard { box-shadow: var(--glass), var(--habit-shadow); }
