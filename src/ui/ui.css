@@ -1469,7 +1469,13 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, #000000), color-mix(in srgb, var(--bg) 66%, #000000)) !important; } }
 
 /* ingedrukte scheidingslijn: een donker lijntje met een licht lijntje eronder */
-.tdiv { height: 0; margin: 0 12px; border-top: 1px solid rgb(40 30 15 / .14); border-bottom: 1px solid rgb(255 255 255 / .55); position: relative; z-index: 1; }
+.tdiv { height: 0; margin: 0; border-top: 1px solid rgb(40 30 15 / .14); border-bottom: 1px solid rgb(255 255 255 / .55); position: relative; z-index: 1; }
 :root[data-theme="dark"] .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .tdiv { border-top-color: rgb(0 0 0 / .45); border-bottom-color: rgb(255 255 255 / .07); } }
 .sgroup-body .lang-row { background: transparent !important; }
+/* 20 dec (versie 26, Techpainter): de zachte overgang bovenaan alleen achter datum en tabs; daaronder geen beige of donker vlak meer achter de inhoud */
+html.has-bg .frame::before { height: 170px !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 50%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 75%, transparent 100%) !important; }
+/* geen tweede (gestapelde) kaartvlak binnen een groep in Instellingen */
+.sgroup-body :is(.scard, .card, .scard-merged) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
