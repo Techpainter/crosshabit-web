@@ -872,7 +872,8 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
   }
   return (
     <>
-      <SwipeCard onEdit={null} onDelete={null} onSwipeLeft={remove} swipeLeftLabel={tr('swipe_remove')} radius={framed ? 12 : 0}>{card}</SwipeCard>
+      {/* 20 dec (versie 26, Techpainter): naar links vegen toont een rode knop, net als bij personen; pas een tik erop haalt de habit uit vandaag */}
+      <SwipeCard onEdit={null} onDelete={remove} deleteText={tr('swipe_remove')} deleteLabel={tr('swipe_remove') + ': ' + name} radius={framed ? 12 : 0}>{card}</SwipeCard>
       <button type="button" class="sr" onClick={remove}>{tr('habit_remove_today_description') + ': ' + name}</button>
     </>
   )

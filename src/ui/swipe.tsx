@@ -13,8 +13,10 @@ import { Gesture, SLOP, swallowNextClick } from './dom'
 
 const REVEAL = 116
 
-export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel, class: c, style, children, onSwipeLeft, swipeLeftLabel, radius = 12 }: {
-  onEdit: (() => void) | null | undefined; onDelete: (() => void) | null | undefined; deleteLabel?: string; editButton?: string; editLabel?: string
+export function SwipeCard({ onEdit, onDelete, deleteLabel, deleteText, editButton, editLabel, class: c, style, children, onSwipeLeft, swipeLeftLabel, radius = 12 }: {
+  onEdit: (() => void) | null | undefined; onDelete: (() => void) | null | undefined; deleteLabel?: string
+  /** 20 dec (versie 26): andere tekst op de rode knop (standaard Verwijderen) */
+  deleteText?: string; editButton?: string; editLabel?: string
   class?: string; style?: JSX.CSSProperties; children?: ComponentChildren
   /** 19 dec (wens van Techpainter): ver genoeg naar links vegen voert dit meteen uit (rood vlak met [swipeLeftLabel]); terugvegen annuleert. */
   onSwipeLeft?: (() => void) | null; swipeLeftLabel?: string; radius?: number }) {
@@ -92,7 +94,7 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, editButton, editLabel
       )}
       {x < 0 && onSwipeLeft == null && (
         <div class="swipe-under" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" class="swipe-btn" style={{ background: 'var(--remove)', color: 'var(--on-remove)' }} aria-label={deleteLabel ?? tr('delete')} onClick={press(onDelete)}>{tr('delete')}</button>
+          <button type="button" class="swipe-btn" style={{ background: 'var(--remove)', color: 'var(--on-remove)' }} aria-label={deleteLabel ?? deleteText ?? tr('delete')} onClick={press(onDelete)}>{deleteText ?? tr('delete')}</button>
         </div>
       )}
       <div class={'swipe-top' + (anim ? ' anim' : '')} style={{ transform: x !== 0 ? `translateX(${x}px)` : undefined }}>{children}</div>
