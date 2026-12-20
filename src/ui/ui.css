@@ -1547,3 +1547,13 @@ html.has-bg .frame::before { height: 170px !important;
 .pcard .pcard-head { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)) !important; }
 /* 20 dec (versie 26, Techpainter): to-do's ook met het subtiele verloop van boven naar onder */
 .dcard.task { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent) !important; }
+/* 20 dec (versie 26): zonder tijd staat de naam verticaal in het midden van het icoonvak */
+.hcard.notime > .hc-name { justify-content: center !important; padding-top: 0; }
+/* 20 dec (versie 26, Techpainter): de overgang bovenaan langer, minder dekkend en echt geleidelijk (veel tussenstappen, zachte uitloop) */
+html.has-bg .frame::before { height: 300px !important;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 58%, transparent) 12%,
+    color-mix(in srgb, var(--bg) 50%, transparent) 24%, color-mix(in srgb, var(--bg) 40%, transparent) 36%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 48%, color-mix(in srgb, var(--bg) 20%, transparent) 60%,
+    color-mix(in srgb, var(--bg) 12%, transparent) 72%, color-mix(in srgb, var(--bg) 6%, transparent) 84%,
+    color-mix(in srgb, var(--bg) 2%, transparent) 93%, transparent 100%) !important; }
