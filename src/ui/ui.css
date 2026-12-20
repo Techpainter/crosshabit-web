@@ -1233,3 +1233,11 @@ html.has-bg .done-empty, html.has-bg .suggest-hint { text-shadow: 0 0 2px var(--
 .sgroup-body > .scard, .sgroup-body > .scard-merged { background: transparent; border: 0; border-radius: 0; margin: 0; padding: 14px 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sgroup-body > .scard + .scard, .sgroup-body > * + .scard { border-top: var(--bw) solid var(--line); }
 html.has-bg .sgroup { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+
+/* 20 dec (versie 26, Techpainter): de agendaschakelaar in dezelfde grijsblauwe kleur als de andere schakelaars, zonder icoon, met een duidelijkere schaduw onder het bolletje */
+.planswitch.on .sw-track { background: var(--acc); box-shadow: inset 0 1px 3px rgb(0 0 0 / .28), inset 0 0 0 var(--bw) color-mix(in srgb, var(--acc) 80%, #000); }
+.sw-knob { box-shadow: 0 2px 5px rgb(0 0 0 / .30), 0 1px 1.5px rgb(0 0 0 / .18); }
+/* geen randje links en rechts: het verloop loopt door onder de (doorzichtige) rand */
+.habitrow, .hcard, .folderhead { background-origin: border-box !important; }
+/* Today met een kleine grijsblauwe rand */
+.datepill > span { border: var(--bw) solid color-mix(in srgb, var(--acc) 75%, transparent); }

@@ -60,9 +60,7 @@ export function PlanToggle({ h }: { h: Habit }) {
       onPointerUp={e => { if (e.pointerType === 'mouse') return; clear(); if (long.current) timer.current = setTimeout(() => setTip(false), 1500) }}
       onPointerCancel={() => { clear(); setTip(false) }}>
       <span class="sw-track" aria-hidden="true">
-        <span class="sw-knob">
-          <svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="13" rx="2.6" /><path d="M4.5 10.2h15M8.6 3.8v3.6M15.4 3.8v3.6" /></svg>
-        </span>
+        <span class="sw-knob" />
       </span>
       {tip && <span class="plantip" aria-hidden="true">{label}</span>}
     </button>

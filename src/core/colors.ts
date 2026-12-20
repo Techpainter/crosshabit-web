@@ -83,10 +83,10 @@ export function pastel(hex: string | null | undefined, p: Pal): string | null {
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
   let h = d === 0 ? 0 : max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4)
   if (h < 0) h += 360
-  // 20 dec (versie 26): in donker bijna even levendig als in licht (was 0,24 + 0,62 × s, hoogstens 0,72); de contrastlus houdt de tekst leesbaar
-  const sat = Math.min(0.3 + 0.55 * s, 0.66)
+  // 20 dec (versie 26): in donker voller dan eerst, maar niet fel (was 0,24 + 0,62 × s, hoogstens 0,72); de contrastlus houdt de tekst leesbaar
+  const sat = Math.min(0.2 + 0.45 * s, 0.52)
   const ink = parseHex(p.ink)!
-  let lt = 0.38; let out = hsl(h, sat, lt)
+  let lt = 0.36; let out = hsl(h, sat, lt)
   while (lt > 0.18 && ratio(out, ink) < 4.6) { lt -= 0.01; out = hsl(h, sat, lt) }
   return toHex(out)
 }
