@@ -1545,3 +1545,5 @@ html.has-bg .frame::before { height: 170px !important;
 
 /* 20 dec (versie 26, Techpainter): kop van een persoonskaart (boven de lijn) met een subtiel grijs verloop, open en dicht */
 .pcard .pcard-head { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)) !important; }
+/* 20 dec (versie 26, Techpainter): to-do's ook met het subtiele verloop van boven naar onder */
+.dcard.task { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent) !important; }
