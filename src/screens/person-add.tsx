@@ -157,8 +157,10 @@ export function PersonAddBar({ person }: { person: Person }) {
                 const lib = db.habit(h.id); const ok = okId === h.id; const at = h.atPerson || ok
                 return (
                   <div key={h.id} id={optId(i)} role="option" aria-selected={i === marked} aria-disabled={at || undefined}
-                    class={'suggest-row' + (pulse?.id === h.id ? ' pulse' : '')} style={{ animationDelay: `${i * 40}ms` }}
-                    aria-description={at ? tr('already_at_0_desc', pname) : undefined}>
+                    class={'suggest-row' + (pulse?.id === h.id ? ' pulse' : '')}
+                    aria-description={at ? tr('already_at_0_desc', pname) : undefined}
+                    // 20 dec (versie 26, Techpainter): ook een tik op de naam voegt de habit toe (net als de plus)
+                    onPointerDown={e => e.preventDefault()} onClick={() => { if (!at) addLibrary(h.id) }} style={{ animationDelay: `${i * 40}ms`, cursor: at ? 'default' : 'pointer' }}>
                     <span class="grow" style={{ minWidth: 0 }}>
                       <span class="suggest-name"><Name name={h.name} query={q} /></span>
                       {/* 5.9 (3.1): de map waarin de habit in de bibliotheek staat */}
@@ -166,7 +168,7 @@ export function PersonAddBar({ person }: { person: Person }) {
                     </span>
                     {at
                       ? <span class="suggest-at" key={pulse?.id === h.id ? pulse.n : 0}><span class="suggest-at-name">{tr('already_at_0', pname)}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
-                      : <button type="button" class="suggest-plus" aria-label={tr('add_0_to_1', h.name, pname)} onPointerDown={e => e.preventDefault()} onClick={() => addLibrary(h.id)}>+</button>}
+                      : <button type="button" class="suggest-plus" aria-label={tr('add_0_to_1', h.name, pname)} onPointerDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); addLibrary(h.id) }}>+</button>}
                   </div>
                 )
               })}
