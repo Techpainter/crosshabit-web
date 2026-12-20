@@ -1413,3 +1413,13 @@ html.has-bg .datepillbox .datepill, html.has-bg .datepillbox .dayarrow { -webkit
 .pcard { box-shadow: var(--glass), var(--habit-shadow); }
 .hcard > .rowicon .ri-time { left: -2px; right: -2px; white-space: nowrap; }
 .hcard > .rowicon .ri-more { font-size: 8.5px; margin-left: 1px; color: var(--chip-text); opacity: 1; }
+/* 20 dec (versie 26, Techpainter): geen donkere (of lichte) vlekken meer achter teksten op een foto; alles transparant */
+html.has-bg .onbg, html.has-bg .mlegend-panel, html.has-bg .done-empty, html.has-bg .suggest-hint { text-shadow: none !important; }
+html.has-bg .mlegend-info.onbg, html.has-bg .myself-line, html.has-bg .addtask, html.has-bg .foldheader { filter: none !important; }
+html.has-bg .grip-count { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0; }
+html.has-bg .foldrow { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.has-bg .mlegend-panel .lg { box-shadow: none !important; }
+html.has-bg .grip-bar { box-shadow: none !important; }
+/* citaat en Instellingen: licht randje bovenin in plaats van een lijn */
+.quote { border: 0 !important; box-shadow: var(--glass), var(--habit-shadow); }
+.sgroup { border: 0 !important; box-shadow: var(--glass), var(--habit-shadow) !important; }
