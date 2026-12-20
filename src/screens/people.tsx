@@ -108,10 +108,12 @@ function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; on
   const added = (p: Person | null) => {
     if (p == null) return null
     JustAddedPerson.id = p.id; Ui.commit()
+    // 20 dec (versie 26): na toevoegen meteen naar die persoon (net als een tik op een persoon die je al hebt)
+    Ui.setPersonOpen(p.id, true); jumpTo(`[data-person="${p.id}"]`)
     const name = p.name(AppStore.dbRaw.lang); void Ui.toast(tr('0_added', name)); return name
   }
   return (
-    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_short')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
+    <SearchAddBar query={query} setQuery={onQuery} placeholder={tr('search_or_add_people')} hint={tr('paste_hint_people')} variant="rolesearch" testId="rolmodel-zoekveld" listId="rolmodel-treffers"
       onJump={h => { Ui.setPersonOpen(h.id, true); jumpTo(`[data-person="${h.id}"]`) }}
       hits={res.hits.map(h => ({ ...h, avatar: avatarUrl(h.name) }))} showAdd={!res.exact} addRowLabel={t => tr('add_role_model_0', t)} capitalize="words" importMode="persons"
       leading={<SvgPaths paths={SEARCH_ICON} size={20} color="var(--muted)" />} icons={icons}
@@ -180,7 +182,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   useEffect(() => { if (!isEditing) { dropBg(); dropAv() } }, [isEditing])
   const own = person.key == null
   return (
-    <div data-testid="persoon-kaart" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', overflow: 'hidden' }}>
+    <div data-testid="persoon-kaart" data-person={person.id} style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', border: 'var(--bw) solid var(--line)', overflow: 'hidden' }}>
       {isEditing
         ? (
           <div style={{ padding: 12 }}>

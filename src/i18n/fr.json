@@ -1178,7 +1178,6 @@
  "schedule_activated": "Planning activé",
  "schedule_deactivated": "Planning désactivé",
  "once_pick_sr": "Une fois aujourd'hui, ajouté avec le bouton agenda",
- "search_or_add_short": "Chercher ou ajouter…",
  "days_show_all": "Afficher les jours de toutes les habitudes",
  "days_hide_all": "Masquer les jours de toutes les habitudes",
  "days_show_0": "Afficher les jours : {0}",
@@ -1195,5 +1194,9 @@
  "agenda_tap_at_0": "Rendez-vous de ton agenda, à {0}",
  "time_removed_0": "{0} supprimé",
  "times": "Heures",
- "time_invalid": "Heure non valide"
+ "time_invalid": "Heure non valide",
+ "search_or_add_habits": "Chercher ou ajouter des habitudes…",
+ "search_or_add_people": "Chercher ou ajouter des personnes…",
+ "color_alpha_label": "Habitudes colorées",
+ "color_alpha_desc": "Transparence des habitudes et bandeaux colorés"
 }

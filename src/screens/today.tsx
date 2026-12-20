@@ -18,7 +18,7 @@ import { AgendaStore } from '../ui/agendastore'
 import type { AgItem } from '../core/agenda'
 import { CAL_ICON, CLOCK, DASHED_CIRCLE, dayFontFamily,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
-  SwipeCard, pastel, pickTime, swallowNextClick, usePal, viewportRect,
+  SwipeCard, pastel, colorBg, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { Emoji } from '../core/emoji'
@@ -635,7 +635,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                 {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK, allTasks.filter(t => t.dueTime != null))}
                 {blockActions(b, tr('with_time'))}
                 {open && (
-                  <div role="group" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
+                  <div role="group" class="daybox" aria-label={tr('habits_with_a_time')} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--surface)' }}>
                     {timedEntries.map((e, i) => (
                       <div key={e.key} data-flip={e.key}>
                         {i === nowAt && <NowLine minute={nowMin} />}
@@ -856,7 +856,7 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
     )
   }
   const card = (
-    <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={pastel(db.habitColor(h), p)} icon={h.icon} iconSlot={iconSlot}
+    <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={(() => { const c = pastel(db.habitColor(h), p); return c == null ? null : colorBg(c) })()} icon={h.icon} iconSlot={iconSlot}
       fill={folderFill(db, h)}
       state={current ? tr('due_now') : null} onToggle={() => AppStore.dbRaw.toggleCheck(h.id, date, time)} onToggled={onToggled} middle={middle} />
   )

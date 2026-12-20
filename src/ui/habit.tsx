@@ -17,7 +17,7 @@ import { Body, Btn, Layer, LayerHeader, Legend, Muted, SmallChip, SmileyPlus, We
 import { SwipeCard } from './swipe'
 import type { DragHandle } from './reorder'
 import { TextField } from './fields'
-import { habitBg, reducedMotion } from './theme'
+import { habitBg, habitFlat, reducedMotion } from './theme'
 import { Feedback } from './dom'
 import { OncePick } from './oncepick'
 import { DaysOpen } from './daysopen'
@@ -80,7 +80,7 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
   const now = today()
   const marked = tab ? db.inAgenda(h, now) : h.active
   const content = (
-    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill, '--rowbg': fill,
+    <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow nosel' + (tab ? ' tab' : '')} style={{ background: fill, '--rowbg': bg ?? habitFlat(h),
       // 19 dec (wens van Techpainter): staat hij vandaag in Dag, dan één dikke groene rand
       border: marked ? (tab ? '3px solid var(--plan-green)' : '2.5px solid color-mix(in srgb, var(--acc) 70%, transparent)') : (tab ? '3px solid transparent' : '2.5px solid transparent'), ...rowHandle?.style } as JSX.CSSProperties}>
       {grip?.onKey != null && <>
@@ -153,15 +153,15 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
   const rowHandle = grip.handle
   const content = (
     <div {...(rowHandle as JSX.HTMLAttributes<HTMLDivElement>)} class={'habitrow hcard nosel' + (marked ? ' marked' : '') + (open ? ' open' : '')}
-      style={{ background: habitBg(h), '--rowbg': habitBg(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}
-      // 19 dec (versie 25): een tik op de balk zelf klapt hem open of dicht (knoppen en de open inhoud doen hun eigen ding)
-      onClick={e => { if ((e.target as Element).closest('button, .hc-drawer, input, a')) return; setOpen(o => !o) }}>
+      style={{ background: habitBg(h), '--rowbg': habitFlat(h), ...rowHandle?.style } as JSX.CSSProperties} data-testid="habitkaart" data-habit={h.id}
+>
       {grip.onKey != null && <>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(-1) }}>{tr('move_up') + ': ' + name}</button>
         <button type="button" class="sr" onClick={e => { e.stopPropagation(); grip.onKey?.(1) }}>{tr('move_down') + ': ' + name}</button>
       </>}
       <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>
-      <div class="hc-name">
+      {/* 20 dec (versie 26): alleen de naam en het v-tje klappen de habit open of dicht; de agendaschakelaar nooit */}
+      <div class="hc-name" onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <span class="hc-title">{name}</span>
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
         {/* 19 dec (versie 25, Rik): uitgeklapt staat het doel direct onder de naam */}

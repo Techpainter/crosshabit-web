@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { signal } from '@preact/signals'
 import { AppStore, Ui } from '../state'
 import type { MonthRow, Habit } from '../core/model'
-import { contrastRatio } from '../core/colors'
+import { contrastRatio, pastel } from '../core/colors'
 import { tr, trn, I18n } from '../core/i18n'
 import { keyOf, parseKey } from '../core/dates'
 import {
@@ -150,7 +150,7 @@ export function MonthCard({ r, fill: folderFill, folderName, planned, icon, icon
   // 13 dec: kleuren van de statussen (zonder mapkleur: de kleur van de bevestigknop)
   const ff = folderFill ?? p.accBtn
   // 19 dec (wens van Techpainter): de kopbalk heeft de mapkleur; een map zonder kleur krijgt een rustige beige balk
-  const vars = { '--ff': ff, '--fi': folderFill ? cellInk(folderFill) : p.onBtn, '--fc': folderStrong(ff, p.surface, p.dark), '--fhead': folderFill ?? 'var(--date-bg)' } as unknown as JSX.CSSProperties
+  const vars = { '--ff': ff, '--fi': folderFill ? cellInk(folderFill) : p.onBtn, '--fc': folderStrong(ff, p.surface, p.dark), '--fhead': folderFill ? (pastel(folderFill, p) ?? folderFill) : 'var(--date-bg)' }   // 20 dec (versie 26): in donker de donkere variant van de mapkleur as unknown as JSX.CSSProperties
   return (
     <div {...h} class="mcard" style={{ ...(handle?.style as object), ...vars }}>
       {/* 13 dec: kop in de neutrale kleur; onder de titel de map als pil en "N× afgevinkt · P%" */}

@@ -1178,7 +1178,6 @@
  "schedule_activated": "Schema geactiveerd",
  "schedule_deactivated": "Schema gedeactiveerd",
  "once_pick_sr": "Eenmalig vandaag, kies je met de agendaknop",
- "search_or_add_short": "Zoek of voeg toe…",
  "days_show_all": "Dagen bij alle habits tonen",
  "days_hide_all": "Dagen bij alle habits verbergen",
  "days_show_0": "Dagen tonen: {0}",
@@ -1195,5 +1194,9 @@
  "agenda_tap_at_0": "Afspraak uit je agenda, om {0}",
  "time_removed_0": "{0} weggehaald",
  "times": "Tijden",
- "time_invalid": "Geen geldige tijd"
+ "time_invalid": "Geen geldige tijd",
+ "search_or_add_habits": "Zoek of voeg habits toe…",
+ "search_or_add_people": "Zoek of voeg personen toe…",
+ "color_alpha_label": "Gekleurde habits",
+ "color_alpha_desc": "Doorzichtigheid van gekleurde habits en kopbalken"
 }

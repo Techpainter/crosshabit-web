@@ -9,9 +9,7 @@ import type { Habit } from '../core/model'
 import { tr } from '../core/i18n'
 import { today } from '../core/dates'
 import { HabitLinks } from '../core/links'
-import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, reducedMotion, useBackHandler, useEscape, useVisualViewport } from '../ui'
-import type { JSX } from 'preact'
-import { signal } from '@preact/signals'
+import { OncePick, WeekButtons, Feedback, FolderDropdown, HabitForm, HabitRow, useBackHandler, useEscape, useVisualViewport } from '../ui'
 import { daysLine, daysLineParts } from '../core/labels'
 
 /** Verwijderen met een melding onderin en "Ongedaan maken" (herstelt ook koppelingen; nooit een tweede exemplaar). */
@@ -51,47 +49,25 @@ export function PlanToggle({ h }: { h: Habit }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const long = useRef(false)
   const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }
   useEffect(() => clear, [])
-  // 19 dec (versie 25): aanzetten = het groene rondje veert met groene lijntjes en wordt na een kwart seconde rood;
-  // uitzetten = rustig, zonder veren en lijntjes. De stand staat buiten de knop, want de kaart kan na de tik opnieuw worden opgebouwd.
-  const anim = PlanAnim.value[h.id]
-  const hold = anim?.hold === true
-  const press = () => {
-    const turningOn = !on
-    if (!reducedMotion()) {
-      const n = (PlanAnim.value[h.id]?.n ?? 0) + 1
-      PlanAnim.value = { ...PlanAnim.value, [h.id]: { kind: turningOn ? 'pop' : 'calm', n, hold: turningOn } }
-      if (turningOn) setTimeout(() => {
-        const cur = PlanAnim.value[h.id]; if (cur?.n === n) PlanAnim.value = { ...PlanAnim.value, [h.id]: { ...cur, hold: false } }
-      }, PLAN_HOLD_MS)
-      // daarna weg, zodat de animatie niet opnieuw speelt als de kaart later weer verschijnt
-      setTimeout(() => { const cur = PlanAnim.value[h.id]; if (cur?.n === n) { const next = { ...PlanAnim.value }; delete next[h.id]; PlanAnim.value = next } }, 700)
-    }
-    tap()
-  }
-  const shown = on && !hold
+  // 20 dec (versie 26, Techpainter): een schakelaar in plaats van het rondje met plus of min. Aan (groen) = gepland en in Dag; uit = grijs.
+  // De tik blijft bij de schakelaar: de habit klapt er niet van open.
   return (
-    <button type="button" class={'planswitch' + (shown ? ' on' : '') + (anim ? ' ' + anim.kind : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
-      onClick={() => { if (long.current) { long.current = false; return } setTip(false); press() }}
+    <button type="button" role="switch" aria-checked={on} class={'planswitch sw' + (on ? ' on' : '')} aria-label={`${label}: ${name}`} data-testid="daglijst-knop"
+      onClick={e => { e.stopPropagation(); if (long.current) { long.current = false; return } setTip(false); tap() }}
       onContextMenu={e => e.preventDefault()}
       onMouseEnter={() => { clear(); timer.current = setTimeout(() => setTip(true), 450) }} onMouseLeave={() => { clear(); setTip(false) }}
       onPointerDown={e => { e.stopPropagation(); if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = setTimeout(() => { long.current = true; setTip(true) }, 500) }}
       onPointerUp={e => { if (e.pointerType === 'mouse') return; clear(); if (long.current) timer.current = setTimeout(() => setTip(false), 1500) }}
       onPointerCancel={() => { clear(); setTip(false) }}>
-      <span class="plandisc" key={'d' + (anim?.n ?? 0)} aria-hidden="true" />
-      {anim?.kind === 'pop' && <span class="planrays" key={'r' + anim.n} aria-hidden="true">{[120, 160, 200, 240, 280].map(a => <i key={a} style={{ '--a': a + 'deg' } as JSX.CSSProperties} />)}</span>}
-      <svg class="planicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true">
-        <rect x="2.6" y="5" width="14.6" height="13.4" rx="2.4" /><path d="M2.6 9.4h14.6" /><path d="M6.6 2.9v4M13.2 2.9v4" />
-        <circle class="gap0" cx="17.6" cy="17.6" r="5.6" /><circle class="gap" cx="17.6" cy="17.6" r="5.6" /><circle class="badge" cx="17.6" cy="17.6" r="4.6" />
-        <path class="mark" d={shown ? 'M15.3 17.6h4.6' : 'M15.3 17.6h4.6M17.6 15.3v4.6'} />
-      </svg>
+      <span class="sw-track" aria-hidden="true">
+        <span class="sw-knob">
+          <svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="13" rx="2.6" /><path d="M4.5 10.2h15M8.6 3.8v3.6M15.4 3.8v3.6" /></svg>
+        </span>
+      </span>
       {tip && <span class="plantip" aria-hidden="true">{label}</span>}
     </button>
   )
 }
-/** 19 dec (versie 25): zo lang blijft het rondje groen met het plusje voordat het rood wordt. */
-const PLAN_HOLD_MS = 240
-/** Animatiestand van de agendaknoppen, per habit. */
-const PlanAnim = signal<Record<string, { kind: 'pop' | 'calm'; n: number; hold: boolean }>>({})
 /** Vandaag-lijst: melding na plus of min blijft minstens 4 seconden staan. */
 export const TODAY_TOAST_MS = 5000
 
@@ -138,12 +114,13 @@ export function EditHabitLayer({ id, onClose, planOnSave = false }: { id: string
   if (h == null) return null
   return (
     <div ref={root} data-testid="bewerken-laag"
-      style={{ position: 'absolute', left: 0, right: 0, top: vv.top, height: vv.height, background: 'rgba(0, 0, 0, .45)', display: 'flex', justifyContent: 'center',
+      style={{ position: 'absolute', left: 0, right: 0, top: vv.top, height: vv.height, background: 'transparent', display: 'flex', justifyContent: 'center',
         alignItems: vv.ime ? 'flex-start' : 'center', boxSizing: 'border-box',
         padding: 'calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left))' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       {/* 5.5: geen titel "Habit bewerken" meer (meer ruimte); de schermlezer hoort hem nog wel */}
-      <div role="dialog" aria-modal="true" aria-label={tr('edit_habit')}
+      {/* 20 dec (versie 26, Techpainter): het venster komt naar voren met een schaduw; geen donkere laag erachter */}
+      <div role="dialog" aria-modal="true" aria-label={tr('edit_habit')} class="editpop"
         style={{ width: '100%', maxWidth: 520, maxHeight: '100%', borderRadius: 16, background: 'var(--bg)', padding: 16, display: 'flex', flexDirection: 'column', minHeight: 0, boxSizing: 'border-box' }}>
         <style>{'.edit-habit-form > div:first-child { padding-top: 8px; margin-top: -8px; }'}</style>
         <HabitForm class="edit-habit-form" initName={h.name(db.lang)} initTimes={h.times} initDays={h.inLibrary || planOnSave ? db.formDays(h) : h.days} initCat={h.categoryId} initGoal={h.goal} initIcon={h.icon} onCancel={onClose}

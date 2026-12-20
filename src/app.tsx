@@ -108,7 +108,7 @@ function Header({ settingsOpen, onSettings, onDateChange }: { settingsOpen: bool
           <QuoteIcon color={open ? 'var(--acc)' : 'var(--ink)'} />
         </button>
         <button type="button" class="iconbtn" aria-label={tr('settings')} aria-current={settingsOpen ? 'page' : undefined} onClick={onSettings}>
-          <SvgPaths paths={GEAR} size={24} color={settingsOpen ? 'var(--acc)' : 'var(--ink)'} stroke={settingsOpen ? 2.2 : 1.8} />
+          <SvgPaths paths={GEAR} size={26} color={settingsOpen ? 'var(--acc)' : 'var(--ink)'} stroke={settingsOpen ? 2.4 : 2.1} />
         </button>
       </>
     } />
@@ -270,7 +270,7 @@ function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: 
           </button>
         )
       })}
-      {barX != null && sel < tabs.length && <div class={'tab-bar' + (anim.current ? ' anim' : '')} style={{ transform: `translateX(${barX - 14}px)` }} />}
+      {barX != null && sel < tabs.length && <div class={'tab-bar' + (anim.current ? ' anim' : '')} style={{ transform: `translateX(${barX - 21}px)` }} />}
     </div>
   )
 }

@@ -246,7 +246,8 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, ctx, handle
     description={tr('folder_toggle_0', name)} color={f.color} fixed={f.system} onToggle={onToggle}
     paused={f.paused} onPause={f.system ? undefined : () => { AppStore.dbRaw.setFolderPaused(f.id, !f.paused); Ui.commit() }} />
   return (
-    <div ref={box} data-folder={f.id} class={f.paused ? 'folder-is-paused' : undefined} style={{ paddingBottom: 8 }}>
+    // 20 dec (versie 26): in Unsorted is geen tekst te selecteren (lang indrukken sleept, het selecteert niet)
+    <div ref={box} data-folder={f.id} class={[f.paused && 'folder-is-paused', f.system && 'nosel'].filter(Boolean).join(' ') || undefined} style={{ paddingBottom: 8 }}>
       {renaming ? <RenameRow f={f} onDone={() => setRenaming(false)} />
         : f.system ? header
         : <SwipeCard onEdit={() => setRenaming(true)} deleteLabel={tr('delete_folder_0', name)} onDelete={() => {
