@@ -326,8 +326,8 @@ export function FoldHeader({ title, badge, open, icon, badgeDesc = badge, onTogg
             ? { color: 'var(--ink)', fontFamily: 'var(--font-hand)', fontSize: Math.round(t.headSp * (day ? 1.1 : 1.3)), fontWeight: 700, minWidth: 0, lineHeight: 1.1 }
             // 20 dec (versie 26, Techpainter): in Dag (To-do's, Gedaan) kleiner maar vet
             : { color: 'var(--ink)', fontSize: day ? Math.round(t.headSp * 0.82) : t.headSp, fontWeight: 700, minWidth: 0 }}>{title}</span>}
-        {/* 20 dec (versie 26): de telling optisch in het midden van de naam (cijfers staan hoger dan kleine letters, dus 1,5 px omlaag) */}
-        {badge !== '' && <span style={{ color: 'var(--muted)', fontSize: 13, whiteSpace: 'pre', flex: '0 0 auto', fontVariantNumeric: 'tabular-nums', transform: 'translateY(1.5px)' }}>{'  ' + badge}</span>}
+                {/* 20 dec (versie 26, Techpainter): in Dag geen tellertjes meer naast To-do's en Gedaan */}
+        {badge !== '' && !day && <span style={{ color: 'var(--muted)', fontSize: 13, whiteSpace: 'pre', flex: '0 0 auto', fontVariantNumeric: 'tabular-nums', transform: 'translateY(1.5px)' }}>{'  ' + badge}</span>}
       </button>
       {trailing}
     </div>

@@ -13,7 +13,7 @@ import { personMatches } from '../core/search'
 import { HabitLinks } from '../core/links'
 import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, EmojiButton, EmojiSheet, EstimateBadge, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, EmojiButton, EmojiSheet, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -402,7 +402,6 @@ function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle;
     <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={null} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
       subline={null} titleTime={h.times.join(', ')}
-      badge={db.isEstimatedDays(h) ? <EstimateBadge /> : undefined}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {
           const d = AppStore.dbRaw; const n = d.habits.length; HabitLinks.addToLibrary(d, h.id); Ui.commit()

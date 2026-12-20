@@ -440,13 +440,6 @@ export function EmojiSheet({ clearable = false, onDismiss, onPick, title, top }:
 
 
 
-/** fixes v3 (37): label "Inschatting" naast de dagen; tikken toont een korte uitleg. */
-export function EstimateBadge() {
-  return (
-    <button type="button" class="estimate-badge" data-testid="inschatting" aria-label={tr('estimated_days') + '. ' + tr('estimated_days_hint')}
-      onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); void Ui.toast(tr('estimated_days_hint')) }}><span>{tr('estimated_days')}</span></button>
-  )
-}
 
 /**
  * 19 dec (versie 25, Rik): een tijd intypen in plaats van kiezen. Cijfertoetsenbord; "930" wordt 09:30. Enter of weg tikken bewaart,

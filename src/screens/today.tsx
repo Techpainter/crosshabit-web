@@ -644,7 +644,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                     {timedEntries.map((e, i) => (
                       <div key={e.key} data-flip={e.key} style={{ position: 'relative' }}>
                         {i === nowAt && i > 0 && <NowLine minute={nowMin} place="between" />}
-                        {i > 0 && i !== nowAt && <div style={{ margin: '0 12px', height: 1, background: 'var(--line)' }} />}
+                        {/* 20 dec (versie 26, Techpainter): geen lijntjes tussen de geplande habits; alleen de nu-lijn */}
                         {e.el}
                       </div>
                     ))}
@@ -886,7 +886,7 @@ function GripHeader({ title, badge, badgeDesc, open, handle, onToggle, icons, mo
       <button type="button" {...(handle as unknown as JSX.HTMLAttributes<HTMLButtonElement>)} class="grip" aria-expanded={open} aria-label={`${title}, ${badgeDesc}`}
         data-testid="groep-greep" onClick={() => { AppStore.introAct(); onToggle() }}>
         <span class="grip-bar" aria-hidden="true" />
-        <span class="grip-count" aria-hidden="true">{badge}</span>
+        {/* 20 dec (versie 26, Techpainter): geen tellertjes meer in Dag (alleen bij de voortgangsbalk) */}
       </button>
       {!open && (
         <button type="button" class="foldrow" aria-hidden="true" tabIndex={-1} onClick={() => { AppStore.introAct(); onToggle() }} data-testid="groep-ingeklapt">
