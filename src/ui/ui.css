@@ -1442,3 +1442,6 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 .pbar .pbar-fill { border-radius: 5px; box-shadow: inset 0 2px 1px rgb(255 255 255 / .55), inset 0 -2px 2px rgb(0 0 0 / .18); }
 .pbar .pbar-fill::after { content: ''; position: absolute; left: 4px; right: 4px; top: 2px; height: 2px; border-radius: 1px; background: rgb(255 255 255 / .55); }
 .pbar .pbar-fill:not([style*="gradient"]) { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #FFFFFF), var(--acc) 55%, color-mix(in srgb, var(--acc) 85%, #000000)) !important; }
+/* 20 dec (versie 26): geen glanslijntje meer; een licht randje bovenin op de vulling (ook bij regenboog) */
+.pbar .pbar-fill::after { content: none !important; }
+.pbar .pbar-fill { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .60), inset 0 -1.5px 1px rgb(0 0 0 / .12) !important; }
