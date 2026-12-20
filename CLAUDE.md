@@ -113,3 +113,11 @@ git push origin gh-pages
 - Alle eerdere briefings staan in `docs/briefings/`, op datum. De laatste is `2026-12-14-crosshabit-web-fixes-claude-code4.md`.
 - Open punten bij de overdracht staan in `docs/open-punten.md`.
 - De bronnen voor de dagen van beroemde personen staan in `docs/beroemde-personen-dagen-inschatting.md`.
+
+## Fase 4 (web, 20 december 2026)
+
+- W-06: het script is in stukken verdeeld (`vite.config.ts`, `manualChunks`): `lib` (bibliotheken), `texts` (de vijf talen), `content` (citaten, bekende personen, oude doelen) en de app zelf. Geen stuk is groter dan 500 kB.
+- W-07: de service worker bewaart elke getoonde afbeelding (avatars, achtergronden van bekende personen) zodat ze offline werken; offline krijgt een afbeelding een fout en nooit de startpagina. Alleen een paginaverzoek valt terug op de app.
+- W-08: `scripts/deploy.sh` publiceert de losse achtergrond-viewer (`public/imageviewer/index.html` en `manifest.json`) niet meer; de beelden zelf wel. De staande beelden van 1440 breed blijven: die zijn voor hoge schermen.
+- W-14: `src/core/model.ts` is opgesplitst in `model-base.ts` (vaste waarden en hulpjes), `model-entities.ts` (de klassen) en `model.ts` (Db). `model.ts` geeft alles door, dus imports blijven `from '../core/model'`.
+- W-03 (IndexedDB) is bewust nog niet gedaan.
