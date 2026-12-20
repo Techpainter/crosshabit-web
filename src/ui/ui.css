@@ -1383,3 +1383,14 @@ button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2p
 .datepill > span { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 78%, #FFFFFF), color-mix(in srgb, var(--acc) 92%, #000000)) !important; color: #FFFFFF !important;
   box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .45), inset 0 -1.5px 0 rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12), 0 2px 4px rgb(30 45 60 / .25) !important;
   text-shadow: 0 1px 1px rgb(0 0 0 / .18); }
+
+/* 20 dec (versie 26, Techpainter): Today met de pijltjes erin: één grijsblauwe knop met verloop en glasrandje */
+.datepillbox { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; height: 40px; border-radius: 999px; padding: 0 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 78%, #FFFFFF), color-mix(in srgb, var(--acc) 92%, #000000));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .45), inset 0 -1.5px 0 rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12), 0 2px 4px rgb(30 45 60 / .25); }
+.datepillbox .datepill { min-height: 40px; }
+.datepillbox .datepill > span { background: transparent !important; box-shadow: none !important; padding: 0 4px !important; min-height: 40px; }
+.dayarrow.in { width: 32px; height: 40px; color: rgb(255 255 255 / .92); }
+.dayarrow.in svg { margin-top: 0 !important; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2)); }
+html.has-bg .datepillbox .datepill > span { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.has-bg .datepillbox .datepill, html.has-bg .datepillbox .dayarrow { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: transparent !important; }

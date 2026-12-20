@@ -24,7 +24,7 @@ export function textWidth(text: string, sizePx: number, weight: number = 400, fa
 function Chevron({ left = false }: { left?: boolean }) {
   return (
     <svg width={7} height={12} viewBox="0 0 7 12" aria-hidden="true" style={{ marginTop: 4 }}>
-      <path d={left ? 'M5.4 1L1.4 6l4 5' : 'M1.6 1l4 5-4 5'} fill="none" stroke="var(--tab-text)" stroke-width={1.3} stroke-linecap="round" stroke-linejoin="round" />
+      <path d={left ? 'M5.4 1L1.4 6l4 5' : 'M1.6 1l4 5-4 5'} fill="none" stroke="currentColor" stroke-width={1.6} stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   )
 }
@@ -70,11 +70,14 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
     <div ref={bar} class="datebar" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { drag.current.on = false }}>
       <div class="datebar-date">
         {/* 5.0: ‹ [Vandaag] › — enkele aanhalingshoeken als echte tekens, licht en zonder tikanimatie */}
-        <button type="button" class="dayarrow" aria-label={tr('previous_day')} onClick={() => go(addDaysKey(sel, -1))}><Chevron left /></button>
+        {/* 20 dec (versie 26, Techpainter): de pijltjes zitten in de grijsblauwe knop zelf */}
+        <div class="datepillbox">
+        <button type="button" class="dayarrow in" aria-label={tr('previous_day')} onClick={() => go(addDaysKey(sel, -1))}><Chevron left /></button>
         <button type="button" class="datepill" aria-label={Days.spoken(sel, lang) + tr('choose_date_2')} onClick={e => pickDate(sel, go, e.currentTarget as Element)}>
           <FitText text={label} maxSp={20} minSp={13} weight={700} style={{ borderRadius: 999, background: 'var(--date-bg)', padding: '4px 14px', lineHeight: '24px', minWidth: pillMin, textAlign: 'center', boxSizing: 'border-box' }} />
         </button>
-        <button type="button" class="dayarrow" aria-label={tr('next_day')} onClick={() => go(addDaysKey(sel, 1))}><Chevron /></button>
+        <button type="button" class="dayarrow in" aria-label={tr('next_day')} onClick={() => go(addDaysKey(sel, 1))}><Chevron /></button>
+        </div>
         {/* 5.8 (punt 20): ↻ direct rechts van het pijltje "volgende dag" */}
         {oneRow && chip}
       </div>
