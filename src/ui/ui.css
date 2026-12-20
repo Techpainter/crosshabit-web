@@ -1490,3 +1490,12 @@ html.has-bg .frame::before { height: 170px !important;
 .datepillbox { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .45) !important; }
 :root[data-theme="dark"] .datepillbox { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .06) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .06) !important; } }
+/* 20 dec (versie 26, Techpainter): dagknopjes als ingedrukte vakjes in een scherm; een gekozen dag zit nog iets dieper */
+.wkseg { box-shadow: none !important; }
+.wkseg .wk { box-shadow: inset 0 1.5px 2.5px rgb(40 30 15 / .20), inset 0 -1px 0 rgb(255 255 255 / .55) !important; }
+.wkseg .wk.on, .wkseg .wk.pick, .wk.once.on, .wk.once.pick { box-shadow: inset 0 2px 4px rgb(20 40 25 / .32), inset 0 -1px 0 rgb(255 255 255 / .35) !important; }
+:root[data-theme="dark"] .wkseg .wk { box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .55), inset 0 -1px 0 rgb(255 255 255 / .06) !important; }
+:root[data-theme="dark"] :is(.wkseg .wk.on, .wkseg .wk.pick, .wk.once.on, .wk.once.pick) { box-shadow: inset 0 2px 5px rgb(0 0 0 / .65), inset 0 -1px 0 rgb(255 255 255 / .08) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .wkseg .wk { box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .55), inset 0 -1px 0 rgb(255 255 255 / .06) !important; }
+  :root:not([data-theme]) :is(.wkseg .wk.on, .wkseg .wk.pick, .wk.once.on, .wk.once.pick) { box-shadow: inset 0 2px 5px rgb(0 0 0 / .65), inset 0 -1px 0 rgb(255 255 255 / .08) !important; } }
+.wk.once:not(.wk-ghost) { box-shadow: inset 0 1.5px 2.5px rgb(40 30 15 / .20), inset 0 -1px 0 rgb(255 255 255 / .55); }
