@@ -225,9 +225,8 @@ export function WeekButtons({ h, person, time = null }: { h: Habit; person?: { l
   const tapOnce = () => {
     const x = AppStore.dbRaw
     if (onceOn) { x.setOnce(h.id, false, now); OncePick.set(h.id, now, false) }
-    else if (oncePick) OncePick.set(h.id, now, false)
-    else if (x.inAgenda(h, now)) { x.setOnce(h.id, true, now); Ui.circle(0) }      // schema staat al aan: meteen erbij
-    else OncePick.set(h.id, now, true)
+    // 20 dec (versie 26, Techpainter): Once zet de habit meteen eenmalig in vandaag (de schakelaar gaat aan); geen tussenstap meer
+    else { x.setOnce(h.id, true, now); OncePick.set(h.id, now, false); Ui.circle(0) }
     Ui.commit(); Feedback.haptic()
   }
   return (
