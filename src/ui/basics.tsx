@@ -323,8 +323,9 @@ export function FoldHeader({ title, badge, open, icon, badgeDesc = badge, onTogg
         <span style={{ width: 22, color: 'var(--muted)', fontSize: 16, flex: '0 0 auto' }} aria-hidden="true">{open ? '▾' : '▸'}</span>
         {icon ? <SvgPaths paths={icon} size={24} color="var(--ink)" stroke={1.9} />
           : <span class="ellipsis" role="heading" aria-level={2} style={day && AppStore.db.settings.dayFont === 'hand' && handCovers(title)
-            ? { color: 'var(--ink)', fontFamily: 'var(--font-hand)', fontSize: Math.round(t.headSp * 1.3), fontWeight: 700, minWidth: 0, lineHeight: 1.1 }
-            : { color: 'var(--ink)', fontSize: t.headSp, fontWeight: 700, minWidth: 0 }}>{title}</span>}
+            ? { color: 'var(--ink)', fontFamily: 'var(--font-hand)', fontSize: Math.round(t.headSp * (day ? 1.1 : 1.3)), fontWeight: 700, minWidth: 0, lineHeight: 1.1 }
+            // 20 dec (versie 26, Techpainter): in Dag (To-do's, Gedaan) kleiner maar vet
+            : { color: 'var(--ink)', fontSize: day ? Math.round(t.headSp * 0.82) : t.headSp, fontWeight: 700, minWidth: 0 }}>{title}</span>}
         {badge !== '' && <span style={{ color: 'var(--muted)', fontSize: 13, whiteSpace: 'pre', flex: '0 0 auto', fontVariantNumeric: 'tabular-nums' }}>{'  ' + badge}</span>}
       </button>
       {trailing}

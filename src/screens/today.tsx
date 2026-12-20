@@ -648,7 +648,8 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                         {e.el}
                       </div>
                     ))}
-                    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `var(--bw) solid ${alphaHex(p.acc, 0.4)}`, pointerEvents: 'none' }} />
+                    {/* 20 dec (versie 26, Techpainter): glasrandje over de habits heen (een rand binnen de kaart zou onder de gekleurde regels verdwijnen) */}
+                    <div aria-hidden="true" class="glass-over" style={{ position: 'absolute', inset: 0, borderRadius: 16, pointerEvents: 'none', zIndex: 4 }} />
                   </div>
                   {nowAt === timedEntries.length && timedEntries.length > 0 && <NowLine minute={nowMin} place="after" />}
                   </>
@@ -749,11 +750,6 @@ function DoneTaskCard({ t, date, now, onToggled }: { t: Task; date: string; now:
       )}
     </>
   )
-}
-
-function alphaHex(hex: string, a: number): string {
-  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex); if (!m) return hex
-  const n = parseInt(m[1], 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
 }
 
 /* ---------------- één habitregel ---------------- */

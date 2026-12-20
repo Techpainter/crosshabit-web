@@ -219,7 +219,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
               {/* fixes v3 (17): een tik op het icoon opent de bestaande icoonkiezer; de keuze wordt meteen bewaard */}
               <button type="button" class={'pavatar-btn' + (trying ? ' ov-ring' : '')} data-testid="persoon-avatar" aria-label={tr('person_icon_pick_description')}
                 onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setPicking(true) }}>
-                <PersonAvatar person={person} lang={db.lang} size={50} />
+                <PersonAvatar person={person} lang={db.lang} size={56} />
               </button>
               {picking && <EmojiSheet clearable={person.emoji() !== '' && personAvatar(person, db.lang) == null} onDismiss={() => setPicking(false)} title={name}
                 top={personAvatar(person, db.lang) != null ? <AvatarIconSwitch person={person} onDone={() => setPicking(false)} /> : undefined}
