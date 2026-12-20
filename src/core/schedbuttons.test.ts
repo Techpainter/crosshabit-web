@@ -4,7 +4,7 @@ import { Db } from './model'
 /** Specificatie van Techpainter (19 dec): dagknoppen, Once en de agendaknop op de habitkaart. 2026-12-19 is een zaterdag (6). */
 const SAT = '2026-12-19', SUN = '2026-12-20'
 describe('dagknoppen en Once', () => {
-  it('versie 25: een dag tikken maakt de habit meteen actief; min zet uit en onthoudt de dagen; weer een dag tikken = actief', () => {
+  it('een dag tikken maakt een habit zonder dagen meteen actief; uit onthoudt de dagen; dan verandert een tik alleen de dagen (blijft uit)', () => {
     const d = Db.seeded('en'); const h = d.createHabit('Lezen', null, new Set([1, 2, 3, 4, 5, 6, 7]), null)
     d.toggleDay(h.id, 1, SAT)
     expect(d.schedOn(h)).toBe(true); expect([...h.days]).toEqual([1])
@@ -13,7 +13,7 @@ describe('dagknoppen en Once', () => {
     expect(d.deactivateSchedule(h.id, SAT)).toBe(false)
     expect(h.active).toBe(false); expect([...d.formDays(h)].sort()).toEqual([1, 3])
     d.toggleDay(h.id, 5, SAT)
-    expect(d.schedOn(h)).toBe(true); expect([...h.days].sort()).toEqual([1, 3, 5])
+    expect(d.schedOn(h)).toBe(false); expect([...h.days].sort()).toEqual([1, 3, 5])
     d.toggleDay(h.id, 1, SAT); d.toggleDay(h.id, 3, SAT); d.toggleDay(h.id, 5, SAT)
     expect(h.active).toBe(false)
   })

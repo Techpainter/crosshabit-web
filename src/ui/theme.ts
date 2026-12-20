@@ -32,7 +32,11 @@ export function pastel(hex: string | null | undefined, p: Pal = usePal()): strin
 /** Achtergrond van een habitkaart: de kleur van zijn map, anders het gewone kaartvlak. */
 export function habitBg(h: Habit, p: Pal = usePal()): string {
   const c = pastelCore(AppStore.db.habitColor(h), p)
-  return c == null ? 'var(--surface)' : colorBg(c)
+  return c == null ? plainBg() : colorBg(c)
+}
+/** 20 dec (versie 26, Techpainter): een habit zonder mapkleur: de kaartkleur met een subtiel grijs verloop van boven naar onder. */
+export function plainBg(): string {
+  return 'linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent)'
 }
 /** Dezelfde kleur zonder verloop (voor SVG-vullingen die de kaartkleur nodig hebben). */
 export function habitFlat(h: Habit, p: Pal = usePal()): string {
@@ -46,7 +50,8 @@ export function habitFlat(h: Habit, p: Pal = usePal()): string {
  */
 export function colorBg(c: string): string {
   const a = (k: number) => `color-mix(in srgb, ${c} calc(var(--card-a, 1) * var(--color-a, .85) * ${k}%), transparent)`
-  return `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), linear-gradient(90deg, ${a(45)} 0%, ${a(100)} 32%)`
+  // 20 dec (versie 26, Techpainter): alleen een verloop van boven (licht) naar onder (donker); geen uitloop meer naar links
+  return `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), ${a(100)}`
 }
 
 const ALPHA_KEY = 'crosshabit-kleur-alpha'

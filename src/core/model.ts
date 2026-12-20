@@ -762,9 +762,13 @@ export class Db {
   /** Dagknop: een gekozen dag eraf, een andere erbij. Schema aan blijft aan (zonder dagen gaat het uit); uit blijft uit, de dagen worden onthouden. */
   toggleDay(id: string, day: number, date: string): void {
     const h = this.habit(id); if (!h) return
-    const days = new Set(this.formDays(h)); if (days.has(day)) days.delete(day); else days.add(day)
+    const before = this.formDays(h)
+    const days = new Set(before); if (days.has(day)) days.delete(day); else days.add(day)
     // 19 dec (versie 25): één of meer dagen = meteen actief; geen dagen = niet actief
     if (days.size === 0) { h.days = days; h.active = false; if (h.startDate == null) h.startDate = date; return }
+    // 20 dec (versie 26, Techpainter): staat de schakelaar uit met onthouden (lichtblauwe) dagen, dan verandert een tik alleen die dagen;
+    // de habit wordt niet actief. Een habit zonder dagen wordt met de eerste dag nog wel meteen actief.
+    if (!this.schedOn(h) && before.size > 0) { h.days = days; if (h.startDate == null) h.startDate = date; return }
     this.setSchedule(id, true, days, date)
     if (days.has(this.weekday(date))) h.skipDates = h.skipDates.filter(d => d !== date)
   }

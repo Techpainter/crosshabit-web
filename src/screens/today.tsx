@@ -19,7 +19,7 @@ import { AgendaStore } from '../ui/agendastore'
 import type { AgItem } from '../core/agenda'
 import { CAL_ICON, CLOCK, DASHED_CIRCLE, dayFontFamily,
   Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
-  SwipeCard, pastel, colorBg, pickTime, swallowNextClick, usePal, viewportRect,
+  SwipeCard, pastel, colorBg, plainBg, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
 import { Emoji } from '../core/emoji'
@@ -859,7 +859,7 @@ function TodayCard({ slot, screenDate, canCheck, framed, iconSlot, onToggled, re
     )
   }
   const card = (
-    <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={(() => { const c = pastel(db.habitColor(h), p); return c == null ? null : colorBg(c) })()} icon={h.icon} iconSlot={iconSlot}
+    <CheckCard name={name} done={done} canCheck={canCheck} style={framed ? 'framed' : 'plain'} bold={current} tint={(() => { const c = pastel(db.habitColor(h), p); return c == null ? plainBg() : colorBg(c) })()} icon={h.icon} iconSlot={iconSlot}
       fill={folderFill(db, h)}
       state={current ? tr('due_now') : null} onToggle={() => AppStore.dbRaw.toggleCheck(h.id, date, time)} onToggled={onToggled} middle={middle} />
   )
