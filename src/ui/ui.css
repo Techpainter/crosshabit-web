@@ -1357,3 +1357,7 @@ button.rowicon:focus-visible { outline: 2px solid var(--acc); outline-offset: 2p
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --glass: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 -1.5px 0 rgb(0 0 0 / .40), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 10px 14px -10px rgb(255 255 255 / .08); } }
 .hcard, .habitrow, .mcard, .daybox, .dcard.box, .folderhead { box-shadow: var(--glass), var(--habit-shadow) !important; }
 .daybox .dcard { box-shadow: none !important; }
+/* 20 dec (versie 26, Techpainter): buiten het lichte glasrandje geen kleur meer: een habit zonder groene rand heeft geen (doorzichtige) rand,
+   de ruimte zit in de opvulling, zodat de kaart even groot blijft */
+.hcard:not(.marked) { border-width: 0 !important; padding: 13px !important; }
+.hcard.marked { padding: 10px !important; background-clip: padding-box !important; background-origin: padding-box !important; }
