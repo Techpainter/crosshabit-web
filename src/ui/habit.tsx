@@ -167,12 +167,12 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
         <span class="hc-title">{name}</span>
         {subline != null && subline !== '' && <span class="hc-sub">{subline}</span>}
       </div>
-      <div class="hc-right" data-testid="habit-tijd">{times.length > 0 && <span>{times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span>}</div>
       <button type="button" class="hc-chev" aria-expanded={open} aria-label={tr(open ? 'days_hide_0' : 'days_show_0', name)} data-testid="habit-uitklap"
         onPointerDown={stop} onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
-      <div class="hc-agenda">{trailing}</div>
+      {/* 20 dec (versie 26, Techpainter): de tijd klein onder de schakelaar (één tijd, "+2" als er meer zijn) */}
+      <div class="hc-agenda">{trailing}{times.length > 0 && <span class="hc-agtime" data-testid="habit-tijd">{times[0]}{times.length > 1 && <span class="hc-more">{' +' + (times.length - 1)}</span>}</span>}</div>
       <div class="hc-drawer" ref={drawer} style={{ height: open ? 'auto' : '0px', overflow: open ? 'visible' : 'hidden' }} aria-hidden={!open}>
         <div class="hc-inner" onPointerDown={stop}>
           {/* 19 dec (versie 25, Rik): rechtsonder een klein potlood: Habit bewerken (naast vegen naar rechts) */}
