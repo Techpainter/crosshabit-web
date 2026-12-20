@@ -223,15 +223,16 @@ function circlePath(w: number, h: number): { d: string; rx: number; ry: number }
 function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: number) => void }) {
   const row = useRef<HTMLDivElement>(null); const tabEls = useRef<(HTMLButtonElement | null)[]>([])
   const labels = useRef<(HTMLSpanElement | null)[]>([])
-  const [fit, setFit] = useState({ sp: 14, pad: 8 }); const [barX, setBarX] = useState<number | null>(null); const anim = useRef(false)
+  const [fit, setFit] = useState({ sp: 15, pad: 8 }); const [barX, setBarX] = useState<number | null>(null); const anim = useRef(false)
   const weights = tabs.map((_, i) => (i === 2 ? 1.3 : 1)); const sum = weights.reduce((a, b) => a + b, 0)
   const circle = useTabCircle(); const circleTab = Ui.circleTab
   useLayoutEffect(() => {
     const measure = () => {
       const avail = (row.current?.clientWidth ?? 0) - 2; if (avail <= 0) return
       // gemeten met het zwaarste gewicht (actief), zodat geen enkel tabblad afgekapt wordt
-      const fits = (sp: number, pad: number) => tabs.every((t, i) => textWidth(t, sp, 500) + pad * 2 <= avail * weights[i] / sum)
-      let sp = 14, pad = 8
+      // 20 dec (versie 26, Techpainter): vet en iets groter (15 in plaats van 14); past het niet, dan wordt het stap voor stap kleiner
+      const fits = (sp: number, pad: number) => tabs.every((t, i) => textWidth(t, sp, 700) + pad * 2 <= avail * weights[i] / sum)
+      let sp = 15, pad = 8
       while (pad > 2 && !fits(sp, pad)) pad -= 1
       while (sp > 9 && !fits(sp, pad)) sp -= 0.5
       setFit(f => (f.sp === sp && f.pad === pad ? f : { sp, pad }))
@@ -257,7 +258,7 @@ function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: 
           <button key={i} ref={el => { tabEls.current[i] = el }} type="button" role="tab" aria-selected={chosen} class="tab" style={{ flexGrow: weights[i] }}
             data-testid={i === 0 ? 'tab-dag' : i === 1 ? 'tab-habits' : undefined} onClick={() => onSel(i)}>
             <span ref={el => { labels.current[i] = el }} class="tab-label"
-              style={{ fontSize: fit.sp, fontWeight: chosen ? 500 : 400, padding: `0 ${fit.pad}px`, transform: mine ? `scale(${circle.scale})` : undefined }}>
+              style={{ fontSize: fit.sp, fontWeight: 700, color: chosen ? 'var(--acc)' : undefined, padding: `0 ${fit.pad}px`, transform: mine ? `scale(${circle.scale})` : undefined }}>
               {label}
               {cp && lab && (
                 <svg class="tab-circle" width={cp.rx * 2.4} height={cp.ry * 2.4} style={{ left: lab.offsetWidth / 2 - cp.rx * 1.2, top: lab.offsetHeight / 2 - cp.ry * 1.2 }}
