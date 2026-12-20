@@ -1423,3 +1423,8 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 /* citaat en Instellingen: licht randje bovenin in plaats van een lijn */
 .quote { border: 0 !important; box-shadow: var(--glass), var(--habit-shadow); }
 .sgroup { border: 0 !important; box-shadow: var(--glass), var(--habit-shadow) !important; }
+/* 20 dec (versie 26, Techpainter): zoekvelden verzonken: iets donkerder vlak met een schaduw aan de binnenkant, zonder rand; bij typen een grijsblauwe rand */
+:is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(40 30 15 / .07) !important; box-shadow: inset 0 1.5px 3px rgb(40 30 15 / .22); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-theme="dark"] :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(0 0 0 / .28) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(0 0 0 / .28) !important; box-shadow: inset 0 1.5px 4px rgb(0 0 0 / .55); } }
+:is(.search-sticky, .searchadd, .personadd) .tf:not(.focus) fieldset { border: 0 !important; }
