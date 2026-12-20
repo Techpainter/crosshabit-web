@@ -22,25 +22,24 @@ import { webText } from './screens/settings-parts'
 import { DataHost, ExportReminder } from './screens/export-flow'
 
 const TAB_KEY = 'crosshabit-tab'
-/** Laatste scrollpositie per tab (alleen tijdens deze sessie). */
-const tabScroll = new Map<number, number>()
 function savedTab(): number { try { const n = parseInt(sessionStorage.getItem(TAB_KEY) ?? '0', 10); return n >= 0 && n <= 4 ? n : 0 } catch { return 0 } }
 
 export function App() {
   const [tab, setTabRaw] = useState(savedTab)
-  // fixes v3 (3): elke tab onthoudt zijn scrollpositie; terug naar een tab zet je weer waar je was
+  // 20 dec (versie 26, Techpainter): bij wisselen van tab blijft de scrollpositie gelijk aan die van de vorige tab (niets verspringt)
+  const keepY = useRef(0)
   const setTab = (t: number) => {
-    if (t !== tabNow.current) tabScroll.set(tabNow.current, window.scrollY)
+    keepY.current = window.scrollY
     setTabRaw(t); try { sessionStorage.setItem(TAB_KEY, String(t)) } catch { /* privémodus */ }
   }
   const tabNow = useRef(tab)
   useLayoutEffect(() => {
     if (tabNow.current === tab) return
     tabNow.current = tab
-    const y = tabScroll.get(tab) ?? 0
-    // de inhoud kan een frame later pas zijn hoogte hebben (lijsten, afbeeldingen): nog eens na twee frames
-    window.scrollTo(0, y)
+    const y = keepY.current
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y)
     if (y <= 0) return
+    // de nieuwe tab kan pas iets later zijn volle hoogte hebben (lijsten, afbeeldingen): blijf het even proberen, tot je zelf scrolt
     const t0 = performance.now(); let stop = false
     const off = () => { stop = true; removeEventListener('wheel', off); removeEventListener('touchstart', off) }
     addEventListener('wheel', off, { passive: true }); addEventListener('touchstart', off, { passive: true })
@@ -56,7 +55,7 @@ export function App() {
   const overlay = Ui.overlay; const bar = Ui.bottomBar
   // 5.6: na "Reset naar standaard" opnieuw beginnen zoals bij het eerste gebruik: Dag, bovenaan
   const reset = Ui.resetSeq
-  useEffect(() => { if (reset > 0) { tabScroll.clear(); setTab(0); scrollToTop() } }, [reset])
+  useEffect(() => { if (reset > 0) { setTab(0); scrollToTop() } }, [reset])
   // laag open: de pagina eronder blijft staan; een melding onderin mag hem niet bedekken
   useEffect(() => { if (!overlay) return; lockScroll(true); Ui.toastDismiss(); return () => lockScroll(false) }, [overlay != null])
   // 13 dec (7.1): zoekbalken zijn nooit meer vastgepind (bleven in Firefox op macOS bovenaan hangen)
