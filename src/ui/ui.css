@@ -1281,3 +1281,11 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hc-agtime { font-size: 11px; line-height: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: -2px; }
 .hc-agtime .hc-more { font-size: 10.5px; }
 .hcard > .hc-drawer { grid-column: 2 / 5; grid-row: 2; margin-left: 2px !important; padding-left: 0 !important; }
+/* 20 dec (versie 26, Techpainter): open of dicht blijft de naam op dezelfde plek, op één lijn met het midden van het icoonvak;
+   het doel kleiner, hoogstens twee regels en met afstand tot het v-tje */
+.hcard { align-items: start !important; }
+.hcard > .hc-name { min-height: 40px; justify-content: center; }
+.hcard > .hc-chev { height: 40px; }
+.hcard > .hc-agenda { margin-top: 0; }
+.hcard .hc-goal { font-size: 12px !important; line-height: 16px !important; padding-right: 92px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hcard .hc-inner > .hc-goal:first-child { margin-top: -7px; }
