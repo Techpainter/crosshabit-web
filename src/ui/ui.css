@@ -1265,3 +1265,15 @@ html.has-bg .nowline.before .nowline-pill, html.has-bg .nowline.after .nowline-p
 .hcard .hc-drawer { margin-left: -6px; padding-left: 2px; }
 /* naam, doel en dagknoppen iets meer naar links; het icoon blijft staan */
 .hcard .hc-name { margin-left: -4px; }
+/* 20 dec (versie 26, Techpainter): het habiticoon zo groot als de dichte balk, achter de tekst, half doorzichtig */
+.hcard { position: relative; grid-template-columns: 0 minmax(0, 1fr) auto 24px 48px !important; }
+.hcard > .rowicon { position: absolute !important; left: 2px; top: 0; width: 66px !important; min-width: 0 !important; height: 64px; display: grid !important;
+  place-items: center; font-size: 50px !important; line-height: 1 !important; opacity: .5; pointer-events: none; z-index: 0; filter: none !important; }
+.hcard > :not(.rowicon) { position: relative; z-index: 1; }
+.hcard .hc-name { margin-left: -3px; }
+.hcard .hc-drawer { margin-left: -5px; }
+.hcard > .hc-name { grid-column: 2; grid-row: 1; }
+.hcard > .hc-right { grid-column: 3; grid-row: 1; }
+.hcard > .hc-chev { grid-column: 4; grid-row: 1; }
+.hcard > .hc-agenda { grid-column: 5; grid-row: 1; }
+.hcard > .hc-drawer { grid-row: 2; }
