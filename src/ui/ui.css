@@ -1241,3 +1241,8 @@ html.has-bg .sgroup { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(
 .habitrow, .hcard, .folderhead { background-origin: border-box !important; }
 /* Today met een kleine grijsblauwe rand */
 .datepill > span { border: var(--bw) solid color-mix(in srgb, var(--acc) 75%, transparent); }
+/* 20 dec (versie 26): Today in het midden van de knop; schaduw onder habits iets duidelijker */
+.datepill > span { justify-content: center; text-align: center; }
+:root { --habit-shadow: 0 3px 4px -1px rgb(60 45 25 / .22); }
+:root[data-theme="dark"] { --habit-shadow: 0 3px 5px -1px rgb(0 0 0 / .65); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --habit-shadow: 0 3px 5px -1px rgb(0 0 0 / .65); } }
