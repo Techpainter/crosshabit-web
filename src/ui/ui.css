@@ -1434,3 +1434,11 @@ html.has-bg .grip-bar { box-shadow: none !important; }
 .switch::after { box-shadow: 0 2px 5px rgb(0 0 0 / .30), 0 1px 1.5px rgb(0 0 0 / .18) !important; }
 /* 20 dec (versie 26, Techpainter): Mezelf en Leef als-terug: licht randje bovenin met een zachte schaduw in plaats van een lijn */
 .persona-btn { border: 0 !important; padding: 8px 14px !important; background: var(--surface) !important; box-shadow: var(--glass), var(--habit-shadow); }
+/* 20 dec (versie 26, Techpainter): voortgangsbalk als een glazen buisje: een doorzichtige goot met schaduw binnenin en een glanzende vulling */
+.pbar .pbar-track { height: 10px; border-radius: 5px; background: rgb(255 255 255 / .35);
+  box-shadow: inset 0 1.5px 3px rgb(40 30 15 / .25), inset 0 -1px 0 rgb(255 255 255 / .6), 0 1px 0 rgb(255 255 255 / .35); }
+:root[data-theme="dark"] .pbar .pbar-track { background: rgb(255 255 255 / .06); box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .6), inset 0 -1px 0 rgb(255 255 255 / .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .pbar .pbar-track { background: rgb(255 255 255 / .06); box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .6), inset 0 -1px 0 rgb(255 255 255 / .08); } }
+.pbar .pbar-fill { border-radius: 5px; box-shadow: inset 0 2px 1px rgb(255 255 255 / .55), inset 0 -2px 2px rgb(0 0 0 / .18); }
+.pbar .pbar-fill::after { content: ''; position: absolute; left: 4px; right: 4px; top: 2px; height: 2px; border-radius: 1px; background: rgb(255 255 255 / .55); }
+.pbar .pbar-fill:not([style*="gradient"]) { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #FFFFFF), var(--acc) 55%, color-mix(in srgb, var(--acc) 85%, #000000)) !important; }
