@@ -1643,3 +1643,9 @@ html .hcard .hc-foot .wk.once, html .wk.once.wk-ghost { border: 0 !important; }
 :root[data-theme="dark"] { --wk-on: color-mix(in srgb, var(--sage) 58%, #2A2E33); --wk-on-ink: #F1F6F2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, var(--sage) 58%, #2A2E33); --wk-on-ink: #F1F6F2; } }
 html .wkseg .wk.on, html .wk.once.on, html .hcard .hc-foot :is(.wkseg .wk.on, .wk.once.on) { background: var(--wk-on) !important; color: var(--wk-on-ink) !important; }
+/* Once: rand even donker als het bakje van de dagknoppen; aan = iets voller salie, zodat het echt "aan" leest */
+:root { --wk-on: color-mix(in srgb, #5E9A6E 62%, #EEF2EA); --wk-on-ink: #1E3326; --once-ring: rgb(40 30 15 / .19); }
+:root[data-theme="dark"] { --wk-on: color-mix(in srgb, #5E9A6E 78%, #1F2A24); --wk-on-ink: #F3F8F4; --once-ring: rgb(0 0 0 / .52); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, #5E9A6E 78%, #1F2A24); --wk-on-ink: #F3F8F4; --once-ring: rgb(0 0 0 / .52); } }
+html .wk.once:not(.wk-ghost), :root[data-theme="dark"] .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px var(--once-ring) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px var(--once-ring) !important; } }
