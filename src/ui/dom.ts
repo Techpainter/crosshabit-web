@@ -246,14 +246,21 @@ export function pickDate(initial: string, onPick: (key: string) => void, anchor?
   pickerFallback.ask?.({ kind: 'date', value: initial, onPick, anchor: anchor?.getBoundingClientRect() ?? null })
 }
 
-/** 19 dec (versie 25): naar een element springen (na het tekenen) en het even laten oplichten. */
+/** 19 dec (versie 25): naar een element springen (na het tekenen) en het even laten opvallen. */
 export function jumpTo(selector: string): void {
   setTimeout(() => {
     const el = document.querySelector<HTMLElement>(selector); if (!el) return
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    const r = el.getBoundingClientRect(); const vh = window.innerHeight
+    const inView = r.top >= 0 && r.bottom <= vh
     el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
-    // 21 dec (versie 27, Techpainter): de rest wordt even zacht, zodat je meteen ziet waar hij staat
-    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); document.body.classList.add('jumping')
-    setTimeout(() => { el.classList.remove('flash'); document.body.classList.remove('jumping') }, 750)
+    // 21 dec (versie 27, Techpainter): het gevonden resultaat wordt kort en subtiel groter, pas als het scrollen klaar is
+    const show = () => {
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
+      setTimeout(() => el.classList.remove('flash'), calm ? 900 : 560)
+    }
+    if (inView || calm) { show(); return }
+    let done = false; const once = () => { if (done) return; done = true; window.removeEventListener('scrollend', once); show() }
+    window.addEventListener('scrollend', once); setTimeout(once, 450)
   }, 80)
 }
