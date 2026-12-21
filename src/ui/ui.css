@@ -1760,3 +1760,5 @@ html .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 6px rgb(30 20 8 / 
 @media (prefers-reduced-motion: reduce) { .flash { animation: none !important; outline: 3px solid var(--sage) !important; outline-offset: -3px !important; } }
 /* 21 dec (versie 27, Techpainter): afspraak uit je agenda met hetzelfde subtiele verloop als de habits */
 .agendarow { background-image: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)) !important; }
+/* afspraak: alleen de naam, verticaal in het midden */
+.agendarow-text { justify-content: center; align-self: stretch; }

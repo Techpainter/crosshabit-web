@@ -780,14 +780,14 @@ function AgendaRow({ item }: { item: AgItem }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   const range = item.end !== '' ? `${item.start} – ${item.end}` : item.start
   // 19 dec (versie 25): tik = de notities van de afspraak, of anders "Afspraak uit je agenda, 16:00 tot 17:00"
-  const info = () => void Ui.toast(item.notes != null && item.notes !== '' ? item.notes
+  // 21 dec (versie 27, Techpainter): de tijden staan niet meer klein in de regel, dus de melding noemt ze altijd (ook bij notities)
+  const info = () => void Ui.toast(item.notes != null && item.notes !== '' ? `${range} · ${item.notes}`
     : item.end !== '' ? tr('agenda_tap_0_1', item.start, item.end) : tr('agenda_tap_at_0', item.start))
   return (
     <button type="button" class="agendarow" data-testid="agenda-afspraak" aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
       <span class="agendarow-text">
         <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
-        <span class="agendarow-sub">{range}</span>
       </span>
       <span class="rowchip">{tr('chip_cal')}</span>
       <span class="agendarow-time">{item.start}</span>
