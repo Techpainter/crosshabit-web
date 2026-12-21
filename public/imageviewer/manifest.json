@@ -509,23 +509,23 @@
  {
   "id": "dali-p1",
   "name": "dali staand 1",
-  "original": "Dali Standing Painting Fix.png",
+  "original": "Dali staand 1 fix.png",
   "alpha": false,
   "quality": 80,
   "variants": [
    {
     "tag": "l",
-    "file": "img/dali-p1-917ea138-1440.webp",
+    "file": "img/dali-p1-e2df9934-1440.webp",
     "w": 1440,
     "h": 3199,
-    "bytes": 252028
+    "bytes": 212794
    },
    {
     "tag": "m",
-    "file": "img/dali-p1-917ea138-1080.webp",
+    "file": "img/dali-p1-e2df9934-1080.webp",
     "w": 1080,
     "h": 2399,
-    "bytes": 168388
+    "bytes": 152352
    }
   ]
  },
@@ -578,16 +578,16 @@
  {
   "id": "dali-l1",
   "name": "dali liggend 1 (focus left)",
-  "original": "Dali1HQ.png",
+  "original": "Dali liggend 1 links fix.png",
   "alpha": false,
   "quality": 80,
   "variants": [
    {
     "tag": "m",
-    "file": "img/dali-l1-ec274019.webp",
+    "file": "img/dali-l1-0514a4e9.webp",
     "w": 2133,
     "h": 1200,
-    "bytes": 118852
+    "bytes": 119840
    }
   ]
  },

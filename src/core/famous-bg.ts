@@ -58,12 +58,12 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
   },
   dali: {
     l: [
-      { src: "imageviewer/img/dali-l1-ec274019.webp", focus: "left" },
+      { src: "imageviewer/img/dali-l1-0514a4e9.webp", focus: "left" },
       { src: "imageviewer/img/dali-l2-849ece76.webp", focus: "center" },
       { src: "imageviewer/img/dali-l3-ae920565.webp", focus: "left" },
     ],
     p: [
-      "imageviewer/img/dali-p1-917ea138-1080.webp",
+      "imageviewer/img/dali-p1-e2df9934-1080.webp",
       "imageviewer/img/dali-p2-6d373263-1080.webp",
       "imageviewer/img/dali-p3-92642f70-1080.webp",
     ],
