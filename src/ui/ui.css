@@ -1736,7 +1736,7 @@ html .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(-
 :root[data-theme="dark"] .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; } }
 /* 21 dec (versie 27, Techpainter): springen naar een habit of persoon rustiger: één keer oplichten, minder zacht maken, korter */
-.flash { animation: jump-here-calm 1200ms ease-out !important; }
+.flash { animation: jump-here-calm 700ms ease-out !important; }
 @keyframes jump-here-calm {
   0% { outline-color: var(--sage); transform: none; }
   15% { transform: scale(1.01); }
