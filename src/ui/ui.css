@@ -1795,3 +1795,8 @@ html, body { overflow-x: clip; overscroll-behavior: none; }
 html.has-bg { scrollbar-gutter: auto; scrollbar-width: none; }
 html.has-bg::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .app-bg { left: 0; right: 0; width: auto; }
+/* 21 dec (versie 27, Techpainter): kaarten in Voortgang even rond en met dezelfde korte schaduw als de habits in Habits */
+.mcard { border-radius: 16px !important; overflow: hidden; }
+html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
+:root[data-theme="dark"] .mcard { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mcard { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); } }
