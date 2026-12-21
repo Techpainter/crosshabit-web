@@ -1652,3 +1652,9 @@ html .wk.once:not(.wk-ghost), :root[data-theme="dark"] .wk.once:not(.wk-ghost) {
 /* 21 dec (versie 27, Techpainter): geen knop meer achter Today; alleen de pijltjes en de datum */
 html .datepillbox, html[data-theme] .datepillbox, :root[data-theme="dark"] .datepillbox { background: transparent !important; box-shadow: none !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { background: transparent !important; box-shadow: none !important; } }
+/* 21 dec (versie 27, Techpainter): mapchips overal even klein en compact, tekst midden in de chip */
+html .filterchips { gap: 6px !important; flex-wrap: wrap; align-items: center; }
+html .filterchip { display: inline-flex !important; align-items: center !important; justify-content: center !important; text-align: center;
+  height: 24px !important; min-height: 24px !important; padding: 0 9px !important; font-size: 12px !important; line-height: 1 !important; border-radius: 12px !important; border: 0 !important; }
+html .filterchip > span { display: inline-flex; align-items: center; line-height: 1; }
+html .filterchip { color: var(--ink) !important; font-weight: 600; }

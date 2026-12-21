@@ -104,10 +104,10 @@ function Header({ settingsOpen, onSettings, onDateChange }: { settingsOpen: bool
     <DateBar onChange={() => { Ui.fb = ''; onDateChange() }} trailing={
       <>
         <button type="button" class="iconbtn" aria-label={tr('quotes')} aria-pressed={open} onClick={() => { db.settings.quotes = !open; Ui.commit() }}>
-          <QuoteIcon color={open ? 'var(--acc)' : 'var(--ink)'} />
+          <QuoteIcon color={open ? 'var(--sage)' : 'var(--ink)'} />
         </button>
         <button type="button" class="iconbtn" aria-label={tr('settings')} aria-current={settingsOpen ? 'page' : undefined} onClick={onSettings}>
-          <SvgPaths paths={GEAR} size={26} color={settingsOpen ? 'var(--acc)' : 'var(--ink)'} stroke={settingsOpen ? 2.4 : 2.1} />
+          <SvgPaths paths={GEAR} size={26} color={settingsOpen ? 'var(--sage)' : 'var(--ink)'} stroke={settingsOpen ? 2.4 : 2.1} />
         </button>
       </>
     } />

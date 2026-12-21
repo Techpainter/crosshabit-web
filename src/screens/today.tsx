@@ -96,7 +96,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
         )}
       </div>
       {/* 21 dec (versie 27): de gekozen mappen als kleine chips onder de voortgangsbalk, zodat ze er nooit overheen vallen */}
-      <FilterChip tabKey="today" class="small" style={{ margin: '-2px 0 8px' }} />
+      <FilterChip tabKey="today" style={{ margin: "-2px 0 8px" }} />
       {/* andere dag: korte uitleg; in de toekomst kijk je alleen vooruit */}
       {(past || future) && (
         <div aria-live="polite" style={{ marginBottom: 10, borderRadius: 10, background: 'var(--chip-bg)', padding: '6px 10px' }}>
