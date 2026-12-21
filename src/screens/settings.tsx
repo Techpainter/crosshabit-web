@@ -11,7 +11,7 @@ import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
 import { Btn, SwitchLine, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
-  SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback, ColorAlpha, setColorAlpha } from '../ui'
+  SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback } from '../ui'
 import { webVersionLabel, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
 import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
@@ -138,14 +138,12 @@ function TransparencyCard() {
     <SCard text={tr('bg_card_sub')} testId="transparantie" compact>
       <PctSlider id="bg-cards" label={tr('bg_cards_label')} desc={tr('bg_cards_desc')} value={s.bgCards} max={BG_CARDS_MAX} onValue={v => set('bgCards', v)} />
       <PctSlider id="bg-image" label={tr('bg_image_label')} desc={tr('bg_image_desc')} value={s.bgImage} max={100} onValue={v => set('bgImage', v)} />
-      {/* 20 dec (versie 26, Techpainter): doorzichtigheid van gekleurde habits en kopbalken, in licht, donker, Leef als en Mezelf */}
-      <PctSlider id="kleur-alpha" label={tr('color_alpha_label')} desc={tr('color_alpha_desc')} value={Math.round((1 - ColorAlpha.value) * 100)} max={70}
-        onValue={v => setColorAlpha(1 - v / 100)} />
+      {/* 21 dec (versie 27): gekleurde habits, personen en mapchips volgen "Kaarten en balkjes"; geen aparte schuif meer */}
       <p class="scard-text" style={{ margin: '8px 0 12px' }}>{tr('bg_when_note')}</p>
       {/* 14 dec (6.3): eigen achtergrondafbeelding met een staand (telefoon) en liggend (computer) kader */}
       <AppBgRow />
       <Btn text={tr('bg_reset')} class="full" testId="transparantie-herstel" onClick={() => {
-        const d = AppStore.dbRaw.settings; d.bgCards = BG_DEFAULTS.cards; d.bgImage = BG_DEFAULTS.image; setColorAlpha(0.85); Ui.commit()
+        const d = AppStore.dbRaw.settings; d.bgCards = BG_DEFAULTS.cards; d.bgImage = BG_DEFAULTS.image; Ui.commit()
       }} />
     </SCard>
   )

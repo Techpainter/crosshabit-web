@@ -150,8 +150,9 @@ export function HabitCard({ h, grip, onEdit, onDelete, subline, trailing, style 
     const from = el.getBoundingClientRect().height; const to = open ? inner.getBoundingClientRect().height : 0
     el.style.height = to + 'px'; el.style.overflow = 'hidden'
     // 20 dec (versie 26): hetzelfde rustige uitklappen als in Voortgang (340 ms open, 300 ms dicht, de inhoud vervaagt mee)
+    // 21 dec (versie 27): veer (korte, gedempte spring zonder storende bounce)
     const a = el.animate([{ height: from + 'px', opacity: open ? 0 : 1 }, { height: to + 'px', opacity: open ? 1 : 0 }],
-      { duration: open ? 340 : 300, easing: 'cubic-bezier(.45, 0, .2, 1)' })
+      { duration: open ? 320 : 280, easing: open ? 'cubic-bezier(.22, 1.18, .36, 1)' : 'cubic-bezier(.4, 0, .2, 1)' })
     // open: niets meer afknippen, zodat de randen van de dagenbalk heel blijven
     a.onfinish = () => { if (open) { el.style.height = 'auto'; el.style.overflow = 'visible' } }
   }, [open])
@@ -236,7 +237,8 @@ export function WeekButtons({ h, person, time = null }: { h: Habit; person?: { l
       {[1, 2, 3, 4, 5, 6, 7].map(d => {
         const on = picked.has(d)
         return (
-          <button key={d} type="button" class={'wk' + (on ? (green ? ' on' : ' pick') : '')} aria-pressed={on} aria-label={long(d)} data-testid={'dagknop-' + d}
+          // 21 dec (versie 27): staat Once aan, dan tonen onthouden dagen niet meer blauw (Once is dan de actieve stand)
+          <button key={d} type="button" class={'wk' + (on ? (green ? ' on' : onceOn ? '' : ' pick') : '')} aria-pressed={on} aria-label={long(d)} data-testid={'dagknop-' + d}
             onClick={e => { e.stopPropagation(); tapDay(d) }}>{letters[d - 1]}</button>
         )
       })}

@@ -81,6 +81,8 @@ export function BgEditor({ owner, draft, onChange, labels, title, hint, testId, 
   return (
     <div class="bged" data-testid={testId}>
       <div class="bged-label">{title}</div>
+      {/* 21 dec (versie 27): bij één vak staat de uitleg ernaast in een klein tekstblok */}
+      <div class={n === 1 ? 'bged-side' : undefined}>
       <div class="bged-grid" style={n === 1 ? { gridTemplateColumns: 'minmax(0, 96px)' } : undefined}>
         {labels.map((lbl, i) => {
           const s = slotOf(i); const url = s ? draftUrl(draft, s.bron) : null; const size = imageSize(url)
@@ -103,7 +105,9 @@ export function BgEditor({ owner, draft, onChange, labels, title, hint, testId, 
         {allLink && n > 1 && <button type="button" class="bged-link" data-testid="een-foto-alle" onClick={() => pick(labels.map((_, i) => i))}>{tr('bg_one_for_all')}</button>}
         {any && n > 1 && <button type="button" class="bged-link" data-testid="achtergronden-weg" onClick={() => onChange({ ...draft, set: null })}>{tr('bg_remove_all')}</button>}
       </div>
-      <div class="bged-hint">{hint}</div>
+      {n === 1 && <div class="bged-hint bged-hint-side">{hint}</div>}
+      </div>
+      {n > 1 && <div class="bged-hint">{hint}</div>}
       {edit && (
         <CropLayer url={edit.url} size={edit.size} init={edit.init} title={edit.moments.length > 1 ? tr('bg_one_for_all') : labels[edit.moments[0]]}
           onCancel={() => { if (edit.fresh) URL.revokeObjectURL(edit.url); setEdit(null) }}

@@ -87,8 +87,6 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
       {/* één regel: filtertrechter (met chip zolang er een filter actief is), de voortgangsbalk, rechts de voortgang in cijfers */}
       <div class="row" style={{ paddingBottom: past || future ? 6 : 8 }}>
         <FilterButton tabKey="today" />
-        {/* U6 (11 dec): chip op dezelfde hoogte als de trechter en de voortgangsbalk */}
-        <FilterChip tabKey="today" style={{ marginBottom: 0 }} />
         <div class="grow" style={{ padding: '0 6px' }}><ProgressBar done={done} total={total} /></div>
         {db.settings.paused && <Muted text={tr('paused_no_reminders')} size={12} style={{ paddingRight: 8 }} />}
         {total > 0 && (
@@ -97,6 +95,8 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
           </span>
         )}
       </div>
+      {/* 21 dec (versie 27): de gekozen mappen als kleine chips onder de voortgangsbalk, zodat ze er nooit overheen vallen */}
+      <FilterChip tabKey="today" class="small" style={{ margin: '-2px 0 8px' }} />
       {/* andere dag: korte uitleg; in de toekomst kijk je alleen vooruit */}
       {(past || future) && (
         <div aria-live="polite" style={{ marginBottom: 10, borderRadius: 10, background: 'var(--chip-bg)', padding: '6px 10px' }}>

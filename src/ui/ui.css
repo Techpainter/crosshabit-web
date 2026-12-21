@@ -1576,3 +1576,83 @@ html.has-bg .frame::before { height: 300px !important;
 .persona-bar .pavatar { filter: none !important; }
 .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 6px rgb(30 20 8 / .50), inset 0 0 0 1px rgb(30 20 8 / .14), inset 0 -1px 1px rgb(255 255 255 / .25) !important; }
 :root[data-theme="dark"] .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 7px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(0 0 0 / .3), inset 0 -1px 1px rgb(255 255 255 / .08) !important; }
+
+/* ---------- 21 dec (versie 27, Techpainter): wijzigingsvoorstel op basis van mockups ---------- */
+:root { --sage: #6F8F78; --sage-soft: #DCE6DC; --sage-line: #8FAE97; --sage-ink: #3F5A47; --rule: #C9BAA1; --ic-bg: #EDE4D4; --ic-ink: #6D5E4B; }
+:root[data-theme="dark"] { --sage: #93B59C; --sage-soft: #34453A; --sage-line: #6F907A; --sage-ink: #D3E6D7; --rule: #5E6570; --ic-bg: #3A3833; --ic-ink: #D8CDBB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sage: #93B59C; --sage-soft: #34453A; --sage-line: #6F907A; --sage-ink: #D3E6D7; --rule: #5E6570; --ic-bg: #3A3833; --ic-ink: #D8CDBB; } }
+
+/* tabbalk: geen scheidingsstreepjes, salie indicator met ronde uiteinden, lijn eronder duidelijker */
+.tab + .tab::before { display: none; }
+.tab-bar { height: 4px; border-radius: 4px; background: var(--sage); }
+.tabs::after { background: var(--rule); }
+.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard { border-color: var(--rule) !important; }
+
+/* alle schakelaars actief in salie */
+.switch.on, .switchline .switch.on, .cat-pause .switch.on, .planswitch.sw.on .sw-track, .planswitch.on .sw-track, .sw.on .sw-track { background: var(--sage) !important; }
+
+/* icoonvakje zonder binnenschaduw */
+.hcard > .rowicon, :root[data-theme="dark"] .hcard > .rowicon { box-shadow: none !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard > .rowicon { box-shadow: none !important; } }
+
+/* dagbalk: één gekoppelde balk met omlijnde vakjes, ronde buitenkanten; gekozen dagen licht salie met salie rand */
+.wkseg, :root[data-theme="dark"] .wkseg { padding: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 12px !important; overflow: hidden;
+  outline: var(--bw) solid var(--rule); outline-offset: calc(var(--bw) * -1); }
+.wkseg .wk, :root[data-theme="dark"] .wkseg .wk { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; border-radius: 0 !important; }
+.wkseg .wk + .wk, :root[data-theme="dark"] .wkseg .wk + .wk { box-shadow: inset var(--bw) 0 0 var(--rule) !important; }
+.wkseg .wk:first-child { border-radius: 12px 0 0 12px !important; }
+.wkseg .wk:last-child { border-radius: 0 12px 12px 0 !important; }
+.wkseg .wk.on, .wkseg .wk.pick, :root[data-theme="dark"] :is(.wkseg .wk.on, .wkseg .wk.pick) { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700;
+  box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+.wkseg .wk.pick, :root[data-theme="dark"] .wkseg .wk.pick { background: transparent !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+.hcard .hc-foot .wk.once, .wk.once:not(.wk-ghost), :root[data-theme="dark"] .wk.once:not(.wk-ghost) { border-radius: 12px !important; outline: 0 !important; background: transparent !important; color: var(--ink) !important;
+  box-shadow: inset 0 0 0 var(--bw) var(--rule) !important; }
+.wk.once.on, :root[data-theme="dark"] .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wkseg { background: transparent !important; box-shadow: none !important; }
+  :root:not([data-theme]) .wkseg .wk { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; }
+  :root:not([data-theme]) .wkseg .wk + .wk { box-shadow: inset var(--bw) 0 0 var(--rule) !important; }
+  :root:not([data-theme]) :is(.wkseg .wk.on) { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+  :root:not([data-theme]) .wkseg .wk.pick { background: transparent !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+  :root:not([data-theme]) .wk.once:not(.wk-ghost) { background: transparent !important; box-shadow: inset 0 0 0 var(--bw) var(--rule) !important; }
+  :root:not([data-theme]) .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+}
+
+/* chevrons: draaien soepel 180 graden met dezelfde veer als het openklappen */
+.hc-chev svg, .chevflip svg, .sgroup-chev svg { transition: transform 320ms cubic-bezier(.22, 1.18, .36, 1) !important; transform-origin: 50% 50%; }
+.hcard.open .hc-chev svg { transform: rotate(180deg) !important; }
+@media (prefers-reduced-motion: reduce) { .hc-chev svg, .chevflip svg, .sgroup-chev svg { transition: none !important; } }
+
+/* Mezelf en kopjes van instellingen: subtiele verloop */
+.myself-line { background-image: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)) !important; }
+.sgroup-title { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)); }
+.sgroup-fold { min-height: 0; padding-top: 10px; padding-bottom: 10px; }
+.sgroup-ic { width: 34px; height: 34px; border-radius: 50% !important; background: var(--ic-bg) !important; color: var(--ic-ink) !important; box-shadow: none !important; }
+.sgroup.open, .pcard, .pcard.open { outline: 0 !important; border-color: transparent !important; }
+
+/* kleine mapchips onder de voortgangsbalk */
+.filterchips.small { gap: 6px; }
+.filterchips.small .filterchip { min-height: 26px; padding: 2px 10px; font-size: 12.5px; border-radius: 13px; border: 0; color: var(--ink); }
+
+/* uitleg naast het achtergrondvak */
+.bged-side { display: flex; align-items: center; gap: 14px; }
+.bged-side > .bged-grid { flex: 0 0 96px; }
+.bged-hint-side { flex: 1 1 auto; margin: 0 !important; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+.mcard-head[aria-expanded="true"] .chevflip svg, .sgroup-fold[aria-expanded="true"] .sgroup-chev svg { transform: rotate(180deg) !important; }
+.hcard .hc-foot .wk.once.on, :root[data-theme="dark"] .hcard .hc-foot .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard .hc-foot .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; } }
+.hcard .hc-foot .wkseg .wk.on, :root[data-theme="dark"] .hcard .hc-foot .wkseg .wk.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
+/* gekozen dagen en Once: duidelijk zichtbaar, ook op een groene kaart */
+:root { --sel-fill: rgb(80 112 90 / .26); --sel-line: #5E7F68; --sel-ink: #2F4637; }
+:root[data-theme="dark"] { --sel-fill: rgb(170 205 180 / .26); --sel-line: #A3C6AC; --sel-ink: #EAF4EC; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sel-fill: rgb(170 205 180 / .26); --sel-line: #A3C6AC; --sel-ink: #EAF4EC; } }
+html .hcard .hc-foot :is(.wkseg .wk.on, .wk.once.on), html .wkseg .wk.on, html .wk.once.on { background: var(--sel-fill) !important; color: var(--sel-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sel-line) !important; }
+html .wkseg .wk.pick { color: var(--sel-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sel-line) !important; }
+html .hcard .hc-foot .wk.once, html .wk.once.wk-ghost { border: 0 !important; }
+/* geen groene rand rond de persoon in Inspiratie (het maskericoon toont al wie je leeft) */
+.pcard .pavatar-btn.ov-ring, .pcard .ov-ring { box-shadow: none !important; outline: 0 !important; border-color: transparent !important; }
+:root[data-theme="dark"] { --sel-fill: rgb(205 235 214 / .30); --sel-line: #CFE6D5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sel-fill: rgb(205 235 214 / .30); --sel-line: #CFE6D5; } }
+.pcard .ov-ring::before, .pcard .ov-ring::after { display: none !important; }
+:root, :root[data-theme="dark"] { --sage-soft: var(--sel-fill); --sage-line: var(--sel-line); --sage-ink: var(--sel-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sage-soft: var(--sel-fill); --sage-line: var(--sel-line); --sage-ink: var(--sel-ink); } }

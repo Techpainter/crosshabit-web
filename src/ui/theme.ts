@@ -3,7 +3,7 @@
  * settings.theme ("auto" volgt prefers-color-scheme). In CSS: var(--bg), var(--ink), var(--acc) … (zie PAL_VARS).
  * In code: usePal() geeft het actieve palet (voor canvas, pastel() en berekende kleuren).
  */
-import { effect, signal } from '@preact/signals'
+import { effect } from '@preact/signals'
 import { LightPal, DarkPal, SCRIM_ALPHA, pastel as pastelCore, textOn } from '../core/colors'
 export { textOn } from '../core/colors'
 import type { Pal } from '../core/colors'
@@ -36,12 +36,12 @@ export function habitBg(h: Habit, p: Pal = usePal()): string {
 }
 /** 20 dec (versie 26, Techpainter): een habit zonder mapkleur: de kaartkleur met een subtiel grijs verloop van boven naar onder. */
 export function plainBg(): string {
-  return 'linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent)'
+  return 'linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(.85 * 100%), transparent)'
 }
 /** Dezelfde kleur zonder verloop (voor SVG-vullingen die de kaartkleur nodig hebben). */
 export function habitFlat(h: Habit, p: Pal = usePal()): string {
   const c = pastelCore(AppStore.db.habitColor(h), p)
-  return c == null ? 'var(--surface)' : `color-mix(in srgb, ${c} calc(var(--card-a, 1) * var(--color-a, .85) * 100%), transparent)`
+  return c == null ? 'var(--surface)' : `color-mix(in srgb, ${c} calc(var(--card-a, 1) * .85 * 100%), transparent)`
 }
 /**
  * 20 dec (versie 26, Techpainter): achtergrond van een gekleurde habit. De kleur volgt de schuif "Gekleurde habits" (--color-a) en
@@ -49,19 +49,12 @@ export function habitFlat(h: Habit, p: Pal = usePal()): string {
  * naar onder (iets donkerder) (--sheen-hi / --sheen-lo per thema).
  */
 export function colorBg(c: string): string {
-  const a = (k: number) => `color-mix(in srgb, ${c} calc(var(--card-a, 1) * var(--color-a, .85) * ${k}%), transparent)`
+  const a = (k: number) => `color-mix(in srgb, ${c} calc(var(--card-a, 1) * .85 * ${k}%), transparent)`
   // 20 dec (versie 26, Techpainter): alleen een verloop van boven (licht) naar onder (donker); geen uitloop meer naar links
   return `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), ${a(100)}`
 }
 
-const ALPHA_KEY = 'crosshabit-kleur-alpha'
-function readAlpha(): number { try { const v = Number(localStorage.getItem(ALPHA_KEY)); return v >= 0.3 && v <= 1 ? v : 0.85 } catch { return 0.85 } }
-/** 20 dec (versie 26): hoe dekkend gekleurde habits en balken zijn (0,3 tot 1), per apparaat. */
-export const ColorAlpha = signal(readAlpha())
-export function setColorAlpha(v: number): void {
-  ColorAlpha.value = Math.min(1, Math.max(0.3, v)); try { localStorage.setItem(ALPHA_KEY, String(ColorAlpha.value)) } catch { /* privé-modus */ }
-}
-if (typeof document !== 'undefined') effect(() => { document.documentElement.style.setProperty('--color-a', String(ColorAlpha.value)) })
+// 21 dec (versie 27): geen aparte schuif meer; gekleurde habits volgen "Kaarten en balkjes" (--card-a) met een vaste basis van 0,85
 
 /** Kleur met doorzichtigheid: "#RRGGBB" + alpha → rgba(…). */
 export function alpha(hex: string, a: number): string {

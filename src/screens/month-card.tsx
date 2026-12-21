@@ -75,7 +75,7 @@ export function Expand({ open, children, ms }: { open: boolean; children?: Compo
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: on ? '1fr' : '0fr', opacity: on ? 1 : 0,
       // U14 (11 dec): rustiger in- en uitklappen (zachte versnelling en vertraging, inhoud vervaagt mee)
-      transition: reducedMotion() ? 'none' : ms ? `grid-template-rows ${ms}ms cubic-bezier(.45, 0, .2, 1), opacity ${ms}ms ease-out` : on ? 'grid-template-rows 340ms cubic-bezier(.45, 0, .2, 1), opacity 300ms ease-out' : 'grid-template-rows 300ms cubic-bezier(.45, 0, .2, 1), opacity 220ms ease-in' }}>
+      transition: reducedMotion() ? 'none' : ms ? `grid-template-rows ${ms}ms cubic-bezier(.45, 0, .2, 1), opacity ${ms}ms ease-out` : on ? 'grid-template-rows 320ms cubic-bezier(.22, 1.18, .36, 1), opacity 300ms ease-out' : 'grid-template-rows 300ms cubic-bezier(.45, 0, .2, 1), opacity 220ms ease-in' }}>
       <div style={{ overflow: on && settled ? 'visible' : 'hidden', minHeight: 0 }}>{children}</div>
     </div>
   )

@@ -3,6 +3,8 @@
  * FitText, vensters (Dialog/Layer) en de terugknop. Kleuren altijd via de CSS-variabelen (zie theme.ts).
  */
 import type { ComponentChildren, JSX, VNode } from 'preact'
+import { freshHex } from '../core/colors'
+import { pastel } from './theme'
 import { createPortal } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { DragHandle } from './reorder'
@@ -208,17 +210,18 @@ export function FilterChip({ tabKey, class: c, style }: { tabKey: string } & Cls
   // E (11 dec): in Habits en Maand één chip per gekozen categorie of map (✕ haalt alleen die weg)
   if (tabKey === 'insp' || tabKey === 'month' || tabKey === 'today') {
     const hf = Ui.habitFilter(); const st = tabKey === 'insp' || tabKey === 'month' ? Ui.habitStatus() : ''
-    type Chip = { kind: 'cat' | 'folder' | 'status'; id: string; text: string }
+    type Chip = { kind: 'cat' | 'folder' | 'status'; id: string; text: string; color?: string | null }
     const chips: Chip[] = [
       ...(st === '' ? [] : [{ kind: 'status' as const, id: st, text: tr(st === 'active' ? 'filter_active' : 'filter_paused') }]),
       ...hf.cats.flatMap(id => { const cat = db.category(id); return cat ? [{ kind: 'cat' as const, id, text: (cat.icon ? cat.icon + ' ' : '') + cat.name(db.lang) }] : [] }),
-      ...hf.folders.flatMap(id => { const fo = db.folder(id); return fo ? [{ kind: 'folder' as const, id, text: '📁 ' + fo.name(db.lang) }] : [] }),
+      ...hf.folders.flatMap(id => { const fo = db.folder(id); return fo ? [{ kind: 'folder' as const, id, text: fo.name(db.lang), color: fo.color }] : [] }),
     ]
     if (chips.length === 0) return null
     return (
       <div class={cx('filterchips', c)} style={style} data-testid="filter-chips">
         {chips.map(x => (
-          <button key={x.kind + x.id} type="button" class="filterchip" style={{ marginBottom: 0 }} aria-label={tr('clear_filter_0', x.kind === 'status' ? x.text : x.text.slice(x.text.indexOf(' ') + 1))}
+          // 21 dec (versie 27): een mapchip zonder mapicoontje, in de kleur van de map (zelfde doorzichtigheid als kaarten)
+          <button key={x.kind + x.id} type="button" class="filterchip" style={{ marginBottom: 0, ...(x.color ? { background: `color-mix(in srgb, ${pastel(x.color) ?? '#' + freshHex(x.color)} calc(var(--card-a, 1) * 85%), transparent)` } : {}) }} aria-label={tr('clear_filter_0', x.kind === 'status' || x.kind === 'folder' ? x.text : x.text.slice(x.text.indexOf(' ') + 1))}
             onClick={() => x.kind === 'status' ? Ui.toggleHabitStatus(x.id as 'active' | 'paused') : Ui.toggleHabitFilter(x.kind, x.id)}>
             <span class="ellipsis">{x.text}</span><span style={{ fontWeight: 700 }}>&nbsp;&nbsp;✕</span>
           </button>

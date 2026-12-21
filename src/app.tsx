@@ -257,7 +257,7 @@ function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: 
           <button key={i} ref={el => { tabEls.current[i] = el }} type="button" role="tab" aria-selected={chosen} class="tab" style={{ flexGrow: weights[i] }}
             data-testid={i === 0 ? 'tab-dag' : i === 1 ? 'tab-habits' : undefined} onClick={() => onSel(i)}>
             <span ref={el => { labels.current[i] = el }} class="tab-label"
-              style={{ fontSize: fit.sp, fontWeight: 700, color: chosen ? 'var(--acc)' : undefined, padding: `0 ${fit.pad}px`, transform: mine ? `scale(${circle.scale})` : undefined }}>
+              style={{ fontSize: fit.sp, fontWeight: 700, color: chosen ? 'var(--sage)' : undefined, padding: `0 ${fit.pad}px`, transform: mine ? `scale(${circle.scale})` : undefined }}>
               {label}
               {cp && lab && (
                 <svg class="tab-circle" width={cp.rx * 2.4} height={cp.ry * 2.4} style={{ left: lab.offsetWidth / 2 - cp.rx * 1.2, top: lab.offsetHeight / 2 - cp.ry * 1.2 }}
