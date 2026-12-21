@@ -12,6 +12,8 @@ import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
 import { Btn, SwitchLine, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
   SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback } from '../ui'
+import { CHANGELOG, changeItems } from '../core/changelog'
+import { I18n } from '../core/i18n'
 import { webVersionLabel, webText, lastCalendar, saveCalendar, dayFontScale } from './settings-parts'
 import { startExport, startImport } from './export-flow'
 import { Calendar } from '../core/calendar'
@@ -27,6 +29,7 @@ import type { ComponentChildren } from 'preact'
 
 export function SettingsScreen() {
   // briefing 8: vaste volgorde in groepen; elke groepskop is een kop (h2), de kaarten eronder h3
+  const [log, setLog] = useState(false)
   return (
     <>
       {/* U3 (11 dec): geen zichtbare dubbele titel (het tandwiel staat al aan); de kop blijft voor de schermlezer */}
@@ -64,7 +67,9 @@ export function SettingsScreen() {
         <DefaultContentCard />
         <StartOverCard />
       </Group>
-      <div class="muted" style={{ textAlign: 'center', padding: '8px 0 16px', color: 'var(--muted)', fontSize: 12 }}>{'CrossHabit ' + webVersionLabel(AppStore.db.lang)}</div>
+      {/* 21 dec (versie 27, Techpainter): tik op de versie = wat er nieuw is */}
+      <button type="button" class="version-btn" aria-label={tr('changelog_open')} data-testid="versie" onClick={() => setLog(true)}>{'CrossHabit ' + webVersionLabel(AppStore.db.lang)}</button>
+      {log && <ChangelogSheet onClose={() => setLog(false)} />}
     </>
   )
 }
@@ -496,4 +501,23 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
 /** De naam van een taal in die taal zelf ("Nederlands", "English"). */
 function langName(lang: string): string {
   try { const n = new Intl.DisplayNames([lang], { type: 'language' }).of(lang) ?? lang; return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1) } catch { return lang }
+}
+
+/** 21 dec (versie 27, Techpainter): wat er nieuw is, per datum, in de taal van de app. */
+function ChangelogSheet({ onClose }: { onClose: () => void }) {
+  const lang = AppStore.db.lang
+  const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(I18n.locale(lang), { day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <BottomSheet onClose={onClose} label={tr('changelog_title')} testId="wat-is-nieuw">
+      <div class="sheet-scroll changelog">
+        <h2 class="sheet-title">{tr('changelog_title')}</h2>
+        {CHANGELOG.map(e => (
+          <section key={e.date}>
+            <h3>{fmt(e.date)}</h3>
+            <ul>{changeItems(e, lang).map(t => <li key={t}>{t}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </BottomSheet>
+  )
 }

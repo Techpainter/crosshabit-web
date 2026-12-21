@@ -45,7 +45,10 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
   const hintKey = 'search-hint-' + testId
   const [hintOn] = useState(() => !DeviceHints.seen(hintKey))
   const hintShown = useRef(false)
-  useEffect(() => { if (open && hintOn && hint != null) hintShown.current = true; else if (!open && hintShown.current) DeviceHints.done(hintKey) }, [open])
+  // 21 dec (versie 27, Techpainter): de eerste keer staat de uitleg er al bij een tik in het lege veld, klein, zonder lijst eronder
+  const hintOnly = focused && q === '' && !multi && hint != null && hintOn && !DeviceHints.seen(hintKey)
+  const shown = open || hintOnly
+  useEffect(() => { if (shown && hintOn && hint != null) hintShown.current = true; else if (!shown && hintShown.current) DeviceHints.done(hintKey) }, [shown])
   const anyAvatar = hits.some(h => h.avatar != null)      // 5.16: een kolom met avatars zodra een treffer er een heeft (zoals Android)
   // de melding hoort bij de tekst waarvoor hij gold; verandert de tekst, dan verdwijnt hij
   const [errFor, setErrFor] = useState<{ text: string; msg: string } | null>(null)
@@ -99,10 +102,10 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
         {icons}
       </div>
       {err != null && <div class="import-err" role="alert" data-testid="import-fout">{err}</div>}
-      <div class="suggest" data-open={open}>
+      <div class="suggest" data-open={shown}>
         <div class="inner">
           <div class="suggest-box" data-testid={listId}>
-            {open && hint != null && hintOn && !DeviceHints.seen(hintKey) && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
+            {shown && hint != null && hintOn && !DeviceHints.seen(hintKey) && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
             <div role="listbox" id={listId} aria-label={placeholder}>
               {open && hits.map((h, i) => (
                 <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={(h.inList && onJump == null) || undefined}

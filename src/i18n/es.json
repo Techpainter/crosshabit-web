@@ -1197,5 +1197,7 @@
  "sg_sum_notifications": "Pausa, calendario e importación",
  "sg_sum_bg": "Transparencia y foto",
  "sg_sum_data": "Exportar, compartir y limpiar",
- "sg_sum_reset": "Contenido predeterminado o empezar de nuevo"
+ "sg_sum_reset": "Contenido predeterminado o empezar de nuevo",
+ "changelog_title": "Novedades",
+ "changelog_open": "Novedades de esta versión"
 }
