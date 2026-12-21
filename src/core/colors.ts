@@ -24,7 +24,7 @@ export const LightPal: Pal = {
 }
 export const DarkPal: Pal = {
   // 14 dec (7.2): neutraal grijsblauw in plaats van bruin
-  bg: '#16191D', surface: '#23272D', ink: '#EEF1F4', muted: '#AEB6C0', line: '#3A3F47',
+  bg: '#2B3036', surface: '#23272D', ink: '#EEF1F4', muted: '#AEB6C0', line: '#3A3F47',
   acc: HINDELOOPEN, on: '#16191D', add: '#5FC07C', onAdd: '#16191D', remove: '#E07A70', onRemove: '#16191D',
   accPressed: '#55738A', disabledBg: '#3A3F47', disabledFg: '#C3CAD3', chipBg: 'rgba(120, 149, 172, 0.15)', chipText: '#8FA9BD', dateBg: '#333840',
   confetti: [HINDELOOPEN, '#F2B134', '#E4572E', '#7BC47F', '#8CA4FF'], dark: true,

@@ -33,14 +33,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
+    --bg: #2B3036; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
     --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; --icon-halo: drop-shadow(0 0 1px rgba(255, 255, 255, .75)) drop-shadow(0 0 3px rgba(255, 255, 255, .22)); color-scheme: dark;
     --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
   }
 }
 /* briefing 17 (5): ook bij een in de app gekozen donker thema meteen de donkere basiskleuren (theme.ts zet daarna alle waarden) */
 :root[data-theme="dark"] {
-  --bg: #16191D; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
+  --bg: #2B3036; --surface: #23272D; --ink: #EEF1F4; --muted: #AEB6C0; --line: #3A3F47;
   --tab-text: #D5DBE2; --tab-divider: #454B54; --date-bg: #333840; --today-pill: #424852; --mcell-line: #4A505A; --plan-green: #4FAE6E; --on-plan-green: #10241A; --plan-red: #E0766D; --chip-green-bg: #21382A; --chip-green-fg: #BFE3C9; --chip-blue-bg: #22364A; --chip-blue-fg: #BFD6EE; --chip-off-line: #5A616B; --insp-card: #16191D; --wk-grey: #23272D; --wk-grey-fg: #AEB6C0; --wk-grey-line: #454B54; --wk-pick: #2A3641; --wk-pick-fg: #D3E3F1; --wk-pick-line: #8FA9BE; --wk-on: #2D5A3A; --wk-on-fg: #D2F0DB; --wk-on-line: #5DBA7C; --disc-add: #2C6B40; --disc-remove: #7E3B35; --icon-halo: drop-shadow(0 0 1px rgba(255, 255, 255, .75)) drop-shadow(0 0 3px rgba(255, 255, 255, .22)); color-scheme: dark;
   --seg-bg: #333840; --status-amber: #4A3D1E; --status-amber-ink: #F3E6C4;
 }
