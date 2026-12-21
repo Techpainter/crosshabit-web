@@ -1665,3 +1665,7 @@ html :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(255 255 2
 html .menu-search { background: rgb(255 255 255 / .82); border: 0; box-shadow: inset 0 0 0 1px rgb(40 30 15 / .10); }
 :root[data-theme="dark"] .menu-search { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .menu-search { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); } }
+/* 21 dec (versie 27, Techpainter): habits in Dag, bij personen en in Habits: kortere, iets donkerdere schaduw */
+html :is(.hcard, .habitrow, .dcard, .daybox, .folderhead) { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
+:root[data-theme="dark"] :is(.hcard, .habitrow, .dcard, .daybox, .folderhead) { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.hcard, .habitrow, .dcard, .daybox, .folderhead) { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); } }
