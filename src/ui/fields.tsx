@@ -4,7 +4,7 @@
  * (Speech.append) en wordt nooit automatisch opgeslagen; typen blijft altijd mogelijk.
  */
 import type { ComponentChildren, JSX, Ref } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { tr } from '../core/i18n'
 import { Speech } from '../core/speech'
@@ -178,7 +178,9 @@ export function TextField(pr: TextFieldProps) {
     own.current = el
     if (typeof inputRef === 'function') inputRef(el); else if (inputRef) (inputRef as { current: HTMLInputElement | null }).current = el
   }
-  useEffect(() => { if (autoFocus) setTimeout(() => own.current?.focus(), 30) }, [])
+  // 21 dec (versie 27, Techpainter): meteen focussen (nog binnen de tik die het veld opende), niet na een timer: een telefoon
+  // opent het toetsenbord alleen bij focus die direct uit een tik volgt
+  useLayoutEffect(() => { if (autoFocus) own.current?.focus({ preventScroll: true }) }, [])
   useEffect(() => { if (multiline) growArea(own.current as unknown as HTMLTextAreaElement) }, [value, multiline])
   // 14 dec (1.1): na wissen of afsluiten keert het veld rustig terug naar waar het stond voordat het bij het typen omhoog schoof
   const typedFrom = useRef<number | null>(null)
@@ -193,7 +195,8 @@ export function TextField(pr: TextFieldProps) {
   const cls = ['tf', multiline && 'multi', focus && 'focus', floated && 'float', label != null && 'haslabel', leading != null && 'lead', hasTrail && 'trail', c].filter(Boolean).join(' ')
   return (
     <div ref={box} class={cls} data-testid={testId} style={{ '--tf-bg': bg, borderRadius: radius, ...style } as JSX.CSSProperties}
-      onPointerDown={e => { if (e.target === box.current) { e.preventDefault(); own.current?.focus() } }}>
+      onPointerDown={e => { if (e.target === box.current && e.pointerType === 'mouse') { e.preventDefault(); own.current?.focus() } }}
+      onClick={e => { if (e.target !== own.current && !(e.target as HTMLElement).closest('button')) own.current?.focus() }}>
       <fieldset aria-hidden="true"><legend>{label != null && <span>{label}</span>}</legend></fieldset>
       {leading != null && <span class="tf-lead">{leading}</span>}
       {label != null && <span class="tf-label">{label}</span>}

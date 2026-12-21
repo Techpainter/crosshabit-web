@@ -26,6 +26,10 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, deleteText, editButto
   const st = useRef({ id: -1, sx: 0, sy: 0, base: 0, x: 0, dragging: false, dead: false })
   const cb = useRef({ onEdit, onDelete, onSwipeLeft }); cb.current = { onEdit, onDelete, onSwipeLeft }
   const to = (v: number, animate: boolean = true) => { st.current.x = v; setAnim(animate); setX(v) }
+  // 21 dec (versie 27, Techpainter): na vegen naar rechts komt Habit bewerken net zo soepel op als met het potlood: de kaart
+  // springt zonder animatie terug (het venster ligt er toch overheen) en het venster opent een beeld later, zodat er niet twee
+  // animaties tegelijk lopen
+  const openEdit = () => { to(0, false); requestAnimationFrame(() => requestAnimationFrame(() => cb.current.onEdit?.())) }
 
   // sluiten bij scrollen of als een andere kaart opengaat
   const open = Ui.openSwipe
@@ -65,10 +69,10 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, deleteText, editButto
     if (s.dragging) {
       s.dragging = false; Gesture.swiping = false; swallowNextClick()
       const w = box.current?.clientWidth ?? 300; const v = s.x
-      if (!cancelled && cb.current.onSwipeLeft) { if (v < -0.35 * w) { to(0, false); cb.current.onSwipeLeft() } else if (v < 0) to(0); else if (editButton == null && v > 0.35 * w && cb.current.onEdit) { to(0); cb.current.onEdit() } else to(0) }
+      if (!cancelled && cb.current.onSwipeLeft) { if (v < -0.35 * w) { to(0, false); cb.current.onSwipeLeft() } else if (v < 0) to(0); else if (editButton == null && v > 0.35 * w && cb.current.onEdit) openEdit(); else to(0) }
       else if (!cancelled && v < -REVEAL * 0.5 && cb.current.onDelete) { to(-REVEAL); Ui.openSwipe = me }
       else if (!cancelled && editButton != null && v > REVEAL * 0.5 && cb.current.onEdit) { to(REVEAL); Ui.openSwipe = me }
-      else if (!cancelled && editButton == null && v > 0.35 * w && cb.current.onEdit) { to(0); cb.current.onEdit() }
+      else if (!cancelled && editButton == null && v > 0.35 * w && cb.current.onEdit) openEdit()
       else to(0)
     } else if (!s.dead && !cancelled && s.x !== 0) { swallowNextClick(); to(0) }           // tik op open kaart = dicht
   }

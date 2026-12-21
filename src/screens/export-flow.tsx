@@ -5,7 +5,7 @@
  * Ook: de melding bij onleesbare opslag (AUD-003) en de melding als opslaan mislukt (AUD-006).
  */
 import { signal } from '@preact/signals'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui, setSaveFailedHandler } from '../state'
 import { Json } from '../core/store'
 import { tr, trn } from '../core/i18n'
@@ -125,7 +125,7 @@ function PwField({ id, label, value, onValue, show, onToggle, testId, enterKey, 
   enterKey: 'next' | 'done'; onEnter: () => void; autoFocus?: boolean; inputRef?: { current: HTMLInputElement | null } }) {
   const [focus, setFocus] = useState(false)
   const own = useRef<HTMLInputElement | null>(null)
-  useEffect(() => { if (autoFocus) setTimeout(() => own.current?.focus(), 30) }, [])
+  useLayoutEffect(() => { if (autoFocus) own.current?.focus({ preventScroll: true }) }, [])      // 21 dec: meteen, zodat het toetsenbord opkomt
   return (
     <>
       <label class="sheet-label" for={id}>{label}</label>
