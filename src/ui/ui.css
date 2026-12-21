@@ -1658,3 +1658,10 @@ html .filterchip { display: inline-flex !important; align-items: center !importa
   height: 24px !important; min-height: 24px !important; padding: 0 9px !important; font-size: 12px !important; line-height: 1 !important; border-radius: 12px !important; border: 0 !important; }
 html .filterchip > span { display: inline-flex; align-items: center; line-height: 1; }
 html .filterchip { color: var(--ink) !important; font-weight: 600; }
+/* 21 dec (versie 27, Techpainter): zoekvelden overal licht in plaats van verzonken donker */
+html :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(255 255 255 / .82) !important; box-shadow: inset 0 0 0 1px rgb(40 30 15 / .10), 0 1px 2px rgb(40 30 15 / .08) !important; }
+:root[data-theme="dark"] :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(255 255 255 / .12) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(255 255 255 / .12) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08) !important; } }
+html .menu-search { background: rgb(255 255 255 / .82); border: 0; box-shadow: inset 0 0 0 1px rgb(40 30 15 / .10); }
+:root[data-theme="dark"] .menu-search { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .menu-search { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); } }
