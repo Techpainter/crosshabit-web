@@ -139,10 +139,11 @@ function TransparencyCard() {
       <PctSlider id="bg-cards" label={tr('bg_cards_label')} desc={tr('bg_cards_desc')} value={s.bgCards} max={BG_CARDS_MAX} onValue={v => set('bgCards', v)} />
       <PctSlider id="bg-image" label={tr('bg_image_label')} desc={tr('bg_image_desc')} value={s.bgImage} max={100} onValue={v => set('bgImage', v)} />
       {/* 21 dec (versie 27): gekleurde habits, personen en mapchips volgen "Kaarten en balkjes"; geen aparte schuif meer */}
-      <p class="scard-text" style={{ margin: '8px 0 12px' }}>{tr('bg_when_note')}</p>
       {/* 14 dec (6.3): eigen achtergrondafbeelding met een staand (telefoon) en liggend (computer) kader */}
+      {/* 21 dec (versie 27, Techpainter): compacter: klein vak met titel en uitleg ernaast, de opmerking klein eronder, herstelknop niet schermbreed */}
       <AppBgRow />
-      <Btn text={tr('bg_reset')} class="full" testId="transparantie-herstel" onClick={() => {
+      <p class="scard-text bg-note">{tr('bg_when_note')}</p>
+      <Btn text={tr('bg_reset')} class="small bg-reset" testId="transparantie-herstel" onClick={() => {
         const d = AppStore.dbRaw.settings; d.bgCards = BG_DEFAULTS.cards; d.bgImage = BG_DEFAULTS.image; Ui.commit()
       }} />
     </SCard>

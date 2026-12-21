@@ -80,8 +80,8 @@ export function BgEditor({ owner, draft, onChange, labels, title, hint, testId, 
 
   return (
     <div class="bged" data-testid={testId}>
-      <div class="bged-label">{title}</div>
-      {/* 21 dec (versie 27): bij één vak staat de uitleg ernaast in een klein tekstblok */}
+      {n > 1 && <div class="bged-label">{title}</div>}
+      {/* 21 dec (versie 27): bij één vak staan de titel en de uitleg ernaast in een klein tekstblok */}
       <div class={n === 1 ? 'bged-side' : undefined}>
       <div class="bged-grid" style={n === 1 ? { gridTemplateColumns: 'minmax(0, 96px)' } : undefined}>
         {labels.map((lbl, i) => {
@@ -105,7 +105,7 @@ export function BgEditor({ owner, draft, onChange, labels, title, hint, testId, 
         {allLink && n > 1 && <button type="button" class="bged-link" data-testid="een-foto-alle" onClick={() => pick(labels.map((_, i) => i))}>{tr('bg_one_for_all')}</button>}
         {any && n > 1 && <button type="button" class="bged-link" data-testid="achtergronden-weg" onClick={() => onChange({ ...draft, set: null })}>{tr('bg_remove_all')}</button>}
       </div>
-      {n === 1 && <div class="bged-hint bged-hint-side">{hint}</div>}
+      {n === 1 && <div class="bged-side-text"><div class="bged-label">{title}</div><div class="bged-hint bged-hint-side">{hint}</div></div>}
       </div>
       {n > 1 && <div class="bged-hint">{hint}</div>}
       {edit && (
