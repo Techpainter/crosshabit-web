@@ -199,7 +199,8 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
   // 20 dec (versie 26, Techpainter): een gekleurde mapbalk volgt de schuif "Gekleurde habits", met hetzelfde verloop als de habits
   const col = pastel(color, p)
-  const bg = highlighted ? alpha(p.acc, .22) : fixed ? alpha(base, .5) : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
+  // 21 dec (versie 27, Techpainter): ook "Ongesorteerd" krijgt het verloop, half doorzichtig zoals eerst
+  const bg = highlighted ? alpha(p.acc, .22) : fixed ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), ${alpha(base, .5)}` : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
   // 20 dec (versie 26, Techpainter): mapbalken met het glasrandje in plaats van een lijn; alleen als sleepdoel een blauwe rand
   const border = highlighted ? '2px solid var(--acc)' : 'none'
