@@ -193,14 +193,13 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   /** 19 dec (wens van Techpainter): map pauzeren met een pauze- of afspeelknop rechts; gepauzeerd = alles grijs. */
   paused?: boolean; onPause?: () => void }) {
   const p = usePal()
-  const base = pastel(color, p) ?? p.surface
   // 20 dec (versie 26): een map zonder kleur is ook doorzichtig (zelfde schuif als de gekleurde)
   const plain = `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--surface) calc(var(--card-a, 1) * .85 * 100%), transparent)`
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
   // 20 dec (versie 26, Techpainter): een gekleurde mapbalk volgt de schuif "Gekleurde habits", met hetzelfde verloop als de habits
   const col = pastel(color, p)
-  // 21 dec (versie 27, Techpainter): ook "Ongesorteerd" krijgt het verloop, half doorzichtig zoals eerst
-  const bg = highlighted ? alpha(p.acc, .22) : fixed ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), ${alpha(base, .5)}` : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
+  // 21 dec (versie 27, Techpainter): "Ongesorteerd" heeft altijd de kleur van een map zonder kleur, met hetzelfde verloop
+  const bg = highlighted ? alpha(p.acc, .22) : fixed ? plain : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
   // 20 dec (versie 26, Techpainter): mapbalken met het glasrandje in plaats van een lijn; alleen als sleepdoel een blauwe rand
   const border = highlighted ? '2px solid var(--acc)' : 'none'
