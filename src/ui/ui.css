@@ -1619,7 +1619,8 @@ html.has-bg .frame::before { height: 300px !important;
 html .hcard .hc-foot .wk.once, html .wk.once.wk-ghost { border: 0 !important; }
 /* geen groene rand rond de persoon in Inspiratie (het maskericoon toont al wie je leeft) */
 .pcard .pavatar-btn.ov-ring, .pcard .ov-ring { box-shadow: none !important; outline: 0 !important; border-color: transparent !important; }
-.pcard .ov-ring::before, .pcard .ov-ring::after { display: none !important; }
+/* 21 dec (versie 27, Techpainter): geen vaste groene ring, wel de groene puls buiten de avatar */
+.pcard .ov-ring::before { display: none !important; }
 
 /* 21 dec (versie 27, Techpainter): dagknoppen weer als verzonken bakje, maar zonder het lichte randje (bevel) */
 .wkseg { box-shadow: inset 0 1.5px 3px rgb(40 30 15 / .30) !important; }

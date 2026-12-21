@@ -16,7 +16,7 @@ import type { Person } from '../core/model'
 import { capitalizeFirst, doneAction, matchRange, maxResultsFor, norm, search } from '../core/personsearch'
 import type { Candidate } from '../core/personsearch'
 import { FolderChip, TextField, useBackHandler } from '../ui'
-import { Feedback, revealIfHidden, scrollByPx, viewportRect } from '../ui/dom'
+import { Feedback, jumpTo, revealIfHidden, scrollByPx, viewportRect } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 
 /** De persoon wiens balk actief is (er is er hoogstens één). */
@@ -52,6 +52,15 @@ export function PersonAddBar({ person }: { person: Person }) {
   const [focused, setFocused] = useState(false)
   const [okId, setOkId] = useState<string | null>(null)        // + kort een ✓
   const [pulse, setPulse] = useState<{ id: string; n: number } | null>(null)
+  // 21 dec (versie 27, Techpainter): een tik op "al bij …" sluit de lijst en laat die habit bij de persoon kort groter worden
+  const showAtPerson = (id: string) => {
+    const c = db.habit(id); if (c == null) return
+    const own = person.habitIds.includes(id) ? id
+      : person.habitIds.find(x => { const h = db.habit(x); return h != null && (h.libraryHabitId === id || norm(h.name(db.lang)) === norm(c.name(db.lang))) })
+    if (own == null) return
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    jumpTo(`[data-person-habit="${own}"]`)
+  }
   const [room, setRoom] = useState({ max: 3, add: true })
   const input = useRef<HTMLInputElement>(null); const block = useRef<HTMLDivElement>(null); const panel = useRef<HTMLDivElement>(null)
   const listId = `ps-${person.id}`
@@ -158,11 +167,11 @@ export function PersonAddBar({ person }: { person: Person }) {
               {open && res.hits.map((h, i) => {
                 const lib = db.habit(h.id); const ok = okId === h.id; const at = h.atPerson || ok
                 return (
-                  <div key={h.id} id={optId(i)} role="option" aria-selected={i === marked} aria-disabled={at || undefined}
+                  <div key={h.id} id={optId(i)} role="option" aria-selected={i === marked}
                     class={'suggest-row' + (pulse?.id === h.id ? ' pulse' : '')}
                     aria-description={at ? tr('already_at_0_desc', pname) : undefined}
                     // 20 dec (versie 26, Techpainter): ook een tik op de naam voegt de habit toe (net als de plus)
-                    onPointerDown={e => e.preventDefault()} onClick={() => { if (!at) addLibrary(h.id) }} style={{ animationDelay: `${i * 40}ms`, cursor: at ? 'default' : 'pointer' }}>
+                    onPointerDown={e => e.preventDefault()} onClick={() => { if (!at) addLibrary(h.id); else showAtPerson(h.id) }} style={{ animationDelay: `${i * 40}ms`, cursor: 'pointer' }}>
                     <span class="grow" style={{ minWidth: 0 }}>
                       <span class="suggest-name"><Name name={h.name} query={q} />{h.time ? <span class="suggest-time">{' ' + h.time}</span> : null}</span>
                       {/* 5.9 (3.1): de map waarin de habit in de bibliotheek staat */}
