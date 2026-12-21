@@ -1,5 +1,5 @@
-const CACHE = 'crosshabit-mxx0vpid';
-const FILES = ["./","./assets/index-1rd9YaIl.css","./assets/lib-DT0c_Cyl.js","./assets/texts-YzihrNmB.js","./assets/content-CXd9D0Cg.js","./assets/index-CZMVlYeK.js","./assets/rolemodels-CCm2b5BB.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/icon.svg","./fonts/caveat.ttf"];
+const CACHE = 'crosshabit-mxx1ae3i';
+const FILES = ["./","./assets/index-DqqJzbYT.css","./assets/lib-DT0c_Cyl.js","./assets/texts-YzihrNmB.js","./assets/content-CXd9D0Cg.js","./assets/index-qYRQXjIz.js","./assets/rolemodels-CCm2b5BB.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/icon.svg","./fonts/caveat.ttf"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
