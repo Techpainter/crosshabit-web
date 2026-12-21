@@ -1595,29 +1595,6 @@ html.has-bg .frame::before { height: 300px !important;
 .hcard > .rowicon, :root[data-theme="dark"] .hcard > .rowicon { box-shadow: none !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard > .rowicon { box-shadow: none !important; } }
 
-/* dagbalk: één gekoppelde balk met omlijnde vakjes, ronde buitenkanten; gekozen dagen licht salie met salie rand */
-.wkseg, :root[data-theme="dark"] .wkseg { padding: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 12px !important; overflow: hidden;
-  outline: var(--bw) solid var(--rule); outline-offset: calc(var(--bw) * -1); }
-.wkseg .wk, :root[data-theme="dark"] .wkseg .wk { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; border-radius: 0 !important; }
-.wkseg .wk + .wk, :root[data-theme="dark"] .wkseg .wk + .wk { box-shadow: inset var(--bw) 0 0 var(--rule) !important; }
-.wkseg .wk:first-child { border-radius: 12px 0 0 12px !important; }
-.wkseg .wk:last-child { border-radius: 0 12px 12px 0 !important; }
-.wkseg .wk.on, .wkseg .wk.pick, :root[data-theme="dark"] :is(.wkseg .wk.on, .wkseg .wk.pick) { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700;
-  box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-.wkseg .wk.pick, :root[data-theme="dark"] .wkseg .wk.pick { background: transparent !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-.hcard .hc-foot .wk.once, .wk.once:not(.wk-ghost), :root[data-theme="dark"] .wk.once:not(.wk-ghost) { border-radius: 12px !important; outline: 0 !important; background: transparent !important; color: var(--ink) !important;
-  box-shadow: inset 0 0 0 var(--bw) var(--rule) !important; }
-.wk.once.on, :root[data-theme="dark"] .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .wkseg { background: transparent !important; box-shadow: none !important; }
-  :root:not([data-theme]) .wkseg .wk { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; }
-  :root:not([data-theme]) .wkseg .wk + .wk { box-shadow: inset var(--bw) 0 0 var(--rule) !important; }
-  :root:not([data-theme]) :is(.wkseg .wk.on) { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-  :root:not([data-theme]) .wkseg .wk.pick { background: transparent !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-  :root:not([data-theme]) .wk.once:not(.wk-ghost) { background: transparent !important; box-shadow: inset 0 0 0 var(--bw) var(--rule) !important; }
-  :root:not([data-theme]) .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-}
-
 /* chevrons: draaien soepel 180 graden met dezelfde veer als het openklappen */
 .hc-chev svg, .chevflip svg, .sgroup-chev svg { transition: transform 320ms cubic-bezier(.22, 1.18, .36, 1) !important; transform-origin: 50% 50%; }
 .hcard.open .hc-chev svg { transform: rotate(180deg) !important; }
@@ -1639,20 +1616,30 @@ html.has-bg .frame::before { height: 300px !important;
 .bged-side > .bged-grid { flex: 0 0 96px; }
 .bged-hint-side { flex: 1 1 auto; margin: 0 !important; font-size: 12.5px; line-height: 17px; color: var(--muted); }
 .mcard-head[aria-expanded="true"] .chevflip svg, .sgroup-fold[aria-expanded="true"] .sgroup-chev svg { transform: rotate(180deg) !important; }
-.hcard .hc-foot .wk.once.on, :root[data-theme="dark"] .hcard .hc-foot .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; font-weight: 700; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .hcard .hc-foot .wk.once.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; } }
-.hcard .hc-foot .wkseg .wk.on, :root[data-theme="dark"] .hcard .hc-foot .wkseg .wk.on { background: var(--sage-soft) !important; color: var(--sage-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sage-line) !important; }
-/* gekozen dagen en Once: duidelijk zichtbaar, ook op een groene kaart */
-:root { --sel-fill: rgb(80 112 90 / .26); --sel-line: #5E7F68; --sel-ink: #2F4637; }
-:root[data-theme="dark"] { --sel-fill: rgb(170 205 180 / .26); --sel-line: #A3C6AC; --sel-ink: #EAF4EC; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sel-fill: rgb(170 205 180 / .26); --sel-line: #A3C6AC; --sel-ink: #EAF4EC; } }
-html .hcard .hc-foot :is(.wkseg .wk.on, .wk.once.on), html .wkseg .wk.on, html .wk.once.on { background: var(--sel-fill) !important; color: var(--sel-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sel-line) !important; }
-html .wkseg .wk.pick { color: var(--sel-ink) !important; box-shadow: inset 0 0 0 var(--bw) var(--sel-line) !important; }
 html .hcard .hc-foot .wk.once, html .wk.once.wk-ghost { border: 0 !important; }
 /* geen groene rand rond de persoon in Inspiratie (het maskericoon toont al wie je leeft) */
 .pcard .pavatar-btn.ov-ring, .pcard .ov-ring { box-shadow: none !important; outline: 0 !important; border-color: transparent !important; }
-:root[data-theme="dark"] { --sel-fill: rgb(205 235 214 / .30); --sel-line: #CFE6D5; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sel-fill: rgb(205 235 214 / .30); --sel-line: #CFE6D5; } }
 .pcard .ov-ring::before, .pcard .ov-ring::after { display: none !important; }
-:root, :root[data-theme="dark"] { --sage-soft: var(--sel-fill); --sage-line: var(--sel-line); --sage-ink: var(--sel-ink); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sage-soft: var(--sel-fill); --sage-line: var(--sel-line); --sage-ink: var(--sel-ink); } }
+
+/* 21 dec (versie 27, Techpainter): dagknoppen weer als verzonken bakje, maar zonder het lichte randje (bevel) */
+.wkseg { box-shadow: inset 0 1.5px 3px rgb(40 30 15 / .30) !important; }
+.wkseg .wk { box-shadow: none !important; }
+.wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(40 30 15 / .22) !important; }
+.wkseg .wk.on, .wkseg .wk.pick, .wkseg .wk + .wk.on, .wkseg .wk + .wk.pick { box-shadow: inset 1px 0 0 rgb(20 40 25 / .25) !important; }
+.wkseg .wk.on:first-child, .wkseg .wk.pick:first-child { box-shadow: none !important; }
+.wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px rgb(40 30 15 / .12) !important; }
+:root[data-theme="dark"] .wkseg { box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .7) !important; }
+:root[data-theme="dark"] .wkseg .wk { box-shadow: none !important; }
+:root[data-theme="dark"] .wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(0 0 0 / .55) !important; }
+:root[data-theme="dark"] :is(.wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset 1px 0 0 rgb(0 0 0 / .45) !important; }
+:root[data-theme="dark"] .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px rgb(0 0 0 / .30) !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wkseg { box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .7) !important; }
+  :root:not([data-theme]) .wkseg .wk { box-shadow: none !important; }
+  :root:not([data-theme]) .wkseg .wk + .wk { box-shadow: inset 1px 0 0 rgb(0 0 0 / .55) !important; }
+  :root:not([data-theme]) .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px rgb(0 0 0 / .30) !important; } }
+/* dagknoppen en Once: gedempt salie, dezelfde tint als de actieve tabnaam */
+:root { --wk-on: color-mix(in srgb, var(--sage) 52%, #ECE8E1); --wk-on-ink: #24332A; }
+:root[data-theme="dark"] { --wk-on: color-mix(in srgb, var(--sage) 58%, #2A2E33); --wk-on-ink: #F1F6F2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, var(--sage) 58%, #2A2E33); --wk-on-ink: #F1F6F2; } }
+html .wkseg .wk.on, html .wk.once.on, html .hcard .hc-foot :is(.wkseg .wk.on, .wk.once.on) { background: var(--wk-on) !important; color: var(--wk-on-ink) !important; }
