@@ -6,7 +6,7 @@ Werkt op elke telefoon (Android en iPhone), is te installeren op het beginscherm
 ## Gebruiken
 Open de site op je telefoon en kies **Toevoegen aan startscherm** (Android: menu ⋮ → *App installeren*; iPhone/Safari: deelknop → *Zet op beginscherm*).
 
-- **Gegevens** blijven op je eigen toestel, in de browser (localStorage). Er is geen account en geen server.
+- **Gegevens** blijven op je eigen toestel, in de browser (IndexedDB, met een reservekopie in localStorage). Er is geen account en geen server.
 - **Overzetten** tussen de Android-app en de website: Instellingen → *Exporteren* en op het andere toestel *Importeren*. Het bestand is hetzelfde formaat.
 - **Herinneringen**: een website kan zonder server geen meldingen op vaste tijden sturen. Daarom maakt de webapp in Instellingen een **agendabestand** (.ics): elke habit in Dag met een tijd wordt een terugkerende afspraak met melding. Zet ze in een aparte agenda 'CrossHabit'; bij wijzigingen verwijder je die agenda en voeg je het nieuwe bestand toe (de app meldt wanneer je planning sinds het laatste bestand is veranderd).
 - **Er is geen automatische back-up.** Exporteer je gegevens om ze te bewaren. Browsergegevens wissen = je CrossHabit-gegevens kwijt.

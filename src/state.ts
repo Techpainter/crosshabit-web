@@ -27,6 +27,8 @@ let saveWarned = false
 /** Wordt aangeroepen als opslaan voor het eerst mislukt (de UI toont dan een melding met Exporteren). */
 let onSaveFailed: () => void = () => { /* gezet door de UI */ }
 export function setSaveFailedHandler(f: () => void): void { onSaveFailed = f }
+/** W-03: opslaan in IndexedDB mislukte later (op de achtergrond); zelfde melding als bij een mislukte opslag. */
+export function reportSaveFailed(): void { if (!saveWarned) { saveWarned = true; onSaveFailed() } }
 
 /** 5.16 (audit W-01): de gegevens van vóór de laatste import (één reserve; de volgende import vervangt hem). */
 export const IMPORT_UNDO_KEY = 'crosshabit-voor-import'

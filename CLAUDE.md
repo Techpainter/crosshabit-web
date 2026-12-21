@@ -9,7 +9,7 @@ Eigenaar: Techpainter (GitHub `Techpainter`). Vraag bij twijfel of iets verstand
 
 - Vite + Preact + TypeScript (strict) met `@preact/signals`. Geen andere UI-bibliotheken.
 - Opbouw en modules: zie `ARCHITECTURE.md`. Pure logica staat in `src/core/`, schermen in `src/screens/`, gedeelde onderdelen in `src/ui/`.
-- Alle gegevens staan in de browser (`localStorage`, sleutel `crosshabit`). Er is geen server.
+- Alle gegevens staan in de browser: in IndexedDB (`crosshabit-data`, sleutel `crosshabit`) met een reservekopie in `localStorage` onder dezelfde sleutel. Er is geen server.
 - Het exportformaat is hetzelfde als op Android; houd dat zo.
 
 ## Bouwen, testen, publiceren
@@ -120,5 +120,6 @@ git push origin gh-pages
 - W-07: de service worker bewaart elke getoonde afbeelding (avatars, achtergronden van bekende personen) zodat ze offline werken; offline krijgt een afbeelding een fout en nooit de startpagina. Alleen een paginaverzoek valt terug op de app.
 - W-08: `scripts/deploy.sh` publiceert de losse achtergrond-viewer (`public/imageviewer/index.html` en `manifest.json`) niet meer; de beelden zelf wel. De staande beelden van 1440 breed blijven: die zijn voor hoge schermen.
 - W-14: `src/core/model.ts` is opgesplitst in `model-base.ts` (vaste waarden en hulpjes), `model-entities.ts` (de klassen) en `model.ts` (Db). `model.ts` geeft alles door, dus imports blijven `from '../core/model'`.
-- W-03 (IndexedDB) is bewust nog niet gedaan.
+- W-03 (21 december): de gegevens staan in IndexedDB (`src/core/idbstore.ts`). Bij het starten wordt alles in het geheugen geladen; opslaan gebeurt op de achtergrond, en bij het sluiten of wegklikken van de pagina meteen. Elke opslag gaat ook naar `localStorage` met een volgnummer (`crosshabit-volgnummer`); bij het starten wint de nieuwste kopie, en bij hetzelfde volgnummer maar andere inhoud wint `localStorage`. Past de reserve niet meer, dan gaat de oude reserve weg. De eerste keer komen de gegevens uit `localStorage` over; daar wordt niets gewist. Zonder IndexedDB werkt alles zoals vroeger in `localStorage`. Kleine instellingen (thema, agenda, Once, hints) blijven in `localStorage`.
+- Zomertijd: `src/core/dst.test.ts` test de wissels van 29 maart en 25 oktober 2026 (gat, dubbel uur, daglengte, habits, agenda, New York).
 - Versie: de webversie heeft geen eigen nummer; onderaan Instellingen staat "CrossHabit Web · <datum van de build>" (`__BUILD_DATE__` in `vite.config.ts`). Alleen Android heeft een versienummer (`versionName` in `app/build.gradle.kts`).

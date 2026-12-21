@@ -7,13 +7,13 @@ Bron van waarheid voor gedrag en uiterlijk: `/home/user/habit-tracker-android/ap
 ## Techniek
 - Vite + Preact + TypeScript (strict), `@preact/signals` voor reactiviteit. Geen andere UI-bibliotheken.
 - Tests: vitest (`npx vitest run`). Build: `npm run build` → `dist/` (relatieve paden, base `./`).
-- Alles draait in de browser; opslag in `localStorage` (sleutel `crosshabit`), geen server, geen pushmeldingen; herinneringen als agendabestand (`src/core/calendar.ts`).
+- Alles draait in de browser; opslag in IndexedDB (`crosshabit-data`, sleutel `crosshabit`) met een reservekopie in `localStorage`, geen server, geen pushmeldingen; herinneringen als agendabestand (`src/core/calendar.ts`).
 
 ## Mappen
 - `src/core/` – pure logica, geen DOM/Preact (port van Model.kt, Store.kt, Content.kt, HabitLinks.kt, Planner.kt, I18n.kt, Emoji.kt):
   - `model.ts` – klassen/types (Habit, Category, Check, Person, Task, Settings, Archived …) en `Db` met alle bewerkingen (zelfde namen als in Kotlin, camelCase).
   - `content.ts` – standaardinhoud (categorieën, habits, personen, mappen, iconen).
-  - `store.ts` – (de)serialisatie: hetzelfde JSON-formaat als Store.kt, zodat export/import tussen Android en web uitwisselbaar is; laden/opslaan in localStorage.
+  - `store.ts` – (de)serialisatie: hetzelfde JSON-formaat als Store.kt, zodat export/import tussen Android en web uitwisselbaar is; laden/opslaan via een sleutel-waarde-opslag; `idbstore.ts` houdt die in IndexedDB met localStorage als reserve.
   - `i18n.ts` – `tr(key, ...args)`, `trl(lang, key, ...args)`, `trn(key, n)`; catalogi in `src/i18n/*.json` (gedeeld met Android, niet hand-bewerken behalve via nieuwe sleutels in alle 5 talen).
   - `crypto.ts` – versleutelde export (5.8): PBKDF2-SHA256 (600k, zout 16 bytes) → AES-256-GCM (IV 12 bytes), AAD met formaat, kdf, iteraties en zout; zelfde envelop en testvectoren als ExportCrypto.kt (`audit/vectoren/`).
   - `personsearch.ts` – matcher van de zoekbalk bij een persoon (5.8, Deel A); gelijk aan PersonSearch.kt.
