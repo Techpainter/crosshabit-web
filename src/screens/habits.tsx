@@ -251,7 +251,8 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, ctx, handle
   const name = f.name(db.lang)
   const header = <SectionHeader title={name} count={habits.length} expanded={expanded} highlighted={ctx.hover === f.id} handle={handle} onKeyMove={onKeyMove}
     description={tr('folder_toggle_0', name)} color={f.color} fixed={f.system} onToggle={onToggle}
-    paused={f.paused} onPause={f.system ? undefined : () => { AppStore.dbRaw.setFolderPaused(f.id, !f.paused); Ui.commit() }} />
+    // 21 dec (versie 27, Techpainter): ook Ongesorteerd is te pauzeren (alle habits zonder map)
+    paused={f.paused} onPause={() => { AppStore.dbRaw.setFolderPaused(f.id, !f.paused); Ui.commit() }} />
   return (
     // 20 dec (versie 26): in Unsorted is geen tekst te selecteren (lang indrukken sleept, het selecteert niet)
     <div ref={box} data-folder={f.id} class={[f.paused && 'folder-is-paused', f.system && 'nosel'].filter(Boolean).join(' ') || undefined} style={{ paddingBottom: 8 }}>
