@@ -1744,3 +1744,4 @@ html .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(-
   100% { outline-color: transparent; transform: none; }
 }
 body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.flash) { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none !important; outline: 3px solid var(--sage); } }
