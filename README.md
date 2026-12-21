@@ -10,6 +10,7 @@ Open de site op je telefoon en kies **Toevoegen aan startscherm** (Android: menu
 - **Overzetten** tussen de Android-app en de website: Instellingen → *Exporteren* en op het andere toestel *Importeren*. Het bestand is hetzelfde formaat.
 - **Herinneringen**: een website kan zonder server geen meldingen op vaste tijden sturen. Daarom maakt de webapp in Instellingen een **agendabestand** (.ics): elke habit in Dag met een tijd wordt een terugkerende afspraak met melding. Zet ze in een aparte agenda 'CrossHabit'; bij wijzigingen verwijder je die agenda en voeg je het nieuwe bestand toe (de app meldt wanneer je planning sinds het laatste bestand is veranderd).
 - **Er is geen automatische back-up.** Exporteer je gegevens om ze te bewaren. Browsergegevens wissen = je CrossHabit-gegevens kwijt.
+- **Spraakinvoer** (microfoon in een invoerveld) gebruikt de spraakherkenning van je browser. CrossHabit stuurt zelf niets en bewaart geen geluid, maar de browser stuurt de opname waarschijnlijk naar een dienst om er tekst van te maken: in Chrome en op Android naar Google, in Edge naar Microsoft, in Safari naar Apple. Wil je dat niet, typ dan in plaats van te spreken.
 - **Export** is standaard versleuteld met een wachtwoord (PBKDF2-SHA256, 600.000 iteraties, AES-256-GCM; minimaal 8 tekens, geen herstel bij verlies). Onversleuteld exporteren kan alleen na een waarschuwing. Na 30 dagen zonder export toont Dag een herinnering.
 
 ## Ontwikkelen
