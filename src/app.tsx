@@ -150,7 +150,13 @@ function QuoteBox() {
   // fixes K2: de kaart is zo hoog als de quote (geen lege ruimte); bij wisselen gaat de hoogte vloeiend mee
   const card = useRef<HTMLDivElement>(null); const lastH = useRef(0)
   const [mounted, setMounted] = useState(on)
-  useEffect(() => { if (on) setMounted(true) }, [on])
+  // 21 dec (versie 27, Techpainter): elke keer dat je de quote openklapt, staat er een nieuwe (bij het starten blijft de quote van de dag)
+  const wasOn = useRef(on)
+  useEffect(() => {
+    if (on) setMounted(true)
+    if (on && !wasOn.current) setIdx(i => Quotes.next(all.length, i))
+    wasOn.current = on
+  }, [on])
   // 14 dec (5): pas een frame na het plaatsen openen, zodat openen dezelfde overgang krijgt als sluiten (spiegelbeeld)
   const [vis, setVis] = useState(on)
   useEffect(() => {

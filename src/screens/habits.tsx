@@ -199,7 +199,9 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   // 20 dec (versie 26, Techpainter): een gekleurde mapbalk volgt de schuif "Gekleurde habits", met hetzelfde verloop als de habits
   const col = pastel(color, p)
   // 21 dec (versie 27, Techpainter): "Ongesorteerd" heeft altijd de kleur van een map zonder kleur, met hetzelfde verloop
-  const bg = highlighted ? alpha(p.acc, .22) : fixed ? plain : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
+  // "Ongesorteerd" is niet te verslepen: duidelijk doorzichtiger dan de andere mappen
+  const unsorted = `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--surface) calc(var(--card-a, 1) * .4 * 100%), transparent)`
+  const bg = highlighted ? alpha(p.acc, .22) : fixed ? unsorted : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
   // 20 dec (versie 26, Techpainter): mapbalken met het glasrandje in plaats van een lijn; alleen als sleepdoel een blauwe rand
   const border = highlighted ? '2px solid var(--acc)' : 'none'
