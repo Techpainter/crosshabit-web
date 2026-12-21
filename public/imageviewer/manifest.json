@@ -1794,6 +1794,123 @@
   ]
  },
  {
+  "id": "murakami-p1",
+  "name": "murakami staand 1",
+  "original": "Marukami staand 1.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/murakami-p1-db059fbd-1440.webp",
+    "w": 1440,
+    "h": 2560,
+    "bytes": 177020
+   },
+   {
+    "tag": "m",
+    "file": "img/murakami-p1-db059fbd-1080.webp",
+    "w": 1080,
+    "h": 1920,
+    "bytes": 122360
+   }
+  ]
+ },
+ {
+  "id": "murakami-p2",
+  "name": "murakami staand 2",
+  "original": "Marukami staand 2.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/murakami-p2-c099274b-1440.webp",
+    "w": 1440,
+    "h": 2560,
+    "bytes": 680660
+   },
+   {
+    "tag": "m",
+    "file": "img/murakami-p2-c099274b-1080.webp",
+    "w": 1080,
+    "h": 1920,
+    "bytes": 433512
+   }
+  ]
+ },
+ {
+  "id": "murakami-p3",
+  "name": "murakami staand 3",
+  "original": "Marukami staand 3.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/murakami-p3-69afca1f-1440.webp",
+    "w": 1440,
+    "h": 2560,
+    "bytes": 1086728
+   },
+   {
+    "tag": "m",
+    "file": "img/murakami-p3-69afca1f-1080.webp",
+    "w": 1080,
+    "h": 1920,
+    "bytes": 648072
+   }
+  ]
+ },
+ {
+  "id": "murakami-l1",
+  "name": "murakami liggend 1 (focus center)",
+  "original": "Marukami liggend 1.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "m",
+    "file": "img/murakami-l1-6fa86cdd.webp",
+    "w": 2133,
+    "h": 1200,
+    "bytes": 203930
+   }
+  ]
+ },
+ {
+  "id": "murakami-l2",
+  "name": "murakami liggend 2 (focus center)",
+  "original": "Marukami liggend 2.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "m",
+    "file": "img/murakami-l2-d66b4f0b.webp",
+    "w": 2133,
+    "h": 1200,
+    "bytes": 554044
+   }
+  ]
+ },
+ {
+  "id": "murakami-l3",
+  "name": "murakami liggend 3 (focus left)",
+  "original": "Marukami liggend 3.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "m",
+    "file": "img/murakami-l3-a4133ea0.webp",
+    "w": 2133,
+    "h": 1200,
+    "bytes": 812332
+   }
+  ]
+ },
+ {
   "id": "tesla-p1",
   "name": "tesla staand 1",
   "original": "repo:imageviewer/img/tesla-p1-7624d832-1080.webp",

@@ -307,6 +307,27 @@
    "repo:imageviewer/img/monet-p3-b1a8bc71-1080.webp"
   ]
  },
+ "murakami": {
+  "l": [
+   [
+    "Marukami liggend 1.png",
+    "center"
+   ],
+   [
+    "Marukami liggend 2.png",
+    "center"
+   ],
+   [
+    "Marukami liggend 3.png",
+    "left"
+   ]
+  ],
+  "p": [
+   "Marukami staand 1.png",
+   "Marukami staand 2.png",
+   "Marukami staand 3.png"
+  ]
+ },
  "tesla": {
   "l": [
    [
