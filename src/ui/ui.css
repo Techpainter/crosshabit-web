@@ -1731,8 +1731,3 @@ html .wkseg .wk + .wk, html .wkseg .wk + .wk.on, html .wkseg .wk + .wk.pick { bo
 :root[data-theme="dark"] .wkseg .wk + .wk, :root[data-theme="dark"] :is(.wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.wkseg .wk + .wk, .wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; } }
 
-/* keuzeknoppen in Instellingen (Compact/Groot, Standaard/Handgeschreven) kleiner */
-.sgroup-body .pills { padding: 3px; gap: 3px; max-width: 320px; }
-.sgroup-body .pill { min-height: 34px; font-size: 14px; padding: 0 8px; }
-.sgroup-body .pills { display: inline-flex; max-width: 100%; }
-.sgroup-body .pill { flex: 0 0 auto; min-width: 104px; min-height: 32px; font-size: 14px; padding: 0 16px; }
