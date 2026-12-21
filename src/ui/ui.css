@@ -1735,3 +1735,9 @@ body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.fl
 html .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #6B5638)) !important; }
 :root[data-theme="dark"] .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; } }
+/* 21 dec (versie 27, Techpainter): binnenschaduw langs de rand van de dagknoppenbalk, over de knopjes heen */
+.wkseg { position: relative; }
+.wkseg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 2px 4px rgb(40 30 15 / .34), inset 0 -1px 2px rgb(40 30 15 / .10), inset 2px 0 3px rgb(40 30 15 / .10), inset -2px 0 3px rgb(40 30 15 / .10); }
+:root[data-theme="dark"] .wkseg::after { box-shadow: inset 0 2px 5px rgb(0 0 0 / .75), inset 0 -1px 2px rgb(0 0 0 / .30), inset 2px 0 3px rgb(0 0 0 / .30), inset -2px 0 3px rgb(0 0 0 / .30); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .wkseg::after { box-shadow: inset 0 2px 5px rgb(0 0 0 / .75), inset 0 -1px 2px rgb(0 0 0 / .30), inset 2px 0 3px rgb(0 0 0 / .30), inset -2px 0 3px rgb(0 0 0 / .30); } }
