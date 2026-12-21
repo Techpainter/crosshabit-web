@@ -1745,3 +1745,7 @@ html .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(-
 }
 body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.flash) { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none !important; outline: 3px solid var(--sage); } }
+/* 21 dec (versie 27, Techpainter): dagknoppen aan niet doorzichtig, maar iets lichter groen */
+:root { --wk-on: color-mix(in srgb, #5E9A6E 46%, #EEF2EA); }
+:root[data-theme="dark"] { --wk-on: color-mix(in srgb, #5E9A6E 86%, #1F2A24); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, #5E9A6E 86%, #1F2A24); } }
