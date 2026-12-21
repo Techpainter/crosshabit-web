@@ -1649,3 +1649,6 @@ html .wkseg .wk.on, html .wk.once.on, html .hcard .hc-foot :is(.wkseg .wk.on, .w
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, #5E9A6E 78%, #1F2A24); --wk-on-ink: #F3F8F4; --once-ring: rgb(0 0 0 / .52); } }
 html .wk.once:not(.wk-ghost), :root[data-theme="dark"] .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px var(--once-ring) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .wk.once:not(.wk-ghost) { box-shadow: 0 0 0 2px var(--once-ring) !important; } }
+/* 21 dec (versie 27, Techpainter): geen knop meer achter Today; alleen de pijltjes en de datum */
+html .datepillbox, html[data-theme] .datepillbox, :root[data-theme="dark"] .datepillbox { background: transparent !important; box-shadow: none !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .datepillbox { background: transparent !important; box-shadow: none !important; } }
