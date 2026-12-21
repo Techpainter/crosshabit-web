@@ -59,7 +59,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
     Feedback.haptic(); setQuery(''); setLive(tr('0_added', name)); input.current?.focus()
   }
   const add = (h: AddHit) => {
-    if (h.inList) { if (onJump) { setQuery(''); input.current?.blur(); onJump(h) } else setLive(tr('already_in_list')); return }
+    if (h.inList) { if (onJump) { input.current?.blur(); onJump(h) } else setLive(tr('already_in_list')); return }
     after(onAdd(h))
   }
   const create = () => after(onCreate(q))
@@ -105,7 +105,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
             {open && hint != null && hintOn && !DeviceHints.seen(hintKey) && <div class="suggest-hint" data-testid="zoek-uitleg">{hint}</div>}
             <div role="listbox" id={listId} aria-label={placeholder}>
               {open && hits.map((h, i) => (
-                <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={h.inList || undefined}
+                <div key={h.id} id={optId(i)} role="option" aria-selected={i === mark} aria-disabled={(h.inList && onJump == null) || undefined}
                   class={'suggest-row' + (i === mark ? ' marked' : '')} style={{ animationDelay: `${i * 40}ms` }} data-testid="treffer"
                   onPointerDown={e => e.preventDefault()} onClick={() => add(h)}>
                   {anyAvatar && <span class="suggest-av" aria-hidden="true">{h.avatar != null && <img src={h.avatar} alt="" width={36} height={36} loading="lazy" />}</span>}

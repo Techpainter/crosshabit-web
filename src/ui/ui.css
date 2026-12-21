@@ -1716,3 +1716,23 @@ html .filterchip { box-shadow: inset 0 1px 0 rgb(255 255 255 / .60), 0 1px 2px r
 body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.flash) { opacity: .32; }
 @media (prefers-reduced-motion: reduce) { :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard) { transition: none; } }
 .sgroup-body .switchline .grow > :first-child, .sgroup-body .switchline .grow > :first-child * { font-weight: 600 !important; }
+/* 21 dec (versie 27, Techpainter): quote met een subtiel verloop in salie */
+.quote { background: linear-gradient(180deg, color-mix(in srgb, var(--sage) 12%, var(--surface)), color-mix(in srgb, var(--sage) 28%, var(--surface))) !important; }
+:root[data-theme="dark"] .quote { background: linear-gradient(180deg, color-mix(in srgb, var(--sage) 30%, var(--surface)), color-mix(in srgb, var(--sage) 16%, var(--surface))) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .quote { background: linear-gradient(180deg, color-mix(in srgb, var(--sage) 30%, var(--surface)), color-mix(in srgb, var(--sage) 16%, var(--surface))) !important; } }
+
+/* "… vandaag bij Mezelf": gedempt salie, zonder balk; het verloop hoort bij de knop Mezelf */
+.myself-line { background: none !important; background-image: none !important; box-shadow: none !important; color: var(--sage) !important; }
+.myself-line svg { color: var(--sage); stroke: currentColor; }
+.persona-btn { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), var(--surface) !important; }
+
+/* dagknoppen: de lijntjes tussen de dagen even dik en donker als de rand om het bakje */
+html .wkseg .wk + .wk, html .wkseg .wk + .wk.on, html .wkseg .wk + .wk.pick { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; }
+:root[data-theme="dark"] .wkseg .wk + .wk, :root[data-theme="dark"] :is(.wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.wkseg .wk + .wk, .wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; } }
+
+/* keuzeknoppen in Instellingen (Compact/Groot, Standaard/Handgeschreven) kleiner */
+.sgroup-body .pills { padding: 3px; gap: 3px; max-width: 320px; }
+.sgroup-body .pill { min-height: 34px; font-size: 14px; padding: 0 8px; }
+.sgroup-body .pills { display: inline-flex; max-width: 100%; }
+.sgroup-body .pill { flex: 0 0 auto; min-width: 104px; min-height: 32px; font-size: 14px; padding: 0 16px; }
