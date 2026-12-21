@@ -1863,6 +1863,29 @@
   ]
  },
  {
+  "id": "murakami-p4",
+  "name": "murakami staand 4",
+  "original": "Marukami staand 4 fix.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "l",
+    "file": "img/murakami-p4-ba02ca70-1440.webp",
+    "w": 1440,
+    "h": 2560,
+    "bytes": 259292
+   },
+   {
+    "tag": "m",
+    "file": "img/murakami-p4-ba02ca70-1080.webp",
+    "w": 1080,
+    "h": 1920,
+    "bytes": 173646
+   }
+  ]
+ },
+ {
   "id": "murakami-l1",
   "name": "murakami liggend 1 (focus center)",
   "original": "Marukami liggend 1.png",
@@ -1907,6 +1930,22 @@
     "w": 2133,
     "h": 1200,
     "bytes": 812332
+   }
+  ]
+ },
+ {
+  "id": "murakami-l4",
+  "name": "murakami liggend 4 (focus right)",
+  "original": "Marukami liggend 4 fix.png",
+  "alpha": false,
+  "quality": 80,
+  "variants": [
+   {
+    "tag": "m",
+    "file": "img/murakami-l4-ce730b50.webp",
+    "w": 2133,
+    "h": 1200,
+    "bytes": 284978
    }
   ]
  },

@@ -54,7 +54,7 @@ describe('achtergronden van bekende personen', () => {
       for (const x of fb.p) { expect(onDisk.has(x), x).toBe(true); expect(onDisk.has(x.replace(/-1080\.webp$/, '-1440.webp')), x).toBe(true) }
     }
     // 21 dec (versie 27, Techpainter): Murakami heeft achtergronden zonder hemzelf (plekken en zijn werkkamer, geen gezicht)
-    expect(FAMOUS_BG.murakami.l.length).toBe(3); expect(FAMOUS_BG.murakami.p.length).toBe(3)
+    expect(FAMOUS_BG.murakami.l.length).toBe(4); expect(FAMOUS_BG.murakami.p.length).toBe(4)
   })
   it('tekst in vijf talen, zonder gedachtestreepje; geen tekst "Vergrendeld" meer', () => {
     for (const t of [nl, en, de, fr, es] as Record<string, string>[]) {

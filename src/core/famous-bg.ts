@@ -181,11 +181,13 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
       { src: "imageviewer/img/murakami-l1-6fa86cdd.webp", focus: "center" },
       { src: "imageviewer/img/murakami-l2-d66b4f0b.webp", focus: "center" },
       { src: "imageviewer/img/murakami-l3-a4133ea0.webp", focus: "left" },
+      { src: "imageviewer/img/murakami-l4-ce730b50.webp", focus: "right" },
     ],
     p: [
       "imageviewer/img/murakami-p1-db059fbd-1080.webp",
       "imageviewer/img/murakami-p2-c099274b-1080.webp",
       "imageviewer/img/murakami-p3-69afca1f-1080.webp",
+      "imageviewer/img/murakami-p4-ba02ca70-1080.webp",
     ],
   },
   tesla: {
