@@ -35,10 +35,16 @@ export const HabitLinks = {
   isAtPerson(db: Db, personId: string, libraryHabitId: string): boolean {
     return db.person(personId)?.habitIds.some(id => db.habit(id)?.libraryHabitId === libraryHabitId) === true
   },
+  /** Staat deze bibliotheekhabit al bij de persoon met dezelfde tijden? */
+  isAtPersonSameTime(db: Db, personId: string, libraryHabitId: string): boolean {
+    const lib = db.habit(libraryHabitId); if (!lib) return false
+    return db.person(personId)?.habitIds.some(id => { const h = db.habit(id); return h?.libraryHabitId === libraryHabitId && timeKey(h.times) === timeKey(lib.times) }) === true
+  },
   /** "Habit toevoegen" bij een persoon met een habit uit de bibliotheek: de persoon krijgt een eigen kopie die ernaar verwijst. */
   addToPerson(db: Db, personId: string, libraryHabitId: string): Habit | undefined {
     const lib = db.habit(libraryHabitId); if (!lib || !lib.inLibrary) return undefined
-    if (db.person(personId) == null || HabitLinks.isAtPerson(db, personId, lib.id)) return undefined
+    // 21 dec (versie 27): staat hij al bij de persoon maar met een andere tijd, dan mag hij er nog een keer bij
+    if (db.person(personId) == null || HabitLinks.isAtPersonSameTime(db, personId, lib.id)) return undefined
     const c = db.copyToPerson(personId, lib); c.libraryHabitId = lib.id; return c
   },
   /** Eenmalige, herhaalbare migratie naar 5.5: libraryId, dan de kopie met origin, dan pickedFrom. Niets wordt verwijderd. */
@@ -51,3 +57,6 @@ export const HabitLinks = {
     db.habits.forEach(h => { h.pickedFrom = null })
   },
 }
+
+/** Tijden als vergelijkbare tekst, gesorteerd: "07:00, 21:00". */
+export function timeKey(times: readonly string[]): string { return [...times].sort().join(', ') }

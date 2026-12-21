@@ -22,7 +22,12 @@ export interface Candidate {
   atPerson: boolean
   /** Briefing 3: standaardhabit (uit de standaardinhoud); eigen habits komen eerst. */
   std?: boolean
+  /** 21 dec (versie 27): de tijden, bijvoorbeeld "07:00" of "07:00, 21:00". Zelfde naam met een andere tijd telt als een andere habit. */
+  time?: string
 }
+
+/** Sleutel voor dubbele habits: naam plus tijden. */
+function key(c: Candidate): string { return norm(c.name) + '|' + (c.time ?? '') }
 
 /** Briefing 3: hoogstens zoveel suggesties onder een zoekveld, voor Habits en Personen (één plek). */
 export const SUGGESTION_LIMIT = 3
@@ -52,14 +57,16 @@ export function search(cands: Candidate[], query: string, max = SUGGESTION_LIMIT
   if (q === '') return { hits: [], exact: null, showAdd: false }
   const byName = new Map<string, Candidate>()
   for (const c of cands) {
-    const k = norm(c.name); const had = byName.get(k)
+    const k = key(c); const had = byName.get(k)
     if (had == null || (!had.atPerson && c.atPerson)) byName.set(k, c)
   }
   // briefing 3: alleen op het begin van een woord; eigen habits eerst, daarna standaardhabits; binnen elke groep "begint met" vóór "woordbegin"
   const found: [Candidate, number][] = []
-  for (const [k, c] of byName) { const at = wordStartAt(k, q); if (at != null) found.push([c, (c.std ? 2 : 0) + (at === 0 ? 0 : 1)]) }
+  for (const c of byName.values()) { const at = wordStartAt(norm(c.name), q); if (at != null) found.push([c, (c.std ? 2 : 0) + (at === 0 ? 0 : 1)]) }
   found.sort((a, b) => a[1] - b[1])
-  const exact = byName.get(q) ?? null
+  // exacte naam: een versie die nog toegevoegd kan worden (andere tijd) gaat voor; anders die bij de persoon
+  const same = [...byName.values()].filter(c => norm(c.name) === q)
+  const exact = same.find(c => !c.atPerson) ?? same[0] ?? null
   return { hits: found.map(x => x[0]).slice(0, Math.max(1, max)), exact, showAdd: exact == null }
 }
 

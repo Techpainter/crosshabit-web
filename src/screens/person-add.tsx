@@ -11,7 +11,7 @@ import { signal } from '@preact/signals'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from '../state'
 import { tr, trn } from '../core/i18n'
-import { HabitLinks } from '../core/links'
+import { HabitLinks, timeKey } from '../core/links'
 import type { Person } from '../core/model'
 import { capitalizeFirst, doneAction, matchRange, maxResultsFor, norm, search } from '../core/personsearch'
 import type { Candidate } from '../core/personsearch'
@@ -30,11 +30,13 @@ const MS = 280
 function candidates(person: Person): Candidate[] {
   const db = AppStore.db; const lang = db.lang
   const own = person.habitIds.map(id => db.habit(id)).filter(h => h != null)
-  const ownNames = new Set(own.map(h => norm(h!.name(lang))))
+  // 21 dec (versie 27, Techpainter): naam plus tijd; dezelfde habit met een andere tijd mag er nog een keer bij
+  const ownKeys = new Set(own.map(h => norm(h!.name(lang)) + '|' + timeKey(h!.times)))
   return [
-    // de habits van de persoon eerst: bij gelijke naam wint "al bij"
-    ...own.map(h => ({ id: h!.id, name: h!.name(lang), atPerson: true, std: h!.key != null })),
-    ...db.library().map(h => ({ id: h.id, name: h.name(lang), std: h.key != null, atPerson: HabitLinks.isAtPerson(db, person.id, h.id) || ownNames.has(norm(h.name(lang))) })),
+    // de habits van de persoon eerst: bij gelijke naam en tijd wint "al bij"
+    ...own.map(h => ({ id: h!.id, name: h!.name(lang), atPerson: true, std: h!.key != null, time: timeKey(h!.times) })),
+    ...db.library().map(h => ({ id: h.id, name: h.name(lang), std: h.key != null, time: timeKey(h.times),
+      atPerson: HabitLinks.isAtPersonSameTime(db, person.id, h.id) || ownKeys.has(norm(h.name(lang)) + '|' + timeKey(h.times)) })),
   ]
 }
 
@@ -162,7 +164,7 @@ export function PersonAddBar({ person }: { person: Person }) {
                     // 20 dec (versie 26, Techpainter): ook een tik op de naam voegt de habit toe (net als de plus)
                     onPointerDown={e => e.preventDefault()} onClick={() => { if (!at) addLibrary(h.id) }} style={{ animationDelay: `${i * 40}ms`, cursor: at ? 'default' : 'pointer' }}>
                     <span class="grow" style={{ minWidth: 0 }}>
-                      <span class="suggest-name"><Name name={h.name} query={q} /></span>
+                      <span class="suggest-name"><Name name={h.name} query={q} />{h.time ? <span class="suggest-time">{' ' + h.time}</span> : null}</span>
                       {/* 5.9 (3.1): de map waarin de habit in de bibliotheek staat */}
                       {lib?.inLibrary && <span style={{ display: 'block', paddingTop: 2 }}><FolderChip folderId={lib.folderId} /></span>}
                     </span>

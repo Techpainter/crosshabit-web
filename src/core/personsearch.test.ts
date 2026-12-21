@@ -65,3 +65,24 @@ describe('briefing 3: woordbegin, eigen habits eerst, limiet', () => {
   test('eigen habit vóór standaardhabit', () => { expect(search(L, 'e').hits.map(h => h.id)).toEqual(['o1', 'o2', 's2']) })
   test('limiet staat op één plek', () => { expect(SUGGESTION_LIMIT).toBe(3); expect(search(L, 'e').hits.length).toBe(3) })
 })
+
+describe('zelfde habit met een andere tijd (21 dec)', () => {
+  test('toont beide versies en voegt die met de andere tijd toe', () => {
+    const cands = [
+      { id: 'p1', name: 'Lezen', atPerson: true, time: '21:00' },
+      { id: 'l1', name: 'Lezen', atPerson: false, time: '07:00' },
+    ]
+    const r = search(cands, 'lezen')
+    expect(r.hits.map(c => c.id)).toEqual(['p1', 'l1'])
+    expect(r.exact?.id).toBe('l1')
+    expect(doneAction(cands, 'Lezen')).toEqual({ kind: 'add', id: 'l1' })
+  })
+  test('zelfde naam en tijd blijft één regel "al bij"', () => {
+    const cands = [
+      { id: 'p1', name: 'Lezen', atPerson: true, time: '21:00' },
+      { id: 'l1', name: 'Lezen', atPerson: false, time: '21:00' },
+    ]
+    expect(search(cands, 'lezen').hits.map(c => c.id)).toEqual(['p1'])
+    expect(doneAction(cands, 'Lezen')).toEqual({ kind: 'pulse', id: 'p1' })
+  })
+})

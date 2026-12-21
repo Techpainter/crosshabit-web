@@ -11,7 +11,8 @@ import { tr } from './core/i18n'
 import { Quotes } from './core/quotes'
 import { today, parseKey } from './core/dates'
 import { DateBar, GEAR, QuoteIcon, SvgPaths, Dialog, TextBtn, textWidth, usePal, reducedMotion, lockScroll, scrollToTop } from './ui'
-import { pickerFallback } from './ui/dom'
+import { pickerFallback, jumpTo } from './ui/dom'
+import { NEW_FOLDER } from './core/model'
 import { DatePopover } from './ui/datepop'
 import { TodayScreen } from './screens/today'
 import { InspoScreen } from './screens/habits'
@@ -63,6 +64,15 @@ export function App() {
   const go = Ui.goto
   useEffect(() => {
     if (go == null) return
+    // 21 dec (versie 27): "habit:<id>" opent Habits, klapt de map open en laat zien waar de habit staat
+    if (go.startsWith('habit:')) {
+      const d = AppStore.dbRaw; const h = d.habit(go.slice(6)); if (!h) { Ui.goto = null; return }
+      const f = d.folder(h.folderId ?? NEW_FOLDER); if (f) f.expanded = true
+      setTab(1); Ui.fb = ''; Ui.openSwipe = null; Ui.commit()
+      // Ui.goto pas leeg maken na het springen, anders ruimt de effect-opruiming de timer op
+      const t = setTimeout(() => { Ui.goto = null; jumpTo(`[data-habit="${h.id}"]`) }, 120)
+      return () => clearTimeout(t)
+    }
     // 19 dec: "habits:<testid>" opent de tab Habits (gepauzeerde mappen); anders Instellingen
     const inHabits = go.startsWith('habits:'); const sel = inHabits ? go.slice(7) : go
     setTab(inHabits ? 1 : 4); Ui.fb = ''; Ui.openSwipe = null

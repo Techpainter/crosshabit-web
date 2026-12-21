@@ -407,7 +407,7 @@ function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle;
           const d = AppStore.dbRaw; const n = d.habits.length; HabitLinks.addToLibrary(d, h.id); Ui.commit()
           // 5.4: geen melding bovenaan (die liet het scherm verspringen); een korte melding onderin. Bestond hij al, dan alleen het vinkje.
           if (d.habits.length > n) { Ui.circle(1); void Ui.toast(tr('habit_added_to_your_habits_library')) }   // 5.5: handgetekende groene cirkel om Habits
-        }} />
+        }} onPresent={copy != null ? () => { Ui.goto = 'habit:' + copy.id } : undefined} />
       } />
   )
 }

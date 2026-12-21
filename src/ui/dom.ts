@@ -252,7 +252,8 @@ export function jumpTo(selector: string): void {
     const el = document.querySelector<HTMLElement>(selector); if (!el) return
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
-    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
-    setTimeout(() => el.classList.remove('flash'), 1600)
+    // 21 dec (versie 27, Techpainter): de rest wordt even zacht, zodat je meteen ziet waar hij staat
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); document.body.classList.add('jumping')
+    setTimeout(() => { el.classList.remove('flash'); document.body.classList.remove('jumping') }, 2200)
   }, 80)
 }
