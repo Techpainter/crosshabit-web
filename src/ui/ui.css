@@ -1749,3 +1749,8 @@ body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.fl
 :root { --wk-on: color-mix(in srgb, #5E9A6E 46%, #EEF2EA); }
 :root[data-theme="dark"] { --wk-on: color-mix(in srgb, #5E9A6E 86%, #1F2A24); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: color-mix(in srgb, #5E9A6E 86%, #1F2A24); } }
+/* 21 dec (versie 27, Techpainter): grote avatar in Dag alleen met binnenschaduw; geen rand, geen licht randje onder, geen schaduw eronder */
+html .persona-bar .pavatar, html .persona-bar .pavatar img { filter: none !important; box-shadow: none !important; }
+html .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 6px rgb(30 20 8 / .50), inset 0 0 4px rgb(30 20 8 / .18) !important; }
+:root[data-theme="dark"] .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 7px rgb(0 0 0 / .75), inset 0 0 4px rgb(0 0 0 / .35) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 7px rgb(0 0 0 / .75), inset 0 0 4px rgb(0 0 0 / .35) !important; } }
