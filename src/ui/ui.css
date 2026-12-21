@@ -1762,3 +1762,9 @@ html .persona-bar .pavatar::after { box-shadow: inset 0 2.5px 6px rgb(30 20 8 / 
 .agendarow { background-image: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)) !important; }
 /* afspraak: alleen de naam, verticaal in het midden */
 .agendarow-text { justify-content: center; align-self: stretch; }
+/* 21 dec (versie 27, Techpainter): avatars in Inspiratie net als in Dag: alleen binnenschaduw, ook in donkere modus geen schaduw eronder */
+html .pcard .pavatar, :root[data-theme="dark"] .pcard .pavatar { box-shadow: none !important; filter: none !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .pcard .pavatar { box-shadow: none !important; filter: none !important; } }
+html .pcard .pavatar::after { box-shadow: inset 0 2px 5px rgb(30 20 8 / .50), inset 0 0 4px rgb(30 20 8 / .18) !important; }
+:root[data-theme="dark"] .pcard .pavatar::after { box-shadow: inset 0 2px 6px rgb(0 0 0 / .75), inset 0 0 4px rgb(0 0 0 / .35) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .pcard .pavatar::after { box-shadow: inset 0 2px 6px rgb(0 0 0 / .75), inset 0 0 4px rgb(0 0 0 / .35) !important; } }
