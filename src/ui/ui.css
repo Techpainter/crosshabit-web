@@ -1726,8 +1726,12 @@ body.jumping :is(.hcard, .habitrow, .folderhead, .pcard, .dcard, .mcard):not(.fl
 .myself-line svg { color: var(--sage); stroke: currentColor; }
 .persona-btn { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), var(--surface) !important; }
 
-/* dagknoppen: de lijntjes tussen de dagen even dik en donker als de rand om het bakje */
-html .wkseg .wk + .wk, html .wkseg .wk + .wk.on, html .wkseg .wk + .wk.pick { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; }
-:root[data-theme="dark"] .wkseg .wk + .wk, :root[data-theme="dark"] :is(.wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.wkseg .wk + .wk, .wkseg .wk + .wk.on, .wkseg .wk + .wk.pick) { box-shadow: inset var(--bw) 0 0 var(--once-ring) !important; } }
 
+/* 21 dec (versie 27, Techpainter): dagknoppen weer met dunne lijntjes; aan iets doorzichtiger groen */
+:root { --wk-on: rgb(94 154 110 / .42); }
+:root[data-theme="dark"] { --wk-on: rgb(120 185 138 / .40); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --wk-on: rgb(120 185 138 / .40); } }
+/* knop Mezelf: subtiel verloop van licht naar iets donkerder beige */
+html .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #6B5638)) !important; }
+:root[data-theme="dark"] .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .persona-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #FFFFFF), color-mix(in srgb, var(--surface) 80%, #000000)) !important; } }
