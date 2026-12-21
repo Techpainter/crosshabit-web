@@ -610,16 +610,16 @@
  {
   "id": "dali-l3",
   "name": "dali liggend 3 (focus left)",
-  "original": "Dali Painting outside Liggend.png",
+  "original": "Dali liggend 3 links fix.png",
   "alpha": false,
   "quality": 80,
   "variants": [
    {
     "tag": "m",
-    "file": "img/dali-l3-ae920565.webp",
+    "file": "img/dali-l3-3af8961c.webp",
     "w": 2133,
     "h": 1200,
-    "bytes": 248510
+    "bytes": 198966
    }
   ]
  },

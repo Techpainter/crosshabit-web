@@ -60,7 +60,7 @@ export const FAMOUS_BG: Record<string, FamousBg> = {
     l: [
       { src: "imageviewer/img/dali-l1-0514a4e9.webp", focus: "left" },
       { src: "imageviewer/img/dali-l2-849ece76.webp", focus: "center" },
-      { src: "imageviewer/img/dali-l3-ae920565.webp", focus: "left" },
+      { src: "imageviewer/img/dali-l3-3af8961c.webp", focus: "left" },
     ],
     p: [
       "imageviewer/img/dali-p1-e2df9934-1080.webp",
