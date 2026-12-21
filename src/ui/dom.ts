@@ -254,6 +254,6 @@ export function jumpTo(selector: string): void {
     el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
     // 21 dec (versie 27, Techpainter): de rest wordt even zacht, zodat je meteen ziet waar hij staat
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); document.body.classList.add('jumping')
-    setTimeout(() => { el.classList.remove('flash'); document.body.classList.remove('jumping') }, 2200)
+    setTimeout(() => { el.classList.remove('flash'); document.body.classList.remove('jumping') }, 1300)
   }, 80)
 }
