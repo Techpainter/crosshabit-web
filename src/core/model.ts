@@ -353,8 +353,11 @@ export class Db {
     const op = this.overridePerson(date)
     if (op != null) {
       const wd = this.weekday(date)
-      const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId) && h.days.has(wd))
-      const slots = hs.flatMap(h => (h.times.length ? h.times.filter(t => this.timeOnDay(h, t, wd)) : [null]).map(t => new Slot(h, t)))
+      // 21 dec (versie 27, Techpainter): bij een bekend persoon staan in Leef als altijd al zijn habits in Dag; de geschatte dagen
+      // gelden alleen als je een habit overneemt in Habits. Eigen personen volgen hun dagen.
+      const all = op.key != null && stdPerson(op.key) != null
+      const hs = this.personHabits(op).filter(h => catPass(filter, h.categoryId) && (all || h.days.has(wd)))
+      const slots = hs.flatMap(h => (h.times.length ? h.times.filter(t => all || this.timeOnDay(h, t, wd)) : [null]).map(t => new Slot(h, t)))
       return new TodayParts(slots.filter(s => s.time == null), sortedBy(slots.filter(s => s.time != null), s => s.time ?? ''))
     }
     const base = this.planned(date, filter).flatMap(h => {

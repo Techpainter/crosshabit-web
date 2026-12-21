@@ -50,8 +50,10 @@ describe('dagknoppen en Once', () => {
     expect(h.active).toBe(false); expect(h.onceDates).toEqual([]); expect([...d.formDays(h)]).toEqual([4])
   })
 
-  it('Leef als toont alleen de habits van de persoon op hun dagen', () => {
-    const d = Db.seeded('en'); const p = d.persons.find(x => d.personHabits(x).length >= 2)!
+  // 21 dec (versie 27): geldt voor eigen personen; een bekend persoon toont in Leef als altijd al zijn habits
+  it('Leef als een eigen persoon toont alleen zijn habits op hun dagen', () => {
+    const d = Db.seeded('en'); const p = d.addPerson('Oma', [])
+    for (const [n, t] of [['Knit', '10:00'], ['Coffee', '09:00']] as const) { const h = d.createHabit(n, t, new Set([1, 2, 3, 4, 5, 6, 7]), null); h.inLibrary = false; p.habitIds.push(h.id) }
     const [h1, h2] = d.personHabits(p)
     h1.days = new Set([1, 2, 3, 4, 5, 6, 7]); h2.days = new Set([1, 2, 3, 4, 5, 6, 7])
     d.startOverride(p.id, SAT)
