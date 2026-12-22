@@ -77,7 +77,7 @@ export function MonthScreen() {
     for (let d = 1; d <= n; d++) if (r.archived ? h.days.has(weekday(keyOf(y, m, d))) : db.scheduledOn(h, keyOf(y, m, d))) out.add(d)
     return out
   }
-  const total = all.reduce((s, r) => s + r.days.size, 0)
+  const total = all.reduce((s, r) => s + r.checks, 0)                 // 22 dec: elk afgevinkt tijdstip telt
   // briefing 10: zonder afvinking (ook geen deel) verborgen, behalve tijdens zoeken, na "Tonen" of als je hem hier net uitvinkte
   const kept = MonthKeep.value
   // B4 (11 dec): een habit met geplande dagen deze maand (ook komende) blijft zichtbaar, zodat Komend de planning toont
@@ -129,7 +129,8 @@ export function MonthScreen() {
   // briefing 10: afgevinkte geplande dagen ÷ geplande dagen tot en met vandaag (ook eenmalige, zonder overgeslagen dagen)
   const percentOf = (r: MonthRow) => {
     const plan = [...plannedOf(r)].filter(d => d <= upto)
-    return formatPercent(plan.length === 0 ? null : plan.filter(d => r.days.has(d)).length / plan.length, locale, tr('month_percent_none'))
+    // 22 dec: een deels afgevinkte dag telt naar verhouding mee (1 van 2 tijdstippen = een halve dag)
+    return formatPercent(plan.length === 0 ? null : plan.reduce((sum, d) => sum + (r.credit.get(d) ?? 0), 0) / plan.length, locale, tr('month_percent_none'))
   }
   // 5.6.2: icoonvak per lijst (actieve habits en Archief apart)
   const liveSlot = rows.some(r => !!db.habit(r.habitId)?.icon)

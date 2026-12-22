@@ -1348,22 +1348,24 @@ export class Db {
       for (const c of inMonth) if (c.habitId === id) { const d = parseInt(c.date.substring(8), 10); m.set(d, (m.get(d) ?? 0) + 1) }
       return m
     }
-    const split = (m: Map<number, number>, need: number): [Set<number>, Set<number>] => {
-      const full = new Set<number>(), part = new Set<number>()
-      for (const [d, n] of m) (n >= need ? full : part).add(d)
-      return [full, part]
+    // 22 dec: een dag is helemaal af als alle tijdstippen van díe dag zijn afgevinkt (tijden per dag tellen mee);
+    // het aantal "× afgevinkt" telt elk afgevinkt tijdstip, ook op een dag die nog maar deels af is
+    const split = (m: Map<number, number>, needOn: (d: number) => number): [Set<number>, Set<number>, Map<number, number>, number] => {
+      const full = new Set<number>(), part = new Set<number>(), credit = new Map<number, number>(); let checks = 0
+      for (const [d, n] of m) { const need = needOn(d); checks += n; (n >= need ? full : part).add(d); credit.set(d, Math.min(1, n / need)) }
+      return [full, part, credit, checks]
     }
+    const needFor = (h: Habit | undefined) => (d: number) =>
+      h == null ? 1 : Math.max(1, h.times.length === 0 ? 1 : this.timesOn(h, prefix + String(d).padStart(2, '0')).length || h.times.length)
     const rows: MonthRow[] = [...ids].map(id => {
-      const need = Math.max(1, this.habit(id)?.times.length ?? 1)
       let lastName: string | undefined; let lastDate = ''
       for (const c of inMonth) if (c.habitId === id && (lastName === undefined || c.date > lastDate)) { lastName = c.name; lastDate = c.date }
-      const [full, part] = split(perDayOf(id), need)
-      return new MonthRow(id, this.habit(id)?.name(this.lang) ?? lastName ?? '', full, part)
+      const [full, part, credit, checks] = split(perDayOf(id), needFor(this.habit(id)))
+      return new MonthRow(id, this.habit(id)?.name(this.lang) ?? lastName ?? '', full, part, false, checks, credit)
     })
     for (const id of gone) {
-      const need = Math.max(1, this.archived(id)?.habit.times.length ?? 1)
-      const [full, part] = split(perDayOf(id), need)
-      rows.push(new MonthRow(id, this.archivedName(id), full, part, true))
+      const [full, part, credit, checks] = split(perDayOf(id), needFor(this.archived(id)?.habit))
+      rows.push(new MonthRow(id, this.archivedName(id), full, part, true, checks, credit))
     }
     return rows
   }

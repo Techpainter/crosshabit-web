@@ -145,7 +145,7 @@ export function MonthCard({ r, fill: folderFill, folderName, planned, icon, icon
   ]
   while (cells.length % 7 !== 0) cells.push({ d: 0, out: true })
   const weeks: { d: number; out: boolean }[][] = []; for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  const count = trn('month_done_count', r.days.size, percent)
+  const count = trn('month_done_count', r.checks, percent)          // 22 dec: elk afgevinkt tijdstip telt
   const h = handle as unknown as JSX.HTMLAttributes<HTMLDivElement> | undefined
   // 13 dec: kleuren van de statussen (zonder mapkleur: de kleur van de bevestigknop)
   const ff = folderFill ?? p.accBtn

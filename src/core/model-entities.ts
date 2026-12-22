@@ -330,8 +330,13 @@ export class RemovedPerson { readonly index: number; readonly person: Person; co
 /** days = helemaal gedaan (alle tijdstippen), partial = een deel van de tijdstippen afgevinkt. */
 export class MonthRow {
   readonly habitId: string; readonly name: string; readonly days: Set<number>; readonly partial: Set<number>; readonly archived: boolean
-  constructor(habitId: string, name: string, days: Set<number>, partial: Set<number> = new Set(), archived: boolean = false) {
+  /** 22 dec: aantal keer afgevinkt deze maand (elk tijdstip telt), en per dag het deel dat af is (1 = alle tijdstippen van die dag). */
+  readonly checks: number; readonly credit: Map<number, number>
+  constructor(habitId: string, name: string, days: Set<number>, partial: Set<number> = new Set(), archived: boolean = false,
+              checks?: number, credit?: Map<number, number>) {
     this.habitId = habitId; this.name = name; this.days = days; this.partial = partial; this.archived = archived
+    this.checks = checks ?? days.size
+    this.credit = credit ?? new Map([...days].map(d => [d, 1] as [number, number]))
   }
 }
 
