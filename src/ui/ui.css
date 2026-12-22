@@ -1830,3 +1830,13 @@ html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 .hcard .hc-title { font-size: 15px; line-height: 19px; }
 .hcard .hc-goal { font-size: 12.5px !important; line-height: 17px !important; }
 .hc-when { font-size: 12px; }
+
+/* 22 dec (wens van Techpainter, ook op Android): compactere habitkaart in Habits: 9 rondom, icoonvak 38, rij 44 hoog */
+.hcard:not(.marked) { padding: 9px !important; }
+.hcard.marked { padding: 6px !important; }
+.hcard > .rowicon { width: 38px !important; min-width: 38px !important; height: 38px; border-radius: 11px; font-size: 21px !important; }
+.hcard { grid-template-columns: 38px minmax(0, 1fr) 24px 52px !important; }
+.hcard > .hc-name { min-height: 38px; }
+.hcard.notime > .hc-name { min-height: 44px; }
+.hcard > .hc-chev { height: 44px; }
+.hcard > .hc-agenda, .hcard .hc-agenda .planswitch.sw { height: 44px; }
