@@ -261,6 +261,6 @@ export function jumpTo(selector: string): void {
     }
     if (inView || calm) { show(); return }
     let done = false; const once = () => { if (done) return; done = true; window.removeEventListener('scrollend', once); show() }
-    window.addEventListener('scrollend', once); setTimeout(once, 450)
+    window.addEventListener('scrollend', once); setTimeout(once, 260)      // 22 dec (Techpainter): het opveren iets eerder
   }, 80)
 }

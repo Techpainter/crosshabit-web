@@ -797,17 +797,18 @@ function AgendaRow({ item, slot }: { item: AgItem; slot: boolean }) {
   )
 }
 /** 22 dec (Techpainter): kalendericoon van een afspraak: 14 in Compact, 18 in Groot; met [slot] in een vak zo breed als het icoonvak van de habits. */
-function AgendaIcon({ slot }: { slot: boolean }) {
+function AgendaIcon({ slot, allDay = false }: { slot: boolean; allDay?: boolean }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   const emojiSp = Math.round((s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : d.nameSp * DayFonts.scale(s.dayFont) * d.iconFactor) * 1.12)
-  return <IconSlot icon="cal" slot={slot} sizeSp={emojiSp} emptyTag="agenda-icoonvak"><SvgPaths paths={CAL_ICON} size={s.dayView === 'large' ? 18 : 14} color="var(--muted)" /></IconSlot>
+  return <IconSlot icon="cal" slot={slot} sizeSp={emojiSp} emptyTag="agenda-icoonvak"><SvgPaths paths={CAL_ICON} size={s.dayView === 'large' ? (allDay ? 21 : 18) : (allDay ? 17 : 14)} color="var(--muted)" /></IconSlot>
 }
 /** 19 dec (wens van Techpainter): hele-dag-afspraak als smalle regel boven het klokje van Gepland. */
 function AgendaAllDay({ item, slot }: { item: AgItem; slot: boolean }) {
   return (
     <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
       onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
-      <AgendaIcon slot={slot} />
+      {/* 22 dec (Techpainter, ook op Android): bij een afspraak voor de hele dag een iets groter icoon */}
+      <AgendaIcon slot={slot} allDay />
       {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
       <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(DayTokens.of(AppStore.db.settings.dayView).nameSp * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10, lineHeight: 1.25 }}>{item.title}</span>
       {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel) en geen chip Cal: het icoon zegt al dat het uit je agenda komt */}

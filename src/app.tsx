@@ -70,12 +70,14 @@ export function App() {
       if (tabs == null) return
       const st = document.documentElement.style; st.setProperty('--tabs-h', tabs.offsetHeight + 'px')
       const head = frame?.querySelector(':scope > .datebar') as HTMLElement | null; if (head != null) st.setProperty('--head-h', head.offsetHeight + 'px')
+      const qw = frame?.querySelector(':scope > .quote-wrap') as HTMLElement | null; st.setProperty('--quote-h', (qw?.offsetHeight ?? 0) + 'px')
       const prev = tabs.previousElementSibling as HTMLElement | null
       if (frame != null && prev != null) st.setProperty('--tabs-bottom', Math.round(prev.getBoundingClientRect().bottom - frame.getBoundingClientRect().top + (parseFloat(getComputedStyle(tabs).marginTop) || 0) + tabs.offsetHeight) + 'px')
     }
     const ro = tabs != null && 'ResizeObserver' in window ? new ResizeObserver(measure) : null
     const head = frame?.querySelector(':scope > .datebar') as HTMLElement | null
-    if (tabs != null) { ro?.observe(tabs); if (frame != null) ro?.observe(frame); if (head != null) ro?.observe(head); measure() }
+    const qwrap = frame?.querySelector(':scope > .quote-wrap') as HTMLElement | null
+    if (tabs != null) { ro?.observe(tabs); if (frame != null) ro?.observe(frame); if (head != null) ro?.observe(head); if (qwrap != null) ro?.observe(qwrap); measure() }
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])

@@ -2024,3 +2024,66 @@ html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--ta
 :root { --glass-tint: color-mix(in srgb, var(--bg) 20%, transparent); }
 :root[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--bg) 28%, transparent); }
 html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 4px + 10px) !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android): kleinere chips To-do en Nu (de nu-pil raakt de tekst niet meer); "Leef als" in het groen
+   van de tabs, de naam wit in donker en zwart in licht, de knop Mezelf zwart in licht */
+.rowchip { font-size: 9.5px !important; line-height: 14px !important; }
+.nowline { height: 18px !important; }
+.nowline-pill { font-size: 9.5px !important; line-height: 13px !important; padding: 0 6px !important; }
+.nowline.between { top: -9px !important; }
+.persona-text .persona-l1 { color: var(--sage) !important; }
+.persona-text .persona-name { color: #000 !important; }
+:root[data-theme="dark"] .persona-text .persona-name { color: #FFF !important; }
+:root[data-theme="light"] .persona-btn, :root[data-theme="light"] .persona-btn .persona-btn-t { color: #000 !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android)
+   - het bovenste blok iets hoger (de systeemiconen houden hun ruimte)
+   - de quote hoort bij het vaste blok: verder naar beneden verschijnt hij onder de datumregel en schuiven tabs en zoekrij mee
+   - lichtere blur; het glas houdt op bij het lijntje (zonder zoekbalk) of precies bij de onderkant van de zoekbalk, met een zachte overgang
+   - zoektreffers verder van de zoekbalk
+   - tabs in licht: geen witte schaduw; met een foto de andere tabbladen donkergrijs en het gekozen donkergroen op een lichtgroene en witte gloed */
+:root { --lift: 6px; --glass-blur: blur(10px) saturate(1.08); --soft: 22px; }
+.frame { padding-top: max(0px, calc(var(--safe-top) - var(--lift))) !important; }
+.frame > .datebar { top: max(0px, calc(var(--safe-top) - var(--lift))); }
+.frame > .quote-wrap { position: sticky; top: calc(max(0px, calc(var(--safe-top) - var(--lift))) + var(--head-h, 60px)); z-index: 30; }
+.tabs { top: calc(max(0px, calc(var(--safe-top) - var(--lift))) + var(--head-h, 60px) + var(--quote-h, 0px)); }
+.search-sticky { top: calc(max(0px, calc(var(--safe-top) - var(--lift))) + var(--head-h, 60px) + var(--quote-h, 0px) + var(--tabs-h, 58px) + 10px) !important; }
+.frame > .datebar::before { bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px))) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--soft)), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - var(--soft)), transparent) !important; }
+html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px) + 10px + var(--srow-h, 56px))) !important; }
+html.has-bg .frame::before { height: var(--tabs-bottom, 110px) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--soft)), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - var(--soft)), transparent) !important; }
+html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px)) !important; }
+.search-sticky .suggest-box, .personadd .suggest-box { margin-top: 14px; }
+:root[data-theme="light"] .tab .tab-label { text-shadow: none !important; }
+:root[data-theme="light"].has-bg .tab[aria-selected="false"] .tab-label { color: #4A4D52 !important; }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label { color: #3B6248 !important; }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before { content: ''; position: absolute; left: 50%; top: 50%; width: 116px; height: 116px;
+  transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgb(203 227 208 / .95) 0, rgb(203 227 208 / .55) 20%, transparent 49%),
+    radial-gradient(circle, rgb(255 255 255 / .92) 0, rgb(255 255 255 / .55) 32%, transparent 70%); }
+/* 22 dec (Techpainter: sommige delen waren niet wazig): ook de habitkaarten in Inspiratie, personen, voortgang en kaarten in het algemeen */
+html.has-bg :is(.cat-swipe .swipe-top, .pcard, .mcard, .card, .scard, .export-reminder, .folderhead, .daybox, .agendaday, .dcard) {
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* 22 dec (Techpainter, ook op Android): afvinken zonder vervaging; die liet de lichte rand uitlopen en zette de wazige achtergrond even uit */
+@keyframes rowLeave { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.93); } }
+@keyframes rowLeaveUndo { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px) scale(.93); } }
+:root[data-theme="light"].has-bg .persona-text .persona-l1 { color: #3B6248 !important; }
+html:not(:has(.search-sticky)) .frame > .datebar::before, html.has-bg:not(:has(.search-sticky)) .frame::before { --soft: 14px; }
+/* 22 dec (Techpainter, ook op Android): met een foto in licht de andere tabbladen zwart; de gloed achter het gekozen tabblad breed en zacht
+   (breder dan hoog): lichtgroen in licht, een beetje zwart in donker */
+:root[data-theme="light"].has-bg .tab[aria-selected="false"] .tab-label { color: #000 !important; }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before,
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(120px, 230%); height: 52px;
+  transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(211 233 215 / .95) 0, rgb(211 233 215 / .52) 45%, transparent 100%) !important; }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
+  background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .5) 0, rgb(0 0 0 / .27) 45%, transparent 100%) !important; }
+/* 22 dec (Techpainter): de gloed met een langere, zachtere rand en minder dekkend */
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before,
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before { width: min(150px, 260%); height: 68px;
+  background: radial-gradient(ellipse closest-side, rgb(211 233 215 / .62) 0, rgb(211 233 215 / .5) 25%, rgb(211 233 215 / .28) 50%, rgb(211 233 215 / .09) 75%, transparent 100%) !important; }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
+  background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .32) 0, rgb(0 0 0 / .26) 25%, rgb(0 0 0 / .14) 50%, rgb(0 0 0 / .05) 75%, transparent 100%) !important; }
+/* 22 dec (Techpainter, ook op Android): in licht de andere tabbladen in dezelfde kleur als "Vandaag" */
+:root[data-theme="light"] .tab[aria-selected="false"] .tab-label { color: var(--ink) !important; }
