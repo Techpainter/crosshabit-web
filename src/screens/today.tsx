@@ -532,8 +532,8 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
   // 19 dec (wens van Techpainter): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
   const nowMin = useMinute()
-  // 5.6.2: één besluit voor de hele groep; 22 dec: een afspraak heeft altijd een icoon, dus dan krijgen alle regels een icoonvak
-  const timedSlot = parts.timed.some(s => !!s.habit.icon) || (!live && AgendaStore.itemsOn(date).length > 0)
+  // 5.6.2: één besluit voor de hele groep; 22 dec (Techpainter): zonder iconen bij de habits heeft alleen een afspraak een icoon (zonder icoonvak)
+  const timedSlot = parts.timed.some(s => !!s.habit.icon)
   const minOf = (t: string | null | undefined) => t != null && /^\d\d:\d\d$/.test(t) ? parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10) : 0
   const timedEntries: { key: string; min: number; el: VNode; tint?: string | null }[] = parts.timed.map(sl => {
     const on = sl.dateOn(date); const shown = Planner.shownTime(AppStore.rt, on, sl.habit.id, sl.time, db)
