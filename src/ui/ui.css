@@ -2261,3 +2261,11 @@ html:root .tabs { padding-left: 6px !important; padding-right: 6px !important; }
 html:root .tabs .tab.tab { min-width: 0; }
 /* 22 dec (Techpainter, ook op Android): de pijltjes voor gisteren en morgen in dezelfde kleur als de datum */
 html .datebar .dayarrow, html .datepillbox .dayarrow.in { color: var(--ink) !important; opacity: 1 !important; }
+/* 22 dec (Techpainter, ook op Android): het gevonden resultaat wordt heel subtiel groter, alleen als teken dat het bovenaan staat */
+@keyframes jump-grow { 0% { transform: none; } 40% { transform: scale(1.012); } 100% { transform: none; } }
+/* 22 dec (Techpainter, ook op Android): vier even brede tabbladen over de hele balk; de groene knop heeft rondom dezelfde kleine ruimte
+   tot de rand van de balk, ook aan de zijkanten */
+html:root .tabs { padding-left: 0 !important; padding-right: 0 !important; }
+/* 22 dec (Techpainter, ook op Android): het gekozen tabblad halfvet, de andere medium */
+html:root .tabs .tab.tab[aria-selected="true"] .tab-label.tab-label { font-weight: 600 !important; }
+html:root .tabs .tab.tab:not([aria-selected="true"]) .tab-label.tab-label { font-weight: 500 !important; }
