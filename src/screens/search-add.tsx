@@ -117,7 +117,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
                     {h.sub != null && h.sub !== '' && <span class="suggest-sub">{h.sub}</span>}
                   </span>
                   {h.inList
-                    ? <span class="suggest-at inlist"><span class="suggest-at-name">{tr('already_in_list')}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
+                    ? <span class="suggest-at inlist"><span class="suggest-at-name" style={{ fontSize: 11.5 }}>{tr('in_list')}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
                     : <button type="button" class="suggest-plus ring" tabIndex={-1} aria-label={tr('add_0', h.name)} data-testid="treffer-plus"
                         onClick={e => { e.stopPropagation(); add(h) }}>
                         <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13M7 1V13" /></svg></span>

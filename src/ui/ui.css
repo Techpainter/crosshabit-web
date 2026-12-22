@@ -1887,11 +1887,31 @@ html.bg-strong .tab[aria-selected="false"] .tab-label { color: #E6E8EB; text-sha
 @keyframes sgBump { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sgroup.bump { animation: none; } }
 
-/* 22 dec (wens van Techpainter, ook op Android): in Instellingen is de gekozen keuzeknop donkergrijs */
-.sgroup-body .pill.sel { background: #50545A; color: #FFFFFF; }
-:root[data-theme="dark"] .sgroup-body .pill.sel { background: #4E545D; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .sgroup-body .pill.sel { background: #4E545D; } }
+/* 22 dec (wens van Techpainter, ook op Android): in Instellingen blijft de gekozen keuzeknop blauw; de andere opties krijgen een prettiger grijs */
+html body .sgroup-body .pills.pills.pills.pills { background: #ECEAE6 !important; }
+:root[data-theme="dark"] body .sgroup-body .pills.pills.pills.pills { background: #30353C !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) body .sgroup-body .pills.pills.pills.pills { background: #30353C !important; } }
 
 /* 22 dec (wens van Techpainter, gelijk aan Android): de kalenderknop aan = salie icoon, geen grijs vlak; letters in de dagknoppen in inktkleur */
 .daysall.on, .daysall[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
 .wkseg.big .wk:not(.on):not(.pick) { color: var(--ink); }
+
+/* 22 dec (wens van Techpainter, ook op Android): terug naar vandaag in hetzelfde groen als de quoteknop */
+.todaychip > span { background: color-mix(in srgb, var(--sage) 16%, transparent); color: var(--sage); }
+
+/* 22 dec (wens van Techpainter): bij een sterke achtergrondfoto een kleine schaduw onder "Leef als …" (de tabbladen hebben die ook) */
+html.bg-strong :is(.persona-l1, .persona-l2, .persona-name) { text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
+
+/* 22 dec (wens van Techpainter, ook op Android): vierkante dagknoppen (34 x 34) en een vierkante kalenderknop (38 x 38) met afgeronde hoeken */
+html .hcard .hc-foot .wkseg { flex: 0 0 auto; }
+html .hcard .hc-foot .wkseg .wk, html .wkseg.big .wk { flex: 0 0 auto; width: clamp(26px, calc((100vw - 190px) / 7), 34px); height: clamp(26px, calc((100vw - 190px) / 7), 34px); line-height: normal; display: inline-flex; align-items: center; justify-content: center; }
+html .hcard .hc-foot .wk.once, html .wk.once.wk-ghost { width: 38px; height: 38px; padding: 0; border-radius: 10px; flex: 0 0 auto; }
+
+/* 22 dec (wens van Techpainter, ook op Android): vensters en lagen boven de app zijn altijd ondoorzichtig, ook als kaarten doorzichtig staan */
+:is(.layer, .dialog, .sheet-scrim > *) { --surface: #FFFCF5; --date-bg: #E8E0D2; --card-a: 1; }
+:root[data-theme="dark"] :is(.layer, .dialog, .sheet-scrim > *) { --surface: #23272D; --date-bg: #333840; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.layer, .dialog, .sheet-scrim > *) { --surface: #23272D; --date-bg: #333840; } }
+html.has-bg :is(.layer, .dialog, .sheet-scrim > *) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 22 dec (wens van Techpainter, ook op Android): het v-tje direct naast "Avatar en achtergrond" */
+.bgfold-head { justify-content: flex-start; gap: 6px; }

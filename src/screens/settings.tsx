@@ -4,7 +4,7 @@
  * Opruimen en Opnieuw beginnen. Kaarten in één vormgeving; keuzes als pillen; bevestigingen als onderblad (BottomSheet).
  * Op het web bestaan geen meldingen: daarom het agendabestand en alleen "Geluid bij afvinken".
  */
-import { useRef, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { signal } from '@preact/signals'
 import { Expand } from './month-card'
 import { AppStore, Ui } from '../state'
@@ -98,8 +98,16 @@ const GROUP_ICONS: Record<string, string[]> = {
  */
 function Group({ title, summary, danger = false, testId, children }: { title: string; summary?: string; danger?: boolean; testId: string; fold?: boolean; children?: ComponentChildren }) {
   const open = OpenGroup.value === testId
+  // 22 dec: alleen veren na een tweede tik op het tandwiel terwijl Instellingen al open is (niet bij binnenkomen)
+  const el = useRef<HTMLElement>(null); const seen = useRef(SettingsPulse.value); const pulse = SettingsPulse.value
+  useEffect(() => {
+    if (pulse === seen.current) return
+    seen.current = pulse; const e = el.current; if (!e) return
+    e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump')
+    const t = setTimeout(() => e.classList.remove('bump'), 900); return () => clearTimeout(t)
+  }, [pulse])
   return (
-    <section key={testId + ':' + SettingsPulse.value} class={'sgroup' + (danger ? ' danger' : '') + (open ? ' open' : '') + (SettingsPulse.value > 0 ? ' bump' : '')} data-testid={testId} aria-label={title}
+    <section ref={el} class={'sgroup' + (danger ? ' danger' : '') + (open ? ' open' : '')} data-testid={testId} aria-label={title}
       style={{ animationDelay: (Object.keys(GROUP_ICONS).indexOf(testId) * 45) + 'ms' }}>
       <h2 class="sgroup-title">
         <button type="button" class="sgroup-fold" aria-expanded={open} data-testid={testId + '-kop'} onClick={() => { OpenGroup.value = open ? null : testId }}>
