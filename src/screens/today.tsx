@@ -689,7 +689,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
                       <TodayCard slot={sl} screenDate={date} canCheck={canCheck} framed iconSlot={done.some(s => !!s.habit.icon)} onToggled={d => toggled(sl, d)} readOnly={readOnly} />
                     ), DoneMove.cls(date, sl)))}
                     {doneTasks.map((t, i) => DoneItem('t', 'done:task:' + t.id, i, doneTasks.length, t.text, (
-                      <DoneTaskCard t={t} date={date} now={now} onToggled={d => taskToggled(t, d)} />
+                      <DoneTaskCard t={t} date={date} now={now} iconSlot={done.some(s => !!s.habit.icon)} onToggled={d => taskToggled(t, d)} />
                     ), DoneMove.taskCls(date, t.id)))}
                   </div>
                 )}
@@ -700,7 +700,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer}>
               <div ref={reg(blockIn, b)}>
-                <TasksSection tasks={tasks} all={allTasks} date={date} headerHandle={blockDrag(b)} headerExtra={blockActions(b, tr('tasks_title'))} row={taskRow} onToggled={taskToggled} />
+                <TasksSection tasks={tasks} all={allTasks} date={date} iconSlot={[...parts.timed, ...parts.untimed].some(s => !!s.habit.icon)} headerHandle={blockDrag(b)} headerExtra={blockActions(b, tr('tasks_title'))} row={taskRow} onToggled={taskToggled} />
               </div>
             </div>
           )
@@ -732,12 +732,12 @@ function MyselfLine({ date }: { date: string }) {
  * Briefing 17: een to-do in Gedaan. Tik op de naam: "Terug naar To-do's" (zelfde functie als Terugzetten in het archief): de afronding
  * van vandaag verdwijnt en de to-do staat weer open bij de to-do's van vandaag.
  */
-function DoneTaskCard({ t, date, now, onToggled }: { t: Task; date: string; now: string; onToggled: (nowDone: boolean) => void }) {
+function DoneTaskCard({ t, date, now, iconSlot, onToggled }: { t: Task; date: string; now: string; iconSlot: boolean; onToggled: (nowDone: boolean) => void }) {
   const [anchor, setAnchor] = useState<Element | null>(null)
   const today = date === now && t.completions.includes(now)
   return (
     <>
-      <CheckCard name={t.text} done={t.completions.includes(date)} canCheck={date === now && t.active} style="task"
+      <CheckCard name={t.text} done={t.completions.includes(date)} canCheck={date === now && t.active} style="task" iconSlot={iconSlot}
         onToggle={() => AppStore.dbRaw.toggleTask(t.id, now)} onToggled={onToggled}
         onNameClick={today ? (e => setAnchor((e?.currentTarget as Element | undefined) ?? null)) : undefined}
         nameLabel={today ? `${t.text}: ${tr('todo_undo_done')}` : undefined}

@@ -128,9 +128,9 @@ export function CheckCard(pr: CheckCardProps) {
   const lineSp = Math.ceil(fontSize * 1.3)   // fixes v3 (6): ruimte voor hoge letters en staarten (gjpy)
   // 14 dec: in Standaard met Groot zijn de iconen even groot als bij het handschrift (anders werden ze te klein)
   // 20 dec (versie 26): het habiticoon iets groter (× 1,12)
-  // 22 dec: een kleinere regel (to-do met een tijd) houdt het icoonvak van de habits, zodat de namen op één lijn beginnen
-  const iconBase = (task ? d.taskSp : d.nameSp) * DayFonts.scale(s.dayFont)
-  const emojiSp = Math.round((s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : iconBase * d.iconFactor) * 1.12)
+  const emojiSp = Math.round((s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : fontSize * d.iconFactor) * 1.12)
+  // 22 dec: het icoonvak is overal zo breed als bij de habits (ook bij to-do's), zodat de namen op één lijn beginnen
+  const slotSp = Math.round((s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp : d.nameSp * DayFonts.scale(s.dayFont)) * d.iconFactor * 1.12)
   // 14 dec (4): kan het handschrift niet alle tekens tonen, dan staat het hele item in het standaardlettertype
   const family = s.dayFont === DayFonts.HAND && !handCovers(name) ? dayFontFamily(DayFonts.STANDARD) : dayFontFamily(s.dayFont)
 
@@ -191,7 +191,7 @@ export function CheckCard(pr: CheckCardProps) {
   }
   return (
     <div class={cls} style={cardCss} data-testid="dag-kaart">
-      <IconSlot icon={icon} slot={iconSlot} sizeSp={emojiSp} emptyTag="dag-icoonvak" style={{ paddingRight: 6, boxSizing: 'content-box' }}>
+      <IconSlot icon={icon} slot={iconSlot} sizeSp={slotSp} emptyTag="dag-icoonvak" style={{ paddingRight: 6, boxSizing: 'content-box' }}>
         <span data-testid="dag-icoon" style={{ fontSize: emojiSp, lineHeight: `${emojiSp}px`, whiteSpace: 'nowrap' }} aria-hidden="true">{Emoji.show(icon, '')}</span>
       </IconSlot>
       {onNameClick

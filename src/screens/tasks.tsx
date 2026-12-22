@@ -20,8 +20,8 @@ import { CheckCard, useTodayCss } from './today-card'
  * Het blok Taken: kop (lang indrukken = heel blok verslepen) met rechts het plusje, de actieve taken, het invoerveld voor een
  * nieuwe taak. [row] wikkelt elke actieve taak in de sleepbare buitenkant/binnenlaag van Dag.
  */
-export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row, onToggled }: {
-  tasks: Task[]; all: Task[]; date: string; headerHandle?: DragHandle; headerExtra?: ComponentChildren
+export function TasksSection({ tasks, all, date, iconSlot = false, headerHandle, headerExtra, row, onToggled }: {
+  tasks: Task[]; all: Task[]; date: string; iconSlot?: boolean; headerHandle?: DragHandle; headerExtra?: ComponentChildren
   row: (task: Task, i: number, child: VNode) => VNode; onToggled: (task: Task, nowDone: boolean) => void }) {
   const db = AppStore.db; const now = today()
   const canCheck = date === now        // 5.8: een to-do voor later kun je pas op die dag afvinken
@@ -45,7 +45,7 @@ export function TasksSection({ tasks, all, date, headerHandle, headerExtra, row,
           // 5.6.2: de ruimte eronder staat buiten de veegkaart, zodat Bewerken/Verwijderen precies even hoog zijn als het blokje
           <div style={{ paddingBottom: 6 }}>
             <SwipeCard onEdit={() => { Ui.taskEdit = task.id }} onDelete={() => deleteTask(task)} deleteLabel={tr('delete_to_do_0', task.text)}>
-              <CheckCard name={task.text} done={task.done} canCheck={canCheck} style="task" onNameClick={() => { Ui.taskEdit = task.id }} nameLabel={tr('edit')}
+              <CheckCard name={task.text} done={task.done} canCheck={canCheck} style="task" iconSlot={iconSlot} onNameClick={() => { Ui.taskEdit = task.id }} nameLabel={tr('edit')}
                 onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={d => onToggled(task, d)} middle={<><TaskDeadline task={task} />{task.dueTime == null ? <TaskClock task={task} /> : <TaskTime task={task} />}</>} />
             </SwipeCard>
             {task.dueTime == null && loose.indexOf(task) > 0 && <button type="button" class="sr" onClick={() => move(task, loose.indexOf(task) - 1)}>{tr('move_up') + ': ' + task.text}</button>}
