@@ -61,12 +61,14 @@ export function Grip({ handle, onKey, label }: { handle: DragHandle; onKey?: (di
  * 14 dec (D3, tab Habits): met [grip] een handvat links (alleen dat sleept), met [onIcon] een icoonknop tussen handvat en tekst
  * (de icoonregel eronder vervalt), titel 15/600, Doel 13 en de planning op één regel met "+ vandaag" in een lichtgroene pil.
  */
-export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, badge, trailing, class: c, style, chips, titleTime }: {
+export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPlan = true, subline, deleteLabel, inDay = false, planLine, badge, trailing, class: c, style, chips, titleTime, nameSize }: {
   h: Habit; handle?: DragHandle; grip?: { handle: DragHandle; onKey?: (dir: -1 | 1) => void }; onIcon?: (e: string | null) => void
   bg?: string; onEdit?: (() => void) | null; onDelete?: (() => void) | null; showPlan?: boolean; subline?: string | null
   deleteLabel?: string; inDay?: boolean; planLine?: { text: string; extra?: string | null; onClick: () => void } | null; badge?: ComponentChildren; trailing?: ComponentChildren; class?: string; style?: JSX.CSSProperties
   /** 19 dec (wens van Techpainter): statuschips met de dagen onder de habit (tab Habits). */
-  chips?: ComponentChildren; titleTime?: string | null }) {
+  chips?: ComponentChildren; titleTime?: string | null
+  /** 22 dec (wens van Techpainter, ook op Android): kleinere tekst bij personen in Inspiratie. */
+  nameSize?: number }) {
   const db = AppStore.db; const name = h.name(db.lang); const fill = bg ?? habitBg(h)
   const tab = grip != null || onIcon != null
   const plain = subline ?? (showPlan ? planLabel(h, db.lang) : null)
@@ -93,9 +95,9 @@ export function HabitRow({ h, handle, grip, onIcon, bg, onEdit, onDelete, showPl
       {/* fixes v3 (20): het icoon is alleen een icoon (geen rondje, tikken doet niets); kiezen gaat via Bewerken */}
       {onIcon != null && <span class="rowicon" aria-hidden="true" data-testid="habit-icoon">{h.icon ? Emoji.show(h.icon, '') : null}</span>}
       <div class="grow" style={{ minWidth: 0 }}>
-        <Body text={name} size={tab ? 15 : 16} weight={600} style={{ overflowWrap: 'anywhere', lineHeight: tab ? '20px' : undefined }}>{titleTime != null && titleTime !== '' && <span class="rowtime">{titleTime}</span>}</Body>
+        <Body text={name} size={nameSize ?? (tab ? 15 : 16)} weight={600} style={{ overflowWrap: 'anywhere', lineHeight: tab ? '20px' : nameSize != null ? `${nameSize + 6}px` : undefined }}>{titleTime != null && titleTime !== '' && <span class="rowtime" style={nameSize != null ? { fontSize: nameSize * 0.75 } : undefined}>{titleTime}</span>}</Body>
         {/* punt F: naam en doel altijd volledig (geen afkappen); lange teksten lopen door op meer regels */}
-        {h.goal != null && h.goal.trim() !== '' && <div data-testid="habit-doel" style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px', padding: tab ? '1px 0 0' : '3px 0', overflowWrap: 'anywhere' }}>{h.goal}</div>}
+        {h.goal != null && h.goal.trim() !== '' && <div data-testid="habit-doel" style={{ color: 'var(--muted)', fontSize: nameSize != null ? 12 : 13, lineHeight: nameSize != null ? '16px' : '18px', padding: tab ? '1px 0 0' : '3px 0', overflowWrap: 'anywhere' }}>{h.goal}</div>}
         {/* U1 (11 dec): het icoontje staat links onderin, op dezelfde regel als de dagen en tijden */}
         {((line != null && line !== '') || small != null || planLine != null || badge != null) && (
           <div class="row" style={{ paddingTop: tab ? 0 : 2, alignItems: 'center' }}>
@@ -417,15 +419,15 @@ export const EMOJI_GROUPS: string[][] = [
 ]
 
 /** Schermvullende icoonkiezer: vaste lijst plus een veld voor elke andere emoji (emoji-toetsenbord). */
-export function EmojiSheet({ clearable = false, onDismiss, onPick, title, top }: { clearable?: boolean; onDismiss: () => void; onPick: (e: string | null) => void
-  /** 19 dec: eigen titel en een regel onder de kop (bij een persoon: wisselen tussen avatar en icoon). */
-  title?: string; top?: ComponentChildren }) {
+export function EmojiSheet({ clearable = false, onDismiss, onPick, title, top, grid = true }: { clearable?: boolean; onDismiss: () => void; onPick: (e: string | null) => void
+  /** 19 dec: eigen titel en een regel onder de kop (bij een persoon: de tabs Avatar en Emoji). 22 dec: [grid] false = zonder emoji's (tab Avatar). */
+  title?: string; top?: ComponentChildren; grid?: boolean }) {
   const [typed, setTyped] = useState('')
   return (
     <Layer onClose={onDismiss}>
       <LayerHeader title={title ?? tr('choose_an_icon')} onClose={onDismiss} trailing={clearable ? <Btn text={tr('no_icon')} onClick={() => onPick(null)} style={{ marginRight: 8 }} /> : undefined} />
       {top}
-      <div style={{ padding: '8px 12px 0' }}>
+      {grid && <><div style={{ padding: '8px 12px 0' }}>
         <TextField value={typed} max={16} placeholder="😀 …" ariaLabel={tr('choose_an_icon')} capitalize="none" focusMode="none" bg="var(--surface)"
           onValue={v => { const e = Emoji.single(v); if (e) onPick(e); else setTyped(v) }} />
       </div>
@@ -436,7 +438,7 @@ export function EmojiSheet({ clearable = false, onDismiss, onPick, title, top }:
             <div class="emoji-grid">{g.map(e => <button key={e} type="button" aria-label={e} onClick={() => onPick(e)}>{e}</button>)}</div>
           </div>
         ))}
-      </div>
+      </div></>}
     </Layer>
   )
 }

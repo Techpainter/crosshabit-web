@@ -11,9 +11,8 @@ import type { Habit, Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { personMatches } from '../core/search'
 import { HabitLinks } from '../core/links'
-import { DEFAULT_PERSON_ICON } from '../core/content'
 import {
-  Body, Btn, EmojiButton, EmojiSheet, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -26,8 +25,8 @@ import { LibraryToggle } from './people-library'
 import { openEditHabit } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
 import { PersonAddBar, justAddedToPerson } from './person-add'
-import { AvatarRow, type PendingPhoto } from './avatar'
-import { avatarKey, OvClock, PersonAvatar, personAvatar } from '../ui/persona'
+import { AvatarRow, PersonAvatarSheet, type PendingPhoto } from './avatar'
+import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
 import { tapBg, chosenFor, ownSlots, pinnedFor, useMinute, useScreen } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
@@ -167,7 +166,7 @@ function NameRoleEditor({ initName, initRole, onCancel, onSave, keepOpen = false
 
 function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEditDone, onDelete }: {
   person: Person; isOpen: boolean; isEditing: boolean; handle?: DragHandle; onToggle: () => void; onEdit: () => void; onEditDone: () => void; onDelete: () => void }) {
-  const db = AppStore.db; const name = person.name(db.lang); const about = person.about(db.lang); const emoji = person.emoji()
+  const db = AppStore.db; const name = person.name(db.lang); const about = person.about(db.lang)
   const [picking, setPicking] = useState(false)
   const habits = person.habitIds.map(id => db.habit(id)).filter((h): h is Habit => h != null)
   // 19 dec (wens van Techpainter): de schakelaar Leef als staat aan tot je hem zelf uitzet, ook als je via Mezelf even je eigen dag bekijkt
@@ -180,26 +179,22 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
   const [av, setAv] = useState<PendingPhoto | null>(null)
   const dropAv = () => { if (av?.url) URL.revokeObjectURL(av.url); setAv(null) }
   useEffect(() => { if (!isEditing) { dropBg(); dropAv() } }, [isEditing])
-  const own = person.key == null
   return (
     <div data-testid="persoon-kaart" data-person={person.id} class="pcard" style={{ width: '100%', marginBottom: 10, borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
       {isEditing
         ? (
           <div style={{ padding: 12 }}>
             <NameRoleEditor initName={name} initRole={about} onCancel={() => { dropBg(); dropAv(); onEditDone() }}
-              // 19 dec (versie 25): de icoonkiezer staat naast het naamveld
-              icon={<span data-testid="persoon-icoon-rij"><EmojiButton emoji={emoji} fallback={DEFAULT_PERSON_ICON} description={emoji === '' ? tr('choose_icon_for_0', name) : tr('icon_0', emoji)} size={44} clearable
-                onPick={e => { db.setPersonEmoji(person.id, e); Ui.commit() }} /></span>}
+              // 22 dec (wens van Techpainter): de avatar naast het naamveld; een tik opent hetzelfde venster als op de kaart (Avatar of emoji)
+              icon={<button type="button" class="pavatar-btn" data-testid="bewerk-avatar" aria-label={tr('person_icon_pick_description')} onClick={() => setPicking(true)}>
+                <PersonAvatar person={person} lang={db.lang} size={52} /></button>}
               extra={(
-                <>
-                  {own && <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
-}
-                  {/* 19 dec (versie 25): de vier achtergrondvakjes klappen open met een v-tje naast "Achtergrond" */}
-                  {own && <BgFold title={tr('person_background_row')}>
-                    <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
-                      labels={[1, 2, 3, 4].map(n => tr('photo_0', n))} title="" hint={tr('bg_hint_person')} />
-                  </BgFold>}
-                </>
+                // 22 dec (wens van Techpainter): bij elke persoon (ook een bekende) één inklapbaar vak "Avatar en achtergrond"; daarin staat de achtergrond meteen open
+                <BgFold title={tr('person_avatar_bg_fold')} testId="avatar-achtergrond-uitklap">
+                  <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
+                  <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
+                    labels={[1, 2, 3, 4].map(n => tr('photo_0', n))} title={tr('person_background_row')} hint={tr('bg_hint_person')} />
+                </BgFold>
               )}
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
@@ -207,6 +202,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 if (av != null) { if (av.blob) { void Photos.put(avatarKey(person.id), av.blob); AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit() } else void Photos.remove(avatarKey(person.id)) }
                 onEditDone()
               }} />
+            {picking && <PersonAvatarSheet person={person} onDismiss={() => setPicking(false)} />}
           </div>
         )
         // veeg op de kop (naam + rol): → alleen naam en rol bewerken, ← knop "Verwijderen"
@@ -221,9 +217,7 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setPicking(true) }}>
                 <PersonAvatar person={person} lang={db.lang} size={56} />
               </button>
-              {picking && <EmojiSheet clearable={person.emoji() !== '' && personAvatar(person, db.lang) == null} onDismiss={() => setPicking(false)} title={name}
-                top={personAvatar(person, db.lang) != null ? <AvatarIconSwitch person={person} onDone={() => setPicking(false)} /> : undefined}
-                onPick={e => { AppStore.dbRaw.setPersonEmoji(person.id, e); Ui.commit(); setPicking(false) }} />}
+              {picking && <PersonAvatarSheet person={person} onDismiss={() => setPicking(false)} />}
               <div class="grow" style={{ paddingLeft: 10, minWidth: 0 }}>
                 <Body text={name} size={17} weight={700} />
                 {about !== '' && <Muted text={about} size={13} />}
@@ -271,30 +265,6 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
  * H (11 dec): rij "Achtergrond" bij het bewerken van een eigen persoon: miniatuur 40 x 88 (9:20), status, aanbeveling en knoppen.
  * Tik op de miniatuur = kiezen. Verwijderen vraagt om bevestiging. Niets wordt bewaard tot Bevestigen.
  */
-
-/**
- * 19 dec (wens van Techpainter): bovenin de icoonkiezer van een persoon met een avatar: wissel tussen Avatar en Icoon. Wat je het laatst kiest, staat
- * op de kaart; het andere blijft bewaard.
- */
-function AvatarIconSwitch({ person, onDone }: { person: Person; onDone: () => void }) {
-  const db = AppStore.db; const url = personAvatar(person, db.lang); const emoji = person.emoji()
-  const icon = person.iconFirst && emoji !== ''
-  return (
-    <div style={{ padding: '6px 12px 0' }}>
-      <div class="segswitch" role="radiogroup" aria-label={tr('avatar_or_icon')}>
-        <button type="button" role="radio" aria-checked={!icon} class={!icon ? 'on' : ''} data-testid="kies-avatar"
-          onClick={() => { AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit(); onDone() }}>
-          {url != null && <img src={url} alt="" width={26} height={26} />}<span>{tr('seg_avatar')}</span>
-        </button>
-        <button type="button" role="radio" aria-checked={icon} class={icon ? 'on' : ''} data-testid="kies-icoon" disabled={emoji === ''}
-          onClick={() => { AppStore.dbRaw.setPersonIconFirst(person.id, true); Ui.commit(); onDone() }}>
-          {emoji !== '' && <span aria-hidden="true" style={{ fontSize: 18 }}>{emoji}</span>}<span>{tr('seg_icon')}</span>
-        </button>
-      </div>
-      <div style={{ color: 'var(--muted)', fontSize: 12, lineHeight: '16px', padding: '6px 4px 0' }}>{tr('avatar_icon_hint')}</div>
-    </div>
-  )
-}
 
 /**
  * Rolmodellen 8.2: schakelaar "Leef vandaag als [naam]" in de uitgeklapte kaart, met een korte uitleg. Aan: vandaag het schema van deze persoon
@@ -394,16 +364,19 @@ function OwnBgRow({ person }: { person: Person }) {
  * staat hij al in Habits, dan staat er op dezelfde plek een klein vinkje: alleen een teken, niet aan te tikken.
  * Uit Habits halen gaat in Habits zelf (veeg ←); dan komt het + vanzelf terug. De habit bij de persoon blijft altijd staan.
  */
+/** 22 dec (wens van Techpainter, ook op Android): de tekst van habits bij personen is kleiner (was 16). */
+export const PERSON_HABIT_PX = 14.5
+
 function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle; onEdit?: () => void; onDelete: () => void }) {
   const db = AppStore.db; const name = h.name(db.lang)
   const copy = HabitLinks.libraryHabitOf(db, h.id)
   // 19 dec (versie 25): geen dagknoppen in Inspiratie; de dagen blijven bewaard voor Leef als. 22 dec: bewerken kan weer
   return (
     <div data-person-habit={h.id}>
-    // 22 dec (wens van Techpainter): habits bij personen zijn weer te bewerken (naar rechts vegen)
+    {/* 22 dec (wens van Techpainter): habits bij personen zijn weer te bewerken (naar rechts vegen) */}
     <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={() => editHabit(h.id)} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
-      subline={null} titleTime={h.times.join(', ')}
+      subline={null} titleTime={h.times.join(', ')} nameSize={PERSON_HABIT_PX}
       trailing={
         <LibraryToggle inLibrary={copy != null} addLabel={tr('add_0_to_habits', name)} presentLabel={tr('0_is_in_your_habits_library', name)} onAdd={() => {
           const d = AppStore.dbRaw; const n = d.habits.length; HabitLinks.addToLibrary(d, h.id); Ui.commit()
@@ -421,11 +394,11 @@ function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle;
 function editHabit(id: string): void { openEditHabit(id) }
 
 /** 19 dec (versie 25): "Achtergrond" met een v-tje; de vakjes staan standaard dicht. */
-function BgFold({ title, children }: { title: string; children?: ComponentChildren }) {
+function BgFold({ title, children, testId = 'achtergrond-uitklap' }: { title: string; children?: ComponentChildren; testId?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <div class="bgfold">
-      <button type="button" class="bgfold-head" aria-expanded={open} data-testid="achtergrond-uitklap" onClick={() => setOpen(o => !o)}>
+      <button type="button" class="bgfold-head" aria-expanded={open} data-testid={testId} onClick={() => setOpen(o => !o)}>
         <span>{title}</span><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <Expand open={open}>{children}</Expand>

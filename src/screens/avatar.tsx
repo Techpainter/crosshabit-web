@@ -8,8 +8,10 @@ import { AppStore, Ui } from '../state'
 import type { Person } from '../core/model'
 import { tr } from '../core/i18n'
 import { PHOTO_MAX_MB } from '../core/backgrounds'
-import { Btn, Dialog, TextBtn } from '../ui'
-import { ownAvatar, initials } from '../ui/persona'
+import { Btn, Dialog, TextBtn, EmojiSheet } from '../ui'
+import { ownAvatar, initials, avatarKey } from '../ui/persona'
+import { avatarUrl } from '../core/avatars'
+import { Photos } from '../core/photos'
 
 export interface PendingPhoto { blob: Blob | null; url: string | null }
 export const AVATAR_PX = 512
@@ -30,10 +32,12 @@ export function AvatarRow({ person, pending, setPending }: { person: Person; pen
       <div class="bgrow-label">{tr('person_avatar_row')}</div>
       <div class="row" style={{ alignItems: 'flex-start', gap: 12 }}>
         <button type="button" class="avthumb" aria-label={tr('person_avatar_thumb_description_0', name)} onClick={pick} data-testid="avatar-miniatuur">
-          {url != null ? <img src={url} alt="" /> : <span class="bgthumb-none">{tr('person_avatar_status_none')}</span>}
+          {/* 22 dec: bij een bekend persoon zonder eigen foto de aangeleverde avatar */}
+          {url != null ? <img src={url} alt="" /> : pending == null && avatarUrl(name) != null ? <img src={avatarUrl(name)!} alt="" /> : <span class="bgthumb-none">{tr('person_avatar_status_none')}</span>}
         </button>
         <div class="grow" style={{ minWidth: 0 }}>
-          <div class="bgrow-status" data-testid="avatar-status">{url != null ? tr('person_background_status_own') : tr('person_avatar_status_none')}</div>
+          {/* 22 dec: een bekend persoon met de aangeleverde avatar krijgt geen "Geen avatar" */}
+          {(url != null || pending != null || avatarUrl(name) == null) && <div class="bgrow-status" data-testid="avatar-status">{url != null ? tr('person_background_status_own') : tr('person_avatar_status_none')}</div>}
           <div class="bgrow-hint">{tr('person_avatar_hint')}</div>
           <div class="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
             <Btn text={url != null ? tr('person_background_change') : tr('person_background_pick')} onClick={pick} testId="avatar-kies" />
@@ -66,7 +70,7 @@ export function AvatarCircle({ url, name, size }: { url: string | null; name: st
 }
 
 /** Bijsnijden: de foto vult de cirkel; slepen of pijltjes verschuift, de schuif (of het muiswiel) zoomt. */
-function AvatarCropper({ src, name, onCancel, onDone }: { src: string; name: string; onCancel: () => void; onDone: (b: Blob | null) => void }) {
+export function AvatarCropper({ src, name, onCancel, onDone }: { src: string; name: string; onCancel: () => void; onDone: (b: Blob | null) => void }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null); const [bad, setBad] = useState(false)
   const [zoom, setZoom] = useState(1); const [off, setOff] = useState({ x: 0, y: 0 })
   useEffect(() => { const i = new Image(); i.onload = () => setImg(i); i.onerror = () => setBad(true); i.src = src }, [src])
@@ -111,5 +115,70 @@ function AvatarCropper({ src, name, onCancel, onDone }: { src: string; name: str
       </label>
       <div class="bgrow-hint" style={{ textAlign: 'center' }}>{tr('person_avatar_crop_hint')}</div>
     </Dialog>
+  )
+}
+
+/**
+ * 22 dec (wens van Techpainter): een tik op de avatar van een persoon (op de kaart of naast het naamveld bij bewerken) opent dit venster met twee tabs.
+ * Avatar: de huidige avatar groot, "+ Foto toevoegen" met een klein tekstje ernaast (rond bijsnijden), "Gebruik deze avatar" als er al een is en
+ * Verwijder bij een eigen foto. Emoji: de emoji's. Wat je het laatst kiest, staat op de kaart en in Dag. Wordt meteen bewaard.
+ */
+export function PersonAvatarSheet({ person, onDismiss }: { person: Person; onDismiss: () => void }) {
+  const db = AppStore.db; const name = person.name(db.lang); const emoji = person.emoji()
+  const [tab, setTab] = useState<0 | 1>(person.iconFirst && emoji !== '' ? 1 : 0)
+  const own = ownAvatar(person); const builtIn = avatarUrl(name)
+  const file = useRef<HTMLInputElement>(null); const [crop, setCrop] = useState<string | null>(null)
+  const chosen = (f: File | undefined) => {
+    if (!f) return
+    if (f.size > PHOTO_MAX_MB * 1024 * 1024) { void Ui.toast(tr('person_background_too_big_0', String(PHOTO_MAX_MB))); return }
+    setCrop(URL.createObjectURL(f))
+  }
+  const tabs = (
+    <div style={{ padding: '6px 12px 0' }}>
+      <div class="segswitch" role="tablist" aria-label={tr('avatar_or_icon')}>
+        <button type="button" role="tab" aria-selected={tab === 0} class={tab === 0 ? 'on' : ''} data-testid="tab-avatar" onClick={() => setTab(0)}><span>{tr('seg_avatar')}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 1} class={tab === 1 ? 'on' : ''} data-testid="tab-emoji" onClick={() => setTab(1)}><span>{tr('seg_emoji')}</span></button>
+      </div>
+      {tab === 0 && (
+        // 22 dec (ontwerp van Techpainter): groot voorbeeld met witte rand, een brede uploadkaart en een brede knop "Gebruik deze avatar"
+        <div class="avsheet" data-testid="avatar-paneel">
+          <span class="avsheet-preview" data-testid="avatar-voorbeeld">
+            {(own ?? builtIn) != null ? <img src={(own ?? builtIn)!} alt="" width={140} height={140} />
+              : <span class="avsheet-initials">{initials(name)}</span>}
+          </span>
+          <div class="avsheet-caption">{tr('avatar_preview')}</div>
+          {own != null && <button type="button" class="avsheet-link" onClick={() => { void Photos.remove(avatarKey(person.id)) }} data-testid="avatar-foto-weg">{tr('avatar_remove_photo')}</button>}
+          <button type="button" class="avsheet-upload" onClick={() => file.current?.click()} data-testid="avatar-foto">
+            <span class="avsheet-upload-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></svg>
+              {tr('avatar_upload')}
+            </span>
+            <span class="avsheet-upload-hint">{tr('avatar_upload_hint')}</span>
+          </button>
+          {(own != null || builtIn != null) && (
+            <button type="button" class="avsheet-use" onClick={() => { AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit(); onDismiss() }} data-testid="avatar-gebruik">{tr('avatar_use')}</button>
+          )}
+          <div class="avsheet-foot">{tr('avatar_switch_hint')}</div>
+          <input ref={file} type="file" accept="image/*" hidden data-testid="avatar-venster-bestand"
+            onChange={e => { const el = e.currentTarget as HTMLInputElement; chosen(el.files?.[0]); el.value = '' }} />
+        </div>
+      )}
+    </div>
+  )
+  return (
+    <>
+      <EmojiSheet title={tr('avatar_sheet_title')} clearable={tab === 1 && emoji !== ''} grid={tab === 1} top={tabs} onDismiss={onDismiss}
+        onPick={e => { AppStore.dbRaw.setPersonEmoji(person.id, e); Ui.commit(); onDismiss() }} />
+      {crop != null && (
+        <AvatarCropper src={crop} name={name}
+          onCancel={() => { URL.revokeObjectURL(crop); setCrop(null) }}
+          onDone={blob => {
+            URL.revokeObjectURL(crop); setCrop(null)
+            if (!blob) { void Ui.toast(tr('person_background_unreadable')); return }
+            void Photos.put(avatarKey(person.id), blob).then(() => { AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit(); onDismiss() })
+          }} />
+      )}
+    </>
   )
 }

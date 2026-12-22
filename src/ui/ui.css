@@ -1809,3 +1809,19 @@ html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 .agendaday .rowchip { margin: 0 12px 0 6px; }
 /* 22 dec (Techpainter): een to-do met een tijd in Gepland heeft hetzelfde verloop als de andere to-do's */
 [data-testid=geplande-taak] .dcard { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent) !important; }
+
+/* 22 dec (ontwerp van Techpainter): venster Avatar of emoji, tab Avatar */
+.avsheet { display: flex; flex-direction: column; align-items: center; padding: 20px 0 8px; }
+.avsheet-preview { position: relative; width: 140px; height: 140px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+/* 22 dec (wens van Techpainter): binnenschaduw, geen witte rand */
+.avsheet-preview::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 2px 6px rgb(0 0 0 / .25); pointer-events: none; }
+.avsheet-preview img, .avsheet-initials { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
+.avsheet-initials { background: var(--chip-bg); font-size: 40px; font-weight: 700; color: var(--muted); }
+.avsheet-caption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.avsheet-link { margin-top: 4px; min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--acc); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.avsheet-upload { width: 100%; margin-top: 18px; padding: 14px 16px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.avsheet-upload-title { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+.avsheet-upload-title svg { color: var(--acc); }
+.avsheet-upload-hint { font-size: 12.5px; color: var(--muted); }
+.avsheet-use { width: 100%; margin-top: 10px; min-height: 50px; border-radius: 12px; border: 0; background: var(--acc-btn); color: var(--on-btn); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.avsheet-foot { margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center; }
