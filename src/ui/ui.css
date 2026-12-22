@@ -2184,3 +2184,9 @@ html.has-bg .persona-bar::before { left: 0 !important; width: 82% !important; }
 /* 22 dec (Techpainter, ook op Android): de quote in een vak met een vaste hoogte, de tekst verticaal in het midden */
 .quote { height: 118px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
 .quote .quote-txt { overflow: hidden; }
+/* 22 dec (wens van Techpainter, ook op Android): met een achtergrondfoto een matglazen strook achter de tabnamen in plaats van een gloed,
+   met het dunne lijntje over alle tabs en het groene streepje onder het gekozen tabblad */
+html.has-bg .tab[aria-selected="true"]::after { display: none !important; }
+html.has-bg .tabs { background: rgb(255 255 255 / .34); border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55); }
+:root[data-theme="dark"].has-bg .tabs { background: rgb(0 0 0 / .22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); }
+html.has-bg .tabs::after { display: none; }      /* 22 dec (Techpainter): met de strook geen dun lijntje meer */

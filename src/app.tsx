@@ -202,9 +202,10 @@ function QuoteBox() {
     // neer); een lange quote krijgt een iets kleinere letter zodat hij in drie regels past, en anders vier regels in een nog kleinere letter
     const el = card.current; lastH.current = el?.offsetHeight ?? 0; if (!el) return
     const t = el.querySelector<HTMLElement>('.quote-text'); if (!t) return
-    const fits = (v: number, n: number) => { t.style.fontSize = v + 'px'; t.style.lineHeight = (v * 1.35) + 'px'; return t.scrollHeight <= v * 1.35 * n + 1 }
-    let v = 17; while (v > 12.5 && !fits(v, 3)) v -= 0.5
-    if (!fits(v, 3)) fits(12, 4)
+    // 22 dec (Techpainter: een lange quote paste niet en de auteur viel weg): op de hoogte van het hele vak, met de auteur erbij
+    const inner = el.querySelector<HTMLElement>('.quote-in') ?? t
+    const fits = (v: number) => { t.style.fontSize = v + 'px'; t.style.lineHeight = (v * 1.35) + 'px'; return inner.offsetHeight <= el.clientHeight - 24 + 1 }
+    let v = 17; while (v > 9.5 && !fits(v)) v -= 0.5
   }, [idx, lang, mounted])
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]
