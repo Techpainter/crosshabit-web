@@ -2126,3 +2126,25 @@ html.has-bg .persona-bar::before {
   background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .42) 0, rgb(255 255 255 / .34) 25%, rgb(255 255 255 / .19) 50%, rgb(255 255 255 / .06) 75%, transparent 100%) !important; }
 :root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
   background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .22) 0, rgb(0 0 0 / .18) 25%, rgb(0 0 0 / .1) 50%, rgb(0 0 0 / .04) 75%, transparent 100%) !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android)
+   - het vaste blok nog iets hoger, met ruimte onder de systeemiconen
+   - de gloed achter het gekozen tabblad als een spotje dat vanaf het lijntje omhoog op de tabnaam schijnt, subtiel en zonder banding
+   - de gloed achter "Leef als" iets zichtbaarder, met een heel geleidelijke rand */
+:root { --lift: 12px; }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before,
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before { display: none !important; }
+html.has-bg .tab[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: min(140px, 110%); height: 100%;
+  transform: translateX(-50%); pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 50% 95% at 50% 100%, rgb(255 255 255 / 0.380) 0.0%, rgb(255 255 255 / 0.375) 8.3%, rgb(255 255 255 / 0.359) 16.7%, rgb(255 255 255 / 0.334) 25.0%, rgb(255 255 255 / 0.300) 33.3%, rgb(255 255 255 / 0.260) 41.7%, rgb(255 255 255 / 0.214) 50.0%, rgb(255 255 255 / 0.165) 58.3%, rgb(255 255 255 / 0.117) 66.7%, rgb(255 255 255 / 0.073) 75.0%, rgb(255 255 255 / 0.035) 83.3%, rgb(255 255 255 / 0.010) 91.7%, rgb(255 255 255 / 0.000) 100.0%); }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"]::after {
+  background: radial-gradient(ellipse 50% 95% at 50% 100%, rgb(0 0 0 / 0.200) 0.0%, rgb(0 0 0 / 0.197) 8.3%, rgb(0 0 0 / 0.189) 16.7%, rgb(0 0 0 / 0.176) 25.0%, rgb(0 0 0 / 0.158) 33.3%, rgb(0 0 0 / 0.137) 41.7%, rgb(0 0 0 / 0.113) 50.0%, rgb(0 0 0 / 0.087) 58.3%, rgb(0 0 0 / 0.062) 66.7%, rgb(0 0 0 / 0.038) 75.0%, rgb(0 0 0 / 0.019) 83.3%, rgb(0 0 0 / 0.005) 91.7%, rgb(0 0 0 / 0.000) 100.0%); }
+.tab .tab-label { z-index: 1; }
+html.has-bg .persona-bar::before { background: radial-gradient(ellipse closest-side, rgb(255 255 255 / 0.620) 0.0%, rgb(255 255 255 / 0.611) 8.3%, rgb(255 255 255 / 0.586) 16.7%, rgb(255 255 255 / 0.545) 25.0%, rgb(255 255 255 / 0.490) 33.3%, rgb(255 255 255 / 0.423) 41.7%, rgb(255 255 255 / 0.349) 50.0%, rgb(255 255 255 / 0.270) 58.3%, rgb(255 255 255 / 0.191) 66.7%, rgb(255 255 255 / 0.119) 75.0%, rgb(255 255 255 / 0.058) 83.3%, rgb(255 255 255 / 0.016) 91.7%, rgb(255 255 255 / 0.000) 100.0%) !important; }
+:root[data-theme="dark"].has-bg .persona-bar::before { background: radial-gradient(ellipse closest-side, rgb(22 25 29 / 0.620) 0.0%, rgb(22 25 29 / 0.611) 8.3%, rgb(22 25 29 / 0.586) 16.7%, rgb(22 25 29 / 0.545) 25.0%, rgb(22 25 29 / 0.490) 33.3%, rgb(22 25 29 / 0.423) 41.7%, rgb(22 25 29 / 0.349) 50.0%, rgb(22 25 29 / 0.270) 58.3%, rgb(22 25 29 / 0.191) 66.7%, rgb(22 25 29 / 0.119) 75.0%, rgb(22 25 29 / 0.058) 83.3%, rgb(22 25 29 / 0.016) 91.7%, rgb(22 25 29 / 0.000) 100.0%) !important; }
+/* 22 dec (wens van Techpainter, ook op Android): op een te donkere foto (in licht) is tekst die los op de pagina staat wit; je afspraken
+   onder Leef als in donkergroen (of wit op een donkere foto) met een schaduw */
+:root.bg-dark-page .foldheader > span, :root.bg-dark-page .onbg { color: #FFF !important; text-shadow: 0 1.5px 4px rgb(0 0 0 / .4) !important; }
+:root[data-theme="light"].has-bg .myself-line { color: #3B6248 !important; text-shadow: 0 1.5px 5px rgb(255 255 255 / .5) !important; }
+:root.bg-dark-page .myself-line { color: #FFF !important; text-shadow: 0 1.5px 5px rgb(0 0 0 / .5) !important; }
+:root[data-theme="dark"].has-bg .myself-line { text-shadow: 0 1.5px 5px rgb(0 0 0 / .5) !important; }

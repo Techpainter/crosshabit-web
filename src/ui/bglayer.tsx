@@ -163,7 +163,7 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
   useEffect(() => { document.documentElement.classList.toggle('bg-strong', any && pct >= 80) }, [any, pct])
   // 22 dec: is de achtergrond bovenin (waar "Leef als …" staat) donker, dan wordt die tekst wit, ook in licht
   useEffect(() => {
-    if (!any || src == null) { document.documentElement.classList.remove('bg-dark'); return }
+    if (!any || src == null) { document.documentElement.classList.remove('bg-dark', 'bg-dark-page'); return }
     const img = new Image(); img.crossOrigin = 'anonymous'; let done = false
     img.onload = () => {
       if (done) return
@@ -174,6 +174,11 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
         const lum = sum / (d.length / 4); const dark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') == null && matchMedia('(prefers-color-scheme: dark)').matches)
         const page = dark ? 0.12 : 0.9; const shown = page + (lum - page) * (pct / 100)
         document.documentElement.classList.toggle('bg-dark', shown < 0.5)
+        // 22 dec (Techpainter, ook op Android): de hele foto voor tekst die los op de pagina staat (To-do's, Gedaan, de uitleg, je afspraken)
+        const all = g.getImageData(0, 0, 24, 36).data; let s2 = 0
+        for (let i = 0; i < all.length; i += 4) s2 += (0.2126 * all[i] + 0.7152 * all[i + 1] + 0.0722 * all[i + 2]) / 255
+        const shownAll = page + (s2 / (all.length / 4) - page) * (pct / 100)
+        document.documentElement.classList.toggle('bg-dark-page', !dark && shownAll < 0.5)
       } catch { /* geen toegang tot de pixels */ }
     }
     img.src = src
