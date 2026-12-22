@@ -1800,3 +1800,5 @@ html.has-bg::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 :root[data-theme="dark"] .mcard { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .mcard { --habit-shadow: 0 2px 3px -1px rgb(0 0 0 / .88); } }
+/* 22 dec (wens van Techpainter): de ingeklapte regel van Gepland en Ongepland heeft hetzelfde verloop als de habits, van boven naar onder */
+.foldrow { background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), var(--surface); }
