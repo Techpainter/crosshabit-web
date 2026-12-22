@@ -1825,3 +1825,8 @@ html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 .avsheet-upload-hint { font-size: 12.5px; color: var(--muted); }
 .avsheet-use { width: 100%; margin-top: 10px; min-height: 50px; border-radius: 12px; border: 0; background: var(--acc-btn); color: var(--on-btn); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
 .avsheet-foot { margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+/* 22 dec (wens van Techpainter, ook op Android): kleinere tekst op de habitkaarten in Habits */
+.hcard .hc-title { font-size: 15px; line-height: 19px; }
+.hcard .hc-goal { font-size: 12.5px !important; line-height: 17px !important; }
+.hc-when { font-size: 12px; }
