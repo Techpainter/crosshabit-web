@@ -18,7 +18,7 @@ import { useMinute } from '../ui/bglayer'
 import { AgendaStore } from '../ui/agendastore'
 import type { AgItem } from '../core/agenda'
 import { CAL_ICON, CLOCK, DASHED_CIRCLE, dayFontFamily,
-  Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
+  Body, CLOCK_PLUS, DayTokens, Feedback, FilterButton, FilterChip, FoldHeader, Gesture, IconSlot, LONG_PRESS_MS, MenuPopup, MenuRow, Muted, SLOP, SvgPaths,
   SwipeCard, pastel, colorBg, plainBg, pickTime, swallowNextClick, usePal, viewportRect,
 } from '../ui'
 import type { DragHandle } from '../ui'
@@ -532,7 +532,8 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
 
   // 19 dec (wens van Techpainter): geplande regels op tijd, met een nu-lijn op de plek van het huidige tijdstip (alleen vandaag, schuift elke minuut mee)
   const nowMin = useMinute()
-  const timedSlot = parts.timed.some(s => !!s.habit.icon)          // 5.6.2: één besluit voor de hele groep
+  // 5.6.2: één besluit voor de hele groep; 22 dec: een afspraak heeft altijd een icoon, dus dan krijgen alle regels een icoonvak
+  const timedSlot = parts.timed.some(s => !!s.habit.icon) || (!live && AgendaStore.itemsOn(date).length > 0)
   const minOf = (t: string | null | undefined) => t != null && /^\d\d:\d\d$/.test(t) ? parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3), 10) : 0
   const timedEntries: { key: string; min: number; el: VNode; tint?: string | null }[] = parts.timed.map(sl => {
     const on = sl.dateOn(date); const shown = Planner.shownTime(AppStore.rt, on, sl.habit.id, sl.time, db)
@@ -545,12 +546,12 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
   // to-do's met een tijd: tussen de habits op hun tijd, met de chip To-do; de volgorde wijzig je alleen met de tijd
   for (const t of openTasks) {
     if (t.dueTime == null || Ui.taskEdit === t.id) continue
-    timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} onToggled={d => taskToggled(t, d)} /> })
+    timedEntries.push({ key: 'ttask:' + t.id, min: minOf(t.dueTime), el: <TimedTask task={t} date={date} iconSlot={timedSlot} onToggled={d => taskToggled(t, d)} /> })
   }
   // 19 dec (wens van Techpainter): afspraken uit je agenda (alleen lezen) op hun tijd; hele dagen als smalle regel boven het klokje
   const agenda = live ? [] : AgendaStore.itemsOn(date)
   const allDay = agenda.filter(a => a.allDay)
-  for (const a of agenda) if (!a.allDay) timedEntries.push({ key: 'ag:' + a.key, min: minOf(a.start), el: <AgendaRow item={a} /> })
+  for (const a of agenda) if (!a.allDay) timedEntries.push({ key: 'ag:' + a.key, min: minOf(a.start), el: <AgendaRow item={a} slot={timedSlot} /> })
   timedEntries.sort((a, b) => a.min - b.min)
   const nowAt = date === today() ? timedEntries.filter(e => e.min <= nowMin).length : -1
   const untimedIds = parts.untimed.map(s => s.id)
@@ -632,7 +633,7 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
           content = (
             <div {...outer} {...(blockDrag(b) as JSX.HTMLAttributes<HTMLDivElement>)} style={outer.style}>
               <div ref={reg(blockIn, b)}>
-                {allDay.map(a => <AgendaAllDay key={a.key} item={a} />)}
+                {allDay.map(a => <AgendaAllDay key={a.key} item={a} slot={timedSlot} />)}
                 {header(tr('scheduled'), full.timed, open, undefined, () => { db.settings.timedOpen = !open; Ui.commit() }, CLOCK, allTasks.filter(t => t.dueTime != null))}
                 {blockActions(b, tr('with_time'))}
                 {open && (
@@ -755,13 +756,12 @@ function DoneTaskCard({ t, date, now, onToggled }: { t: Task; date: string; now:
 /* ---------------- één habitregel ---------------- */
 
 /** 19 dec (wens van Techpainter): to-do met een tijd tussen de geplande habits: kleinere tekst, chip To-do, tijd tikbaar; naam tikken = bewerken. */
-function TimedTask({ task, date, onToggled }: { task: Task; date: string; onToggled: (nowDone: boolean) => void }) {
+function TimedTask({ task, date, iconSlot, onToggled }: { task: Task; date: string; iconSlot: boolean; onToggled: (nowDone: boolean) => void }) {
   const now = today()
   const time = (
     <>
       <TaskDeadline task={task} />
-      {/* 22 dec: To-do op één lijn met Cal van de afspraken */}
-      <span class="rowchip" aria-hidden="true" style={{ marginRight: 14 }}>{tr('chip_todo')}</span>
+      <span class="rowchip" aria-hidden="true">{tr('chip_todo')}</span>
       <button type="button" class="dtime" aria-label={tr('change_time_0', task.dueTime ?? '')}
         onClick={() => pickTime(task.dueTime, tm => { AppStore.dbRaw.setTaskTime(task.id, tm); Ui.commit() })}>
         <span style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px' }}>{task.dueTime}</span>
@@ -770,14 +770,14 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
   )
   return (
     <div class={DoneMove.taskCls(date, task.id)} data-testid="geplande-taak">
-      <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small onNameClick={() => { Ui.taskEdit = task.id; AppStore.dbRaw.settings.tasksOpen = true; Ui.commit() }}
+      <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small iconSlot={iconSlot} onNameClick={() => { Ui.taskEdit = task.id; AppStore.dbRaw.settings.tasksOpen = true; Ui.commit() }}
         nameLabel={tr('edit')} onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={onToggled} middle={time} />
     </div>
   )
 }
 
 /** 19 dec (wens van Techpainter): afspraak uit je agenda tussen de geplande habits: alleen lezen (geen rondje, niet te slepen, telt niet mee). Tik = tijd en plaats. */
-function AgendaRow({ item }: { item: AgItem }) {
+function AgendaRow({ item, slot }: { item: AgItem; slot: boolean }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   const range = item.end !== '' ? `${item.start} – ${item.end}` : item.start
   // 19 dec (versie 25): tik = de notities van de afspraak, of anders "Afspraak uit je agenda, 16:00 tot 17:00"
@@ -786,27 +786,31 @@ function AgendaRow({ item }: { item: AgItem }) {
     : item.end !== '' ? tr('agenda_tap_0_1', item.start, item.end) : tr('agenda_tap_at_0', item.start))
   return (
     <button type="button" class="agendarow" data-testid="agenda-afspraak" style={s.dayView !== 'large' ? { paddingTop: 10, paddingBottom: 10 } : undefined} aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
-      <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
+      <AgendaIcon slot={slot} />
       <span class="agendarow-text">
         <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
       </span>
-      <span class="rowchip">{tr('chip_cal')}</span>
       {/* 22 dec (Techpainter): de tijd rechts in een vak van 44 breed, op één lijn met de tijden van de habits */}
       <span class="agendarow-time">{item.start}</span>
       <span style={{ width: d.touch + 6, flex: '0 0 auto' }} />
     </button>
   )
 }
+/** 22 dec (Techpainter): kalendericoon van een afspraak: 14 in Compact, 18 in Groot; met [slot] in een vak zo breed als het icoonvak van de habits. */
+function AgendaIcon({ slot }: { slot: boolean }) {
+  const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
+  const emojiSp = Math.round((s.dayFont === DayFonts.STANDARD && s.dayView === 'large' ? d.nameSp * d.iconFactor : d.nameSp * DayFonts.scale(s.dayFont) * d.iconFactor) * 1.12)
+  return <IconSlot icon="cal" slot={slot} sizeSp={emojiSp} emptyTag="agenda-icoonvak"><SvgPaths paths={CAL_ICON} size={s.dayView === 'large' ? 18 : 14} color="var(--muted)" /></IconSlot>
+}
 /** 19 dec (wens van Techpainter): hele-dag-afspraak als smalle regel boven het klokje van Gepland. */
-function AgendaAllDay({ item }: { item: AgItem }) {
+function AgendaAllDay({ item, slot }: { item: AgItem; slot: boolean }) {
   return (
     <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
       onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
-      <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
+      <AgendaIcon slot={slot} />
       {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
       <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(13 / 0.76 * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10 }}>{item.title}</span>
-      {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel); Cal helemaal rechts */}
-      <span class="rowchip">{tr('chip_cal')}</span>
+      {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel) en geen chip Cal: het icoon zegt al dat het uit je agenda komt */}
     </button>
   )
 }
