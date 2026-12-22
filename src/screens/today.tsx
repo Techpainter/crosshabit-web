@@ -809,7 +809,7 @@ function AgendaAllDay({ item, slot }: { item: AgItem; slot: boolean }) {
       onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
       <AgendaIcon slot={slot} />
       {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
-      <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(13 / 0.76 * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10 }}>{item.title}</span>
+      <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(DayTokens.of(AppStore.db.settings.dayView).taskSp * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10, lineHeight: 1.25 }}>{item.title}</span>
       {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel) en geen chip Cal: het icoon zegt al dat het uit je agenda komt */}
     </button>
   )

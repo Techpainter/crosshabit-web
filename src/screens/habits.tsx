@@ -152,7 +152,7 @@ function InspoToolbar({ query, setQuery, onNewFolder }: { query: string; setQuer
         <button type="button" class={'iconcol narrow daysall' + (DaysOpen.all.value ? ' on' : '')} aria-pressed={DaysOpen.all.value}
           aria-label={tr(DaysOpen.all.value ? 'days_hide_all' : 'days_show_all')} title={tr(DaysOpen.all.value ? 'days_hide_all' : 'days_show_all')}
           onClick={() => DaysOpen.toggle()} data-testid="dagen-alle">
-          <SvgPaths paths={CAL_DAYS} size={24} color="var(--ink)" />
+          <SvgPaths paths={CAL_DAYS} size={24} color={DaysOpen.all.value ? 'var(--sage)' : 'var(--ink)'} />
         </button>
         <SortIcon current={db.settings.sort} iconSize={24} onPick={k => db.setHabitSort(k)} caption={webText('sort_caption')} />
         <button type="button" class="iconcol narrow" aria-label={tr('new_folder')} title={webText('new_folder_short')} onClick={onNewFolder} data-testid="nieuwe-map">

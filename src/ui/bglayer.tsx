@@ -159,6 +159,8 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
   // zolang er een laag staat, is de pagina zelf doorzichtig (anders bedekt hij de laag, ook tijdens het wegvagen)
   const any = layers.length > 0
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
+  // 22 dec: met een sterke foto (80 % of meer) worden de tabbladen lichtgrijs
+  useEffect(() => { document.documentElement.classList.toggle('bg-strong', any && pct >= 80) }, [any, pct])
   if (!any) return null
   return (
     <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' bgswitch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">

@@ -247,10 +247,10 @@ export function WeekButtons({ h, person, time = null }: { h: Habit; person?: { l
       </div>
       {showOnce && (
         <button type="button" class={'wk once' + (onceOn ? ' on' : oncePick ? ' pick' : '')} aria-pressed={onceOn || oncePick}
-          aria-label={onceOn ? tr('chip_once_sr') : tr('once_pick_sr')} data-testid="once-knop" onClick={e => { e.stopPropagation(); tapOnce() }}>{tr('chip_once')}</button>
+          aria-label={onceOn ? tr('chip_once_sr') : tr('once_pick_sr')} data-testid="once-knop" onClick={e => { e.stopPropagation(); tapOnce() }}><OnceIcon /></button>
       )}
       {/* 20 dec (versie 26, Techpainter): zonder Once houdt een onzichtbare plaatshouder de dagenbalk even breed */}
-      {!showOnce && person == null && <span class="wk once wk-ghost" aria-hidden="true">{tr('chip_once')}</span>}
+      {!showOnce && person == null && <span class="wk once wk-ghost" aria-hidden="true"><OnceIcon /></span>}
     </div>
   )
 }
@@ -470,3 +470,13 @@ function TimeInput({ value, focus, onFocused, onCommit, onInvalid }: {
       onBlur={done} />
   )
 }
+
+/** 22 dec (wens van Techpainter, ook op Android): kalendertje met een 1 erop in plaats van het woord Once. */
+export function OnceIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg class="once-ic" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5.5" width="16" height="15" rx="3.5" /><path d="M4 10.2h16M8.5 3.5v3.6M15.5 3.5v3.6M12.4 12.8v4.8M10.9 13.9l1.5-1.1" />
+    </svg>
+  )
+}
+

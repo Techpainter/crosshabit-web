@@ -80,6 +80,8 @@ export function SettingsScreen() {
 /** 19 dec (versie 25): groepen die je zelden gebruikt ([fold]: Meldingen, Gegevensbeheer, Herstellen) zijn inklapbaar en staan standaard dicht. */
 /** 20 dec (versie 26, Techpainter): welke groep open staat; er staat er hoogstens één open, zo blijft Instellingen kort. */
 const OpenGroup = signal<string | null>(null)
+/** 22 dec: verhoogt bij een tweede tik op het tandwiel; de groepen veren dan kort naar voren. */
+export const SettingsPulse = signal(0)
 const GROUP_ICONS: Record<string, string[]> = {
   'groep-taal': ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3.5 12h17', 'M12 3c2.6 2.8 2.6 15.2 0 18', 'M12 3c-2.6 2.8-2.6 15.2 0 18'],
   'groep-weergave': ['M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z'],
@@ -97,7 +99,8 @@ const GROUP_ICONS: Record<string, string[]> = {
 function Group({ title, summary, danger = false, testId, children }: { title: string; summary?: string; danger?: boolean; testId: string; fold?: boolean; children?: ComponentChildren }) {
   const open = OpenGroup.value === testId
   return (
-    <section class={'sgroup' + (danger ? ' danger' : '') + (open ? ' open' : '')} data-testid={testId} aria-label={title}>
+    <section key={testId + ':' + SettingsPulse.value} class={'sgroup' + (danger ? ' danger' : '') + (open ? ' open' : '') + (SettingsPulse.value > 0 ? ' bump' : '')} data-testid={testId} aria-label={title}
+      style={{ animationDelay: (Object.keys(GROUP_ICONS).indexOf(testId) * 45) + 'ms' }}>
       <h2 class="sgroup-title">
         <button type="button" class="sgroup-fold" aria-expanded={open} data-testid={testId + '-kop'} onClick={() => { OpenGroup.value = open ? null : testId }}>
           <span class="sgroup-ic" aria-hidden="true"><SvgPaths paths={GROUP_ICONS[testId] ?? []} size={20} color="currentColor" stroke={1.8} /></span>

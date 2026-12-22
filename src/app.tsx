@@ -4,6 +4,7 @@
  * de vaste balk onderaan (Ui.bottomBar), de laag boven alles (Ui.overlay), de melding onderin (Ui.toast) en de confetti.
  * De pagina zelf scrolt (Ui.scroll = document.scrollingElement).
  */
+import { SettingsPulse } from './screens/settings'
 import { BgLayer, cardVars, useBgSource } from './ui/bglayer'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from './state'
@@ -88,7 +89,7 @@ export function App() {
     <>
       <BgLayer pick={bgSrc} />
       <div class="frame" style={frameStyle} inert={overlay != null} aria-hidden={overlay != null ? 'true' : undefined}>
-        <Header settingsOpen={tab === 4} onSettings={() => { setTab(4); leave() }} onDateChange={() => { if (tab !== 0) { setTab(0); Ui.openSwipe = null } }} />
+        <Header settingsOpen={tab === 4} onSettings={() => { if (tab === 4) SettingsPulse.value++; setTab(4); leave() }} onDateChange={() => { if (tab !== 0) { setTab(0); Ui.openSwipe = null } }} />
         <QuoteBox />
         <TabRow tabs={tabs} sel={tab} onSel={t => { setTab(t); leave() }} />
         <main>
