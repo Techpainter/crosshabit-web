@@ -760,7 +760,8 @@ function TimedTask({ task, date, onToggled }: { task: Task; date: string; onTogg
   const time = (
     <>
       <TaskDeadline task={task} />
-      <span class="rowchip" aria-hidden="true">{tr('chip_todo')}</span>
+      {/* 22 dec: To-do op één lijn met Cal van de afspraken */}
+      <span class="rowchip" aria-hidden="true" style={{ marginRight: 14 }}>{tr('chip_todo')}</span>
       <button type="button" class="dtime" aria-label={tr('change_time_0', task.dueTime ?? '')}
         onClick={() => pickTime(task.dueTime, tm => { AppStore.dbRaw.setTaskTime(task.id, tm); Ui.commit() })}>
         <span style={{ color: 'var(--muted)', fontSize: 13, lineHeight: '18px' }}>{task.dueTime}</span>
@@ -790,8 +791,9 @@ function AgendaRow({ item }: { item: AgItem }) {
         <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
       </span>
       <span class="rowchip">{tr('chip_cal')}</span>
+      {/* 22 dec (Techpainter): de tijd rechts in een vak van 44 breed, op één lijn met de tijden van de habits */}
       <span class="agendarow-time">{item.start}</span>
-      <span style={{ width: 44, flex: '0 0 auto' }} />
+      <span style={{ width: d.touch + 6, flex: '0 0 auto' }} />
     </button>
   )
 }
@@ -803,7 +805,7 @@ function AgendaAllDay({ item }: { item: AgItem }) {
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
       {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
       <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(13 / 0.76 * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10 }}>{item.title}</span>
-      <span class="agendaday-all">{tr('agenda_all_day')}</span>
+      {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel); Cal helemaal rechts */}
       <span class="rowchip">{tr('chip_cal')}</span>
     </button>
   )

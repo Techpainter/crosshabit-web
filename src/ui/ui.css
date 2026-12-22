@@ -1016,7 +1016,6 @@ html.has-bg body { background: transparent; }
 .agendaday { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 0 0 8px; padding: 0 0 0 12px; border-radius: 10px; border: 0;
   background: color-mix(in srgb, var(--acc) 12%, transparent); color: var(--ink); font-size: 13px; line-height: 18px; text-align: left; }
 .agendaday-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.agendaday-all { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
 .agendaday .rowchip { margin-right: 12px; }
 
 /* 19 dec (wens van Techpainter): Tijd, Dag en Deadline van een to-do op één regel; te smal = stap voor stap kleiner */
@@ -1804,3 +1803,9 @@ html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 .foldrow { background: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), var(--surface); }
 /* 22 dec (wens van Techpainter): ook een afspraak voor de hele dag heeft het verloop van de habits */
 .agendaday { background-image: linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)); }
+/* 22 dec (Techpainter): tijd, Cal en Hele dag van afspraken op één lijn met de tijden van de habits */
+.agendarow-time { width: 44px; text-align: right; }
+.agendaday { gap: 6px; }
+.agendaday .rowchip { margin: 0 12px 0 6px; }
+/* 22 dec (Techpainter): een to-do met een tijd in Gepland heeft hetzelfde verloop als de andere to-do's */
+[data-testid=geplande-taak] .dcard { background: linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), color-mix(in srgb, var(--surface) calc(var(--color-a, .85) * 100%), transparent) !important; }
