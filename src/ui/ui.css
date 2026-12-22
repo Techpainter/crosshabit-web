@@ -1842,3 +1842,8 @@ html .mcard { --habit-shadow: 0 2px 3px -1px rgb(60 45 25 / .40); }
 .hcard.notime > .hc-name { min-height: 44px; }
 .hcard > .hc-chev { height: 44px; }
 .hcard > .hc-agenda, .hcard .hc-agenda .planswitch.sw { height: 44px; }
+
+/* 22 dec (wens van Techpainter, ook op Android): het verloop op habits, kaarten en balken overal subtieler (minder verschil tussen licht en donker) */
+:root { --sheen-hi: rgb(255 255 255 / .14) !important; --sheen-lo: rgb(60 40 20 / .07) !important; --plain-lo: rgb(70 70 75 / .05) !important; }
+:root[data-theme="dark"] { --sheen-hi: rgb(255 255 255 / .05) !important; --sheen-lo: rgb(0 0 0 / .17) !important; --plain-lo: rgb(0 0 0 / .14) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --sheen-hi: rgb(255 255 255 / .05) !important; --sheen-lo: rgb(0 0 0 / .17) !important; --plain-lo: rgb(0 0 0 / .14) !important; } }
