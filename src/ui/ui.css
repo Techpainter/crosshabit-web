@@ -2087,3 +2087,18 @@ html:not(:has(.search-sticky)) .frame > .datebar::before, html.has-bg:not(:has(.
   background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .32) 0, rgb(0 0 0 / .26) 25%, rgb(0 0 0 / .14) 50%, rgb(0 0 0 / .05) 75%, transparent 100%) !important; }
 /* 22 dec (Techpainter, ook op Android): in licht de andere tabbladen in dezelfde kleur als "Vandaag" */
 :root[data-theme="light"] .tab[aria-selected="false"] .tab-label { color: var(--ink) !important; }
+/* 22 dec (wens van Techpainter, ook op Android)
+   - met een achtergrondfoto een lange, zachte gloed achter de avatar en "Leef als …": wit in licht, donker in donker, in het midden 80 % dekkend
+   - de gloed achter het gekozen tabblad kleiner (binnen het tabblad) en minder opvallend: wit in licht
+   - zonder zoekbalk stopt het glas direct onder het lijntje van de tabs */
+html.has-bg .persona-bar { position: relative; isolation: isolate; }
+html.has-bg .persona-bar::before { content: ''; position: absolute; left: -12px; width: 78%; top: -12%; height: 124%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .8) 0, rgb(255 255 255 / .55) 45%, rgb(255 255 255 / .18) 75%, transparent 100%); }
+:root[data-theme="dark"].has-bg .persona-bar::before {
+  background: radial-gradient(ellipse closest-side, rgb(22 25 29 / .8) 0, rgb(22 25 29 / .55) 45%, rgb(22 25 29 / .18) 75%, transparent 100%); }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before,
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before { width: min(124px, 250%); height: 38px;
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .6) 0, rgb(255 255 255 / .48) 25%, rgb(255 255 255 / .27) 50%, rgb(255 255 255 / .09) 75%, transparent 100%) !important; }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
+  background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .24) 25%, rgb(0 0 0 / .13) 50%, rgb(0 0 0 / .05) 75%, transparent 100%) !important; }
+html:not(:has(.search-sticky)) .frame > .datebar::before, html.has-bg:not(:has(.search-sticky)) .frame::before { -webkit-mask-image: none !important; mask-image: none !important; }
