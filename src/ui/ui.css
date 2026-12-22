@@ -2169,3 +2169,7 @@ html.has-bg .tab[aria-selected="true"]::after { width: min(152px, 120%); height:
   background: radial-gradient(ellipse 50% 98% at 50% 100%, rgb(255 255 255 / 0.550) 0.0%, rgb(255 255 255 / 0.542) 8.3%, rgb(255 255 255 / 0.520) 16.7%, rgb(255 255 255 / 0.483) 25.0%, rgb(255 255 255 / 0.435) 33.3%, rgb(255 255 255 / 0.376) 41.7%, rgb(255 255 255 / 0.309) 50.0%, rgb(255 255 255 / 0.239) 58.3%, rgb(255 255 255 / 0.170) 66.7%, rgb(255 255 255 / 0.105) 75.0%, rgb(255 255 255 / 0.051) 83.3%, rgb(255 255 255 / 0.014) 91.7%, rgb(255 255 255 / 0.000) 100.0%); }
 :root[data-theme="dark"].has-bg .tab[aria-selected="true"]::after {
   background: radial-gradient(ellipse 50% 98% at 50% 100%, rgb(0 0 0 / 0.300) 0.0%, rgb(0 0 0 / 0.296) 8.3%, rgb(0 0 0 / 0.284) 16.7%, rgb(0 0 0 / 0.264) 25.0%, rgb(0 0 0 / 0.237) 33.3%, rgb(0 0 0 / 0.205) 41.7%, rgb(0 0 0 / 0.169) 50.0%, rgb(0 0 0 / 0.131) 58.3%, rgb(0 0 0 / 0.093) 66.7%, rgb(0 0 0 / 0.057) 75.0%, rgb(0 0 0 / 0.028) 83.3%, rgb(0 0 0 / 0.008) 91.7%, rgb(0 0 0 / 0.000) 100.0%); }
+/* 22 dec (Techpainter, ook op Android): het spotje blijft binnen de breedte van het tabblad; de kaarten iets minder wazig */
+html.has-bg .tab[aria-selected="true"]::after { width: 92% !important; }
+html.has-bg :is(.cat-swipe .swipe-top, .pcard, .mcard, .card, .scard, .export-reminder, .folderhead, .daybox, .agendaday, .dcard,
+  .habitrow, .quote, .archive-row, .agendarow, .sgroup) { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
