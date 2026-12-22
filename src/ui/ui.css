@@ -2181,3 +2181,6 @@ html.has-bg .tab[aria-selected="true"]::after { height: 135% !important;
   background: radial-gradient(ellipse 50% 100% at 50% 100%, rgb(0 0 0 / 0.300) 0.0%, rgb(0 0 0 / 0.296) 8.3%, rgb(0 0 0 / 0.284) 16.7%, rgb(0 0 0 / 0.264) 25.0%, rgb(0 0 0 / 0.237) 33.3%, rgb(0 0 0 / 0.205) 41.7%, rgb(0 0 0 / 0.169) 50.0%, rgb(0 0 0 / 0.131) 58.3%, rgb(0 0 0 / 0.093) 66.7%, rgb(0 0 0 / 0.057) 75.0%, rgb(0 0 0 / 0.028) 83.3%, rgb(0 0 0 / 0.008) 91.7%, rgb(0 0 0 / 0.000) 100.0%) !important; }
 html.has-bg .persona-bar::before { left: -6px !important; width: 76% !important; }
 html.has-bg .persona-bar::before { left: 0 !important; width: 82% !important; }
+/* 22 dec (Techpainter, ook op Android): de quote in een vak met een vaste hoogte, de tekst verticaal in het midden */
+.quote { height: 118px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+.quote .quote-txt { overflow: hidden; }

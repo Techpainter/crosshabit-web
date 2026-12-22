@@ -198,10 +198,13 @@ function QuoteBox() {
     return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
   }, [on, mounted])
   useLayoutEffect(() => {
-    const el = card.current; if (!el) { lastH.current = 0; return }
-    const to = el.offsetHeight; const from = lastH.current; lastH.current = to
-    if (from > 0 && from !== to && !reducedMotion() && typeof el.animate === 'function')
-      el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 250, easing: 'cubic-bezier(.45, 0, .55, 1)' })
+    // 22 dec (wens van Techpainter, ook op Android): het vak heeft een vaste, niet te grote hoogte (de tabs eronder gaan niet meer op en
+    // neer); een lange quote krijgt een iets kleinere letter zodat hij in drie regels past, en anders vier regels in een nog kleinere letter
+    const el = card.current; lastH.current = el?.offsetHeight ?? 0; if (!el) return
+    const t = el.querySelector<HTMLElement>('.quote-text'); if (!t) return
+    const fits = (v: number, n: number) => { t.style.fontSize = v + 'px'; t.style.lineHeight = (v * 1.35) + 'px'; return t.scrollHeight <= v * 1.35 * n + 1 }
+    let v = 17; while (v > 12.5 && !fits(v, 3)) v -= 0.5
+    if (!fits(v, 3)) fits(12, 4)
   }, [idx, lang, mounted])
   if (all.length === 0) return null
   const q = all[Math.min(Math.max(idx, 0), all.length - 1)]
