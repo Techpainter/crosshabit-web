@@ -1209,5 +1209,14 @@
  "avatar_upload": "Foto uploaden",
  "avatar_upload_hint": "Vierkante foto · minimaal 512 × 512 px",
  "avatar_switch_hint": "Je kunt altijd wisselen tussen avatar en emoji.",
- "avatar_remove_photo": "Eigen foto verwijderen"
+ "avatar_remove_photo": "Eigen foto verwijderen",
+ "sg_sum_notif2": "Herinneringen en geluiden",
+ "sg_sum_day2": "Planning, lettertype en slepen",
+ "settings_group_calendar": "Agenda",
+ "sg_sum_calendar": "Afspraken en agendabestand",
+ "notif_prefs": "Voorkeuren voor meldingen",
+ "sound_preview": "Geluid proberen",
+ "sound_preview_desc": "Probeer je afstreepgeluid",
+ "bg_preview": "Voorbeeld",
+ "bg_preview_desc": "Zo ziet een hoekje van een habit in Dag eruit."
 }

@@ -21,7 +21,8 @@ import { AgendaStore } from '../ui/agendastore'
 import { today } from '../core/dates'
 import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct } from '../core/backgrounds'
 import { Photos, photoVersion } from '../core/photos'
-import { APP_BG, clearBgChoice } from '../ui/bglayer'
+import { APP_BG, clearBgChoice, useBgSource } from '../ui/bglayer'
+import { alpha, usePal } from '../ui/theme'
 import { BgEditor, emptyDraft, saveDraft } from './bg-editor'
 import { CLEAN_CHOICES, DEFAULT_CHOICE, cleanStats, runCleanup, type CleanChoice, type CleanKind } from '../core/cleanup'
 import { applyImport, ownCounts, planImport, type PersonsFile } from '../core/persons-share'
@@ -41,19 +42,21 @@ export function SettingsScreen() {
         {/* 19 dec (wens van Techpainter): geen categorieën meer; pauzeren gaat per map in Habits */}
       </Group>
       <Group title={tr('settings_group_appearance')} summary={tr(AppStore.db.settings.theme === 'light' ? 'light' : AppStore.db.settings.theme === 'dark' ? 'dark' : 'auto')} testId="groep-weergave"><AppearanceCard /></Group>
-      <Group title={tr('settings_group_day')} summary={tr('sg_sum_day')} testId="groep-dag">
-        {/* U4 (11 dec): Dag is één kaart; Dagplanning, Lettertype en Geluid staan erin zonder scheiding */}
+      <Group title={tr('settings_group_day')} summary={tr('sg_sum_day2')} testId="groep-dag">
+        {/* U4 (11 dec): Dag is één kaart; Dagplanning en Lettertype staan erin zonder scheiding. 22 dec: het geluid staat bij Meldingen */}
         <div class="scard scard-merged">
           <DayPlannerCard />
           <FontCard />
-          <SoundCard />
           {/* 14 dec (Dag 5): de uitleg over slepen staat in Dag maar één keer; daarna hier */}
           <SCard title={tr('day_help_title')} testId="dag-uitleg"><p class="scard-text" style={{ margin: 0 }}>{tr('tap_a_header_to_fold_or')}</p></SCard>
         </div>
       </Group>
-      <Group title={tr('settings_group_notifications')} summary={tr('sg_sum_notifications')} testId="groep-meldingen">
-        <PauseCard />
+      {/* 22 dec (ontwerp van Techpainter, gelijk aan Android): Meldingen (herinneringen en geluiden) en Agenda als twee aparte groepen */}
+      <Group title={tr('settings_group_notifications')} summary={tr('sg_sum_notif2')} testId="groep-meldingen">
+        <NotifPrefsCard />
         <CalendarCard />
+      </Group>
+      <Group title={tr('settings_group_calendar')} summary={tr('sg_sum_calendar')} testId="groep-agenda">
         <AgendaImportCard />
       </Group>
       {/* 14 dec (6.1): Transparantie & achtergrond staat onder Meldingen, zonder voorbeeld */}
@@ -81,6 +84,7 @@ const GROUP_ICONS: Record<string, string[]> = {
   'groep-taal': ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3.5 12h17', 'M12 3c2.6 2.8 2.6 15.2 0 18', 'M12 3c-2.6 2.8-2.6 15.2 0 18'],
   'groep-weergave': ['M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z'],
   'groep-dag': ['M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5V8a2.5 2.5 0 0 1 2.5-2.5z', 'M4 10.2h16', 'M8.5 3.5v4M15.5 3.5v4'],
+  'groep-agenda': ['M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5V8a2.5 2.5 0 0 1 2.5-2.5z', 'M4 10.2h16', 'M8.5 3.5v3.5', 'M15.5 3.5v3.5'],
   'groep-meldingen': ['M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.6 2H4.6z', 'M10 20.5a2 2 0 0 0 4 0'],
   'groep-achtergrond': ['M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5z', 'M9 8.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z', 'M4.5 17l4.6-4.4 3 3 2.6-2.6 4.6 4.4'],
   'groep-gegevens': ['M12 3.6c3.9 0 7 1.2 7 2.6s-3.1 2.6-7 2.6-7-1.2-7-2.6 3.1-2.6 7-2.6z', 'M5 6.2v11.6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6.2', 'M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6'],
@@ -140,7 +144,15 @@ function TransparencyCard() {
   const s = AppStore.db.settings
   const set = (k: 'bgCards' | 'bgImage', v: number) => { AppStore.dbRaw.settings[k] = v; Ui.commit() }
   return (
-    <SCard text={tr('bg_card_sub')} testId="transparantie" compact>
+    <SCard testId="transparantie" compact>
+      {/* 22 dec (wens van Techpainter): klein vierkant voorbeeld: een hoekje van een habit in Dag over de achtergrond, met de schuifjes van hieronder */}
+      <div class="row" style={{ alignItems: 'center', gap: 14, marginBottom: 12 }}>
+        <div class="grow" style={{ minWidth: 0 }}>
+          <p class="scard-text" style={{ margin: 0 }}>{tr('bg_card_sub')}</p>
+          <p class="scard-text" style={{ margin: '6px 0 0', fontSize: 12.5 }}>{tr('bg_preview_desc')}</p>
+        </div>
+        <BgPreview />
+      </div>
       <PctSlider id="bg-cards" label={tr('bg_cards_label')} desc={tr('bg_cards_desc')} value={s.bgCards} max={BG_CARDS_MAX} onValue={v => set('bgCards', v)} />
       <PctSlider id="bg-image" label={tr('bg_image_label')} desc={tr('bg_image_desc')} value={s.bgImage} max={100} onValue={v => set('bgImage', v)} />
       {/* 21 dec (versie 27): gekleurde habits, personen en mapchips volgen "Kaarten en balkjes"; geen aparte schuif meer */}
@@ -160,6 +172,22 @@ function AppBgRow() {
   void photoVersion.value
   return <BgEditor owner={APP_BG} draft={emptyDraft(APP_BG, null)} onChange={d => void saveDraft(APP_BG, d, null)} labels={[tr('bg_app_label')]}
     title={tr('bg_app_title')} hint={tr('bg_hint_app')} testId="app-achtergrond" allLink={false} />
+}
+
+/** 22 dec: het voorbeeldvierkantje (92 x 92): de achtergrond zoals nu (of een ruitjespatroon zonder foto) en daarop het hoekje van een habit. */
+function BgPreview() {
+  const s = AppStore.db.settings; const p = usePal(); const pick = useBgSource()
+  const a = Math.max(0, Math.min(1, 1 - s.bgCards / 100))
+  const h = AppStore.db.habits.find(x => x.active && x.icon) ?? AppStore.db.habits[0]
+  return (
+    <div class="bgprev" role="img" aria-label={tr('bg_preview')} data-testid="transparantie-voorbeeld">
+      {pick != null ? <img src={pick.src} alt="" style={{ objectPosition: pick.pos, opacity: s.bgImage / 100 }} /> : <div class="bgprev-check" />}
+      <div class="bgprev-card" style={{ background: `linear-gradient(180deg, var(--sheen-hi), var(--plain-lo)), ${alpha(p.surface, a)}` }}>
+        {h?.icon && <span class="bgprev-ic">{h.icon}</span>}
+        <span class="bgprev-name">{h != null ? h.name(AppStore.db.lang) : tr('bg_preview')}</span>
+      </div>
+    </div>
+  )
 }
 
 /** Schuifje in stappen van 5 % met het percentage ernaast. */
@@ -265,29 +293,33 @@ function AgendaImportCard() {
 }
 
 /** Geluid bij doorstrepen (briefing 8: onder Dag) met een testknop. */
-function SoundCard() {
-  const s = AppStore.db.settings
-  return (
-    <section class="scard" style={{ padding: '6px 16px 12px' }}>
-      <SwitchLine title={tr('sound_when_ticking_off')} desc={tr('a_short_soft_strike_through_sound')} checked={s.sound} onChange={on => { s.sound = on; Ui.commit() }} />
-      <Btn text={tr('test_sound')} testId="test-geluid" enabled={s.sound} onClick={() => Feedback.pencil(true)} />
-    </section>
-  )
-}
-
-/** Meldingen: op het web bestaan geen meldingen; de pauze staat hier alleen als die aan staat (bijv. na een import van de telefoon). */
-function PauseCard() {
+/** 22 dec (ontwerp van Techpainter, gelijk aan Android): voorkeuren voor meldingen: Pauze (alleen als die aan staat), Geluid bij afstrepen en een vlak Geluid proberen. */
+function NotifPrefsCard() {
   const db = AppStore.db; const s = db.settings
-  if (!s.paused) return null
   return (
-    <section class="scard" style={{ padding: '6px 16px' }}>
-      <SwitchLine title={tr('pause')} desc={tr('a_moment_of_rest_no_notifications')} checked={s.paused} onChange={on => {
-        Planner.setPaused(db, AppStore.rt, on, Date.now()); Ui.commit()
-        Ui.fb = on ? tr('pause_is_on') : tr('reminders_follow_your_plan_again')
-      }} />
+    <section class="scard" data-testid="meldingen-voorkeuren">
+      <h3 class="scard-title">{tr('notif_prefs')}</h3>
+      {s.paused && <>
+        <SwitchLine title={tr('pause')} desc={tr('a_moment_of_rest_no_notifications')} checked={s.paused} onChange={on => {
+          Planner.setPaused(db, AppStore.rt, on, Date.now()); Ui.commit()
+          Ui.fb = on ? tr('pause_is_on') : tr('reminders_follow_your_plan_again')
+        }} />
+        <div class="srule" />
+      </>}
+      <SwitchLine title={tr('sound_when_ticking_off')} desc={tr('a_short_soft_strike_through_sound')} checked={s.sound} onChange={on => { s.sound = on; Ui.commit() }} />
+      <div class="spanel" data-testid="geluid-proberen">
+        <div class="spanel-head"><SvgPaths paths={ICON_SPEAKER} size={18} color="var(--muted)" stroke={1.8} /><span>{tr('sound_preview')}</span></div>
+        <div class="row" style={{ alignItems: 'center', gap: 10, marginTop: 6 }}>
+          <p class="scard-text grow" style={{ margin: 0 }}>{tr('sound_preview_desc')}</p>
+          <Btn text={tr('test_sound')} testId="test-geluid" enabled={s.sound && !s.paused} onClick={() => Feedback.pencil(true)} />
+        </div>
+      </div>
     </section>
   )
 }
+const ICON_SPEAKER = ['M4 9.5h3l4-3.5v12l-4-3.5H4z', 'M14.5 9.5a3.5 3.5 0 0 1 0 5', 'M17 7a7 7 0 0 1 0 10']
+
+
 
 /**
  * Exporteren (downloaden, of delen als de browser dat kan) en importeren (bestand kiezen; Android- en webexports).

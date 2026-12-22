@@ -1209,5 +1209,14 @@
  "avatar_upload": "Foto hochladen",
  "avatar_upload_hint": "Quadratisches Bild · mindestens 512 × 512 px",
  "avatar_switch_hint": "Du kannst jederzeit zwischen Avatar und Emoji wechseln.",
- "avatar_remove_photo": "Eigenes Foto entfernen"
+ "avatar_remove_photo": "Eigenes Foto entfernen",
+ "sg_sum_notif2": "Erinnerungen und Töne",
+ "sg_sum_day2": "Planung, Schrift und Ziehen",
+ "settings_group_calendar": "Kalender",
+ "sg_sum_calendar": "Termine und Kalenderdatei",
+ "notif_prefs": "Einstellungen für Benachrichtigungen",
+ "sound_preview": "Ton anhören",
+ "sound_preview_desc": "Probier deinen Abhak-Ton aus",
+ "bg_preview": "Vorschau",
+ "bg_preview_desc": "So sieht eine Ecke eines Habits in Tag aus."
 }

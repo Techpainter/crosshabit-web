@@ -1209,5 +1209,14 @@
  "avatar_upload": "Upload a photo",
  "avatar_upload_hint": "Square image · at least 512 × 512 px",
  "avatar_switch_hint": "You can switch between avatar and emoji anytime.",
- "avatar_remove_photo": "Remove own photo"
+ "avatar_remove_photo": "Remove own photo",
+ "sg_sum_notif2": "Reminders and sounds",
+ "sg_sum_day2": "Planning, font and dragging",
+ "settings_group_calendar": "Calendar",
+ "sg_sum_calendar": "Appointments and calendar file",
+ "notif_prefs": "Notification preferences",
+ "sound_preview": "Sound preview",
+ "sound_preview_desc": "Try your completion sound",
+ "bg_preview": "Preview",
+ "bg_preview_desc": "This is how a corner of a habit in Day looks."
 }
