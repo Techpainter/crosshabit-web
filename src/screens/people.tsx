@@ -397,10 +397,11 @@ function OwnBgRow({ person }: { person: Person }) {
 function PersonHabitRow({ h, handle, onDelete }: { h: Habit; handle: DragHandle; onEdit?: () => void; onDelete: () => void }) {
   const db = AppStore.db; const name = h.name(db.lang)
   const copy = HabitLinks.libraryHabitOf(db, h.id)
-  // 19 dec (versie 25): geen dagknoppen en geen bewerken in Inspiratie (bewerken alleen in Habits); de dagen blijven bewaard voor Leef als
+  // 19 dec (versie 25): geen dagknoppen in Inspiratie; de dagen blijven bewaard voor Leef als. 22 dec: bewerken kan weer
   return (
     <div data-person-habit={h.id}>
-    <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={null} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
+    // 22 dec (wens van Techpainter): habits bij personen zijn weer te bewerken (naar rechts vegen)
+    <HabitRow h={h} handle={handle} bg="var(--insp-card)" showPlan={false} onEdit={() => editHabit(h.id)} onDelete={onDelete} deleteLabel={tr('delete_0', name)} style={{ marginBottom: 6 }}
       class={justAddedToPerson.value === h.id ? 'row-new' : undefined}
       subline={null} titleTime={h.times.join(', ')}
       trailing={
