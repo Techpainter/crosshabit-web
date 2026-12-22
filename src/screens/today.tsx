@@ -784,7 +784,7 @@ function AgendaRow({ item }: { item: AgItem }) {
   const info = () => void Ui.toast(item.notes != null && item.notes !== '' ? `${range} · ${item.notes}`
     : item.end !== '' ? tr('agenda_tap_0_1', item.start, item.end) : tr('agenda_tap_at_0', item.start))
   return (
-    <button type="button" class="agendarow" data-testid="agenda-afspraak" aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
+    <button type="button" class="agendarow" data-testid="agenda-afspraak" style={s.dayView !== 'large' ? { paddingTop: 10, paddingBottom: 10 } : undefined} aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
       <span class="agendarow-text">
         <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>

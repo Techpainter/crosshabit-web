@@ -253,7 +253,8 @@ export function NoTapAnimation({ children }: { children?: ComponentChildren }) {
 /** Maten van de dagplanning (DayTokens uit ScreenToday.kt): "compact" of "large". */
 export interface DayTokens { nameSp: number; taskSp: number; iconFactor: number; vpad: number; touch: number; check: number; tick: number; timeSp: number; headSp: number; labelSp: number }
 export const DayTokens = {
-  COMPACT: { nameSp: 20, taskSp: 18, iconFactor: 0.78, vpad: 1, touch: 44, check: 24, tick: 17, timeSp: 13, headSp: 18, labelSp: 14 } as DayTokens,
+  COMPACT: { nameSp: 18, taskSp: 16,      // 22 dec (Techpainter): iets kleiner, zodat de nu-lijn nooit over de tekst valt
+     iconFactor: 0.78, vpad: 1, touch: 44, check: 24, tick: 17, timeSp: 13, headSp: 18, labelSp: 14 } as DayTokens,
   LARGE: { nameSp: 26, taskSp: 23, iconFactor: 0.78, vpad: 4, touch: 48, check: 29, tick: 21, timeSp: 14, headSp: 20, labelSp: 16 } as DayTokens,
   of(view: string): DayTokens { return view === 'large' ? DayTokens.LARGE : DayTokens.COMPACT },
 }

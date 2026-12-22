@@ -159,6 +159,8 @@ export function CheckCard(pr: CheckCardProps) {
     ...(style === 'plain' && tint ? { background: tint } : {}), ...pr.cardStyle }
   // 14 dec (5): afgevinkt blijft leesbaar: dezelfde tekstkleur, met een doorhaling
   const nameCss: JSX.CSSProperties = { fontFamily: family, fontSize, lineHeight: `${lineSp}px`, color: 'var(--ink)', fontWeight: bold ? 700 : 400 }
+  // 22 dec (Techpainter): in Compact in het kader met tijden boven en onder de naam ruimte voor de nu-lijn (die ligt op de grens tussen twee regels)
+  if (style === 'plain' && s.dayView !== 'large') { nameCss.paddingTop = 10; nameCss.paddingBottom = 10 }
   const nameInner = (
     <>
       <span ref={textRef}>{name}</span>
