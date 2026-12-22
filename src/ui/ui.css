@@ -2107,3 +2107,22 @@ html.has-bg .persona-bar::before { top: 0; height: 100%;
   background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .55) 0, rgb(255 255 255 / .38) 40%, rgb(255 255 255 / .12) 72%, transparent 100%); }
 :root[data-theme="dark"].has-bg .persona-bar::before {
   background: radial-gradient(ellipse closest-side, rgb(22 25 29 / .55) 0, rgb(22 25 29 / .38) 40%, rgb(22 25 29 / .12) 72%, transparent 100%); }
+/* 22 dec (wens van Techpainter, ook op Android): met een zoekbalk loopt het glas iets voorbij de zoekbalk door, met een brede zachte rand;
+   de gloed achter "Leef als" groter */
+html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px) + 10px + var(--srow-h, 56px) + 36px)) !important; --soft: 30px; }
+html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 36px) !important; --soft: 30px; }
+html.has-bg .persona-bar::before { left: -16px; width: 96%;
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .72) 0, rgb(255 255 255 / .61) 55%, rgb(255 255 255 / .29) 80%, transparent 100%); }
+:root[data-theme="dark"].has-bg .persona-bar::before {
+  background: radial-gradient(ellipse closest-side, rgb(22 25 29 / .72) 0, rgb(22 25 29 / .61) 55%, rgb(22 25 29 / .29) 80%, transparent 100%); }
+/* 22 dec (Techpainter, ook op Android): de rand onder de zoekbalk stopt eerder; alle gloeden subtieler, de gloed achter "Leef als" met een langere rand */
+html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px) + 10px + var(--srow-h, 56px) + 20px)) !important; --soft: 18px; }
+html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 20px) !important; --soft: 18px; }
+html.has-bg .persona-bar::before {
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .5) 0, rgb(255 255 255 / .41) 30%, rgb(255 255 255 / .19) 65%, transparent 100%); }
+:root[data-theme="dark"].has-bg .persona-bar::before {
+  background: radial-gradient(ellipse closest-side, rgb(22 25 29 / .5) 0, rgb(22 25 29 / .41) 30%, rgb(22 25 29 / .19) 65%, transparent 100%); }
+:root[data-theme="light"].has-bg .tab[aria-selected="true"] .tab-label::before {
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .42) 0, rgb(255 255 255 / .34) 25%, rgb(255 255 255 / .19) 50%, rgb(255 255 255 / .06) 75%, transparent 100%) !important; }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
+  background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .22) 0, rgb(0 0 0 / .18) 25%, rgb(0 0 0 / .1) 50%, rgb(0 0 0 / .04) 75%, transparent 100%) !important; }

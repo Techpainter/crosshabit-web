@@ -22,6 +22,7 @@ import type { DragHandle } from '../ui'
 import { PlanToggle, deleteWithUndo, openEditHabit } from './habits-edit'
 import { Expand, FoldAllButton } from './month-card'
 import { HabitSearchBar } from './habit-search'
+import { searchInFlow } from '../ui/dom'
 
 export { PlanToggle, LibraryCard, deleteWithUndo, openEditHabit, EditHabitLayer } from './habits-edit'
 
@@ -47,6 +48,8 @@ export function InspoScreen() {
   const filtering = status !== '' || filter.folders.length > 0
   const showFolder = (id: string) => folderPass(filter, id) && (!filtering || inFolder(id).length > 0)
   const [query, setQuery] = useState('')
+  const searching = query.trim() !== ''
+  useEffect(() => { if (searching) searchInFlow() }, [searching])      // 22 dec: treffers nooit over de lijst
   const [renaming, setRenaming] = useState<string | null>(null)
   const [addingFolder, setAddingFolder] = useState(false)
   const [dragging, setDragging] = useState<string | null>(null)

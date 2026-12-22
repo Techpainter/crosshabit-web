@@ -264,3 +264,16 @@ export function jumpTo(selector: string): void {
     window.addEventListener('scrollend', once); setTimeout(once, 260)      // 22 dec (Techpainter): het opveren iets eerder
   }, 80)
 }
+
+/**
+ * 22 dec (wens van Techpainter, ook op Android): tijdens het zoeken liggen de treffers nooit over de lijst heen. Staat de zoekrij vast
+ * (je was naar beneden gescrold), dan scrolt de pagina terug tot de zoekrij weer op zijn eigen plek staat; de treffers duwen de lijst omlaag.
+ */
+export function searchInFlow(): void {
+  const el = document.querySelector<HTMLElement>('.search-sticky'); const next = el?.nextElementSibling as HTMLElement | null
+  if (el == null || next == null) return
+  const mb = parseFloat(getComputedStyle(el).marginBottom) || 0
+  const natural = next.getBoundingClientRect().top - mb - el.offsetHeight      // waar de rij zonder vastzetten zou staan
+  const now = el.getBoundingClientRect().top
+  if (natural < now - 1) window.scrollBy({ top: natural - now, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}

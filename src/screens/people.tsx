@@ -34,11 +34,14 @@ import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
 import { BgEditor, dropDraft, emptyDraft, saveDraft, type BgDraft } from './bg-editor'
 import { MOMENTS, PHONE_RATIO, bgSetOf, removeBgSet, renderedCrop } from '../core/personbg'
+import { searchInFlow } from '../ui/dom'
 
 export function PeopleScreen() {
   const db = AppStore.db; void Ui.version.value
   const [editing, setEditing] = useState<string | null>(null)              // inline: alleen naam en rol
   const [query, setQuery] = useState('')
+  const searching = query.trim() !== ''
+  useEffect(() => { if (searching) searchInFlow() }, [searching])      // 22 dec: treffers nooit over de lijst
   // fixes v3 (8): zoeken toont treffers, maar laat dichte personen dicht en open personen open
   const onQuery = (v: string) => { setQuery(v) }
   const [searchFocused, setSearchFocused] = useState(false)
