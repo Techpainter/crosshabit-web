@@ -2102,3 +2102,8 @@ html.has-bg .persona-bar::before { content: ''; position: absolute; left: -12px;
 :root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label::before {
   background: radial-gradient(ellipse closest-side, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .24) 25%, rgb(0 0 0 / .13) 50%, rgb(0 0 0 / .05) 75%, transparent 100%) !important; }
 html:not(:has(.search-sticky)) .frame > .datebar::before, html.has-bg:not(:has(.search-sticky)) .frame::before { -webkit-mask-image: none !important; mask-image: none !important; }
+/* 22 dec (Techpainter, ook op Android): de gloed achter "Leef als" doorzichtiger */
+html.has-bg .persona-bar::before { top: 0; height: 100%;
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .55) 0, rgb(255 255 255 / .38) 40%, rgb(255 255 255 / .12) 72%, transparent 100%); }
+:root[data-theme="dark"].has-bg .persona-bar::before {
+  background: radial-gradient(ellipse closest-side, rgb(22 25 29 / .55) 0, rgb(22 25 29 / .38) 40%, rgb(22 25 29 / .12) 72%, transparent 100%); }
