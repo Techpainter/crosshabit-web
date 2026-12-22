@@ -10,7 +10,7 @@
  "0_is_in_your_habits_library": "{0} is in your Habits library",
  "0_of_1_done": "{0} of {1} done",
  "0_of_1_done_today": "{0} of {1} done today",
- "a_habit_gets_a_reminder_when": "A habit gets a reminder when it is planned (green +) and has a time, on its weekdays. You set that in Habits.",
+ "a_habit_gets_a_reminder_when": "A habit gets a reminder when it is planned (switch on in Habits) and has a time, on its weekdays.",
  "a_habit_with_that_name_already": "A habit with that name already exists.",
  "a_moment_of_rest_no_notifications": "No notifications or sounds. Missed reminders are not sent later.",
  "a_short_soft_strike_through_sound": "Plays on Done. Follows your volume and silent mode.",

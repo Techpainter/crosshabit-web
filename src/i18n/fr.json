@@ -10,7 +10,7 @@
  "0_is_in_your_habits_library": "{0} est dans ta bibliothèque d'habitudes",
  "0_of_1_done": "{0} sur {1} faites",
  "0_of_1_done_today": "{0} sur {1} faites aujourd'hui",
- "a_habit_gets_a_reminder_when": "Une habitude reçoit un rappel si elle est prévue (+ vert) et a une heure, les jours choisis. Ça se règle dans Habitudes.",
+ "a_habit_gets_a_reminder_when": "Une habitude reçoit un rappel si elle est prévue (interrupteur activé dans Habitudes) et a une heure, les jours choisis.",
  "a_habit_with_that_name_already": "Une habitude porte déjà ce nom.",
  "a_moment_of_rest_no_notifications": "Pas de notifications ni de sons. Les rappels manqués ne sont pas envoyés plus tard.",
  "a_short_soft_strike_through_sound": "Joue à Fait. Suit ton volume et le mode silencieux.",

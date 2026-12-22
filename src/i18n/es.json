@@ -10,7 +10,7 @@
  "0_is_in_your_habits_library": "{0} está en tu biblioteca de hábitos",
  "0_of_1_done": "{0} de {1} hechos",
  "0_of_1_done_today": "{0} de {1} hechos hoy",
- "a_habit_gets_a_reminder_when": "Un hábito recibe un recordatorio cuando está planificado (+ verde) y tiene una hora, en sus días de la semana. Eso se ajusta en Hábitos.",
+ "a_habit_gets_a_reminder_when": "Un hábito recibe un recordatorio cuando está planificado (interruptor activado en Hábitos) y tiene una hora, en sus días de la semana.",
  "a_habit_with_that_name_already": "Ya existe un hábito con ese nombre.",
  "a_moment_of_rest_no_notifications": "Sin notificaciones ni sonidos. Los recordatorios perdidos no se envían después.",
  "a_short_soft_strike_through_sound": "Suena al marcar Hecho. Sigue tu volumen y el modo silencio.",
