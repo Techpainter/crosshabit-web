@@ -15,7 +15,7 @@ export interface Pal {
 /** 5.5: Hindeloopen blauw, de centrale accentkleur. */
 export const HINDELOOPEN = '#7895AC'
 export const LightPal: Pal = {
-  bg: '#F3EDE2', surface: '#FFFCF5', ink: '#2B2620', muted: '#4A443C', line: '#E2D8C6',
+  bg: '#EFE8DC', surface: '#FFFCF5', ink: '#2B2620', muted: '#4A443C', line: '#E2D8C6',
   acc: HINDELOOPEN, on: '#FFFFFF', add: '#2F7D47', onAdd: '#FFFFFF', remove: '#B03F37', onRemove: '#FFFFFF',
   accPressed: '#55738A', disabledBg: '#E2D8C6', disabledFg: '#5E5446', chipBg: 'rgba(120, 149, 172, 0.15)', chipText: '#4F6B80', dateBg: '#E8E0D2',
   confetti: [HINDELOOPEN, '#F2B134', '#E4572E', '#7BC47F', '#6C8CFF'], dark: false,

@@ -1219,5 +1219,6 @@
  "sound_preview_desc": "Probeer je afstreepgeluid",
  "bg_preview": "Voorbeeld",
  "bg_preview_desc": "Zo ziet een hoekje van een habit in Dag eruit.",
- "in_list": "in lijst"
+ "in_list": "Toegevoegd",
+ "already_present": "Toegevoegd"
 }

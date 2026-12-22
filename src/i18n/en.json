@@ -1219,5 +1219,6 @@
  "sound_preview_desc": "Try your completion sound",
  "bg_preview": "Preview",
  "bg_preview_desc": "This is how a corner of a habit in Day looks.",
- "in_list": "in list"
+ "in_list": "Added",
+ "already_present": "Added"
 }

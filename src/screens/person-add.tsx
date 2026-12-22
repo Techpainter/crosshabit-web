@@ -178,7 +178,7 @@ export function PersonAddBar({ person }: { person: Person }) {
                       {lib?.inLibrary && <span style={{ display: 'block', paddingTop: 2 }}><FolderChip folderId={lib.folderId} /></span>}
                     </span>
                     {at
-                      ? <span class="suggest-at" key={pulse?.id === h.id ? pulse.n : 0}><span class="suggest-at-name">{tr('already_at_0', pname)}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
+                      ? <span class="suggest-at" key={pulse?.id === h.id ? pulse.n : 0}><span class="suggest-at-name" style={{ fontSize: 11.5 }}>{tr('already_present')}</span><span aria-hidden="true" class="suggest-check">✓</span></span>
                       : <button type="button" class="suggest-plus" aria-label={tr('add_0_to_1', h.name, pname)} onPointerDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); addLibrary(h.id) }}>+</button>}
                   </div>
                 )

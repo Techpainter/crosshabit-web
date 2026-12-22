@@ -28,11 +28,14 @@ export function LibraryToggle({ inLibrary, addLabel, presentLabel, onAdd, onPres
       data-testid={inLibrary ? 'boek-vinkje' : 'boek-plus'} class={'libtoggle' + (inLibrary ? ' ok' : '') + (writing ? ' writing' : '')}
       onClick={live ? e => { e.stopPropagation(); tap() } : undefined} onPointerDown={e => e.stopPropagation()}
       onKeyDown={live ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap() } } : undefined}>
-      <svg class="libicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true">
+      <svg class="libicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true" style={{ overflow: 'visible' }}>
         <path d="M3.4 4.8v13.4M6.8 4.8v13.4M3.4 4.8h3.4" /><path d="M8.6 6.2v12M11.6 6.2v12M8.6 6.2h3" /><path d="M13 7.4l3.1-.9 2.3 8" /><path d="M1.8 19.4h14.6" />
+        {/* 22 dec (wens van Techpainter, ook op Android): het plusje en vinkje iets groter */}
+        <g transform="translate(17.6 17.6) scale(1.25) translate(-17.6 -17.6)">
         <circle class="gap" cx="17.6" cy="17.6" r="6.3" /><circle class="badge" cx="17.6" cy="17.6" r="5.4" />
         {!inLibrary && <path class="mark" d="M14.9 17.6h5.4M17.6 14.9v5.4" />}
         {inLibrary && <path class="mark ck" pathLength={1} d="M15 17.8l1.9 1.9 3.5-3.7" />}
+        </g>
       </svg>
     </div>
   )

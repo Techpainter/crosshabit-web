@@ -1219,5 +1219,6 @@
  "sound_preview_desc": "Essaie ton son de validation",
  "bg_preview": "Aperçu",
  "bg_preview_desc": "Voici un coin d'une habitude dans Jour.",
- "in_list": "dans la liste"
+ "in_list": "Ajouté",
+ "already_present": "Ajouté"
 }

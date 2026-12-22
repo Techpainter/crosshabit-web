@@ -1219,5 +1219,6 @@
  "sound_preview_desc": "Prueba tu sonido al completar",
  "bg_preview": "Vista previa",
  "bg_preview_desc": "Así se ve una esquina de un hábito en Día.",
- "in_list": "en la lista"
+ "in_list": "Añadido",
+ "already_present": "Añadido"
 }
