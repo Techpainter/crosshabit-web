@@ -2269,3 +2269,5 @@ html:root .tabs { padding-left: 0 !important; padding-right: 0 !important; }
 /* 22 dec (Techpainter, ook op Android): het gekozen tabblad halfvet, de andere medium */
 html:root .tabs .tab.tab[aria-selected="true"] .tab-label.tab-label { font-weight: 600 !important; }
 html:root .tabs .tab.tab:not([aria-selected="true"]) .tab-label.tab-label { font-weight: 500 !important; }
+/* 22 dec (Techpainter, ook op Android): de gloed achter de avatar en "Leef als …" iets groter, nog steeds subtiel en overal zacht uitlopend */
+html.has-bg .persona-bar::before { left: -8px !important; width: min(264px, 78%) !important; top: -8px !important; height: calc(100% + 16px) !important; }
