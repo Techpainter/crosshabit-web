@@ -60,6 +60,25 @@ export function App() {
   useEffect(() => { if (reset > 0) { setTab(0); scrollToTop() } }, [reset])
   // laag open: de pagina eronder blijft staan; een melding onderin mag hem niet bedekken
   useEffect(() => { if (!overlay) return; lockScroll(true); Ui.toastDismiss(); return () => lockScroll(false) }, [overlay != null])
+  // 22 dec (wens van Techpainter): zodra je scrolt een wazig laagje achter de vaste tabbladen en het zoekveld; de hoogte van de tabbalk voor het zoekveld
+  useEffect(() => {
+    const onScroll = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 40)
+    const tabs = document.querySelector('.tabs') as HTMLElement | null
+    // ook de onderkant van de tabbalk in de pagina (zonder scrollen), voor de zachte overgang bovenaan achter datum en tabs
+    const frame = tabs?.closest('.frame') as HTMLElement | null
+    const measure = () => {
+      if (tabs == null) return
+      const st = document.documentElement.style; st.setProperty('--tabs-h', tabs.offsetHeight + 'px')
+      const head = frame?.querySelector(':scope > .datebar') as HTMLElement | null; if (head != null) st.setProperty('--head-h', head.offsetHeight + 'px')
+      const prev = tabs.previousElementSibling as HTMLElement | null
+      if (frame != null && prev != null) st.setProperty('--tabs-bottom', Math.round(prev.getBoundingClientRect().bottom - frame.getBoundingClientRect().top + (parseFloat(getComputedStyle(tabs).marginTop) || 0) + tabs.offsetHeight) + 'px')
+    }
+    const ro = tabs != null && 'ResizeObserver' in window ? new ResizeObserver(measure) : null
+    const head = frame?.querySelector(':scope > .datebar') as HTMLElement | null
+    if (tabs != null) { ro?.observe(tabs); if (frame != null) ro?.observe(frame); if (head != null) ro?.observe(head); measure() }
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
+  }, [])
   // 13 dec (7.1): zoekbalken zijn nooit meer vastgepind (bleven in Firefox op macOS bovenaan hangen)
   // briefing 7: de regel "… gepauzeerd" opent Instellingen op de kaart Categorieën
   const go = Ui.goto

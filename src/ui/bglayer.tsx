@@ -161,6 +161,24 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
   // 22 dec: met een sterke foto (80 % of meer) worden de tabbladen lichtgrijs
   useEffect(() => { document.documentElement.classList.toggle('bg-strong', any && pct >= 80) }, [any, pct])
+  // 22 dec: is de achtergrond bovenin (waar "Leef als …" staat) donker, dan wordt die tekst wit, ook in licht
+  useEffect(() => {
+    if (!any || src == null) { document.documentElement.classList.remove('bg-dark'); return }
+    const img = new Image(); img.crossOrigin = 'anonymous'; let done = false
+    img.onload = () => {
+      if (done) return
+      try {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 36; const g = c.getContext('2d'); if (!g) return
+        g.drawImage(img, 0, 0, 24, 36); const d = g.getImageData(0, 0, 24, 12).data; let sum = 0
+        for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255
+        const lum = sum / (d.length / 4); const dark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') == null && matchMedia('(prefers-color-scheme: dark)').matches)
+        const page = dark ? 0.12 : 0.9; const shown = page + (lum - page) * (pct / 100)
+        document.documentElement.classList.toggle('bg-dark', shown < 0.5)
+      } catch { /* geen toegang tot de pixels */ }
+    }
+    img.src = src
+    return () => { done = true }
+  }, [any, src, pct])
   if (!any) return null
   return (
     <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' bgswitch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">

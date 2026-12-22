@@ -788,7 +788,7 @@ function AgendaRow({ item, slot }: { item: AgItem; slot: boolean }) {
     <button type="button" class="agendarow" data-testid="agenda-afspraak" style={s.dayView !== 'large' ? { paddingTop: 10, paddingBottom: 10 } : undefined} aria-label={tr('agenda_item_0', `${item.title}, ${range}${item.loc ? ', ' + item.loc : ''}`)} onClick={info}>
       <AgendaIcon slot={slot} />
       <span class="agendarow-text">
-        <span class="agendarow-name" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
+        <span class="agendarow-name" style={{ fontSize: d.nameSp * DayFonts.scale(s.dayFont), fontFamily: dayFontFamily(s.dayFont) }}>{item.title}</span>
       </span>
       {/* 22 dec (Techpainter): de tijd rechts in een vak van 44 breed, op één lijn met de tijden van de habits */}
       <span class="agendarow-time">{item.start}</span>
@@ -809,7 +809,7 @@ function AgendaAllDay({ item, slot }: { item: AgItem; slot: boolean }) {
       onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
       <AgendaIcon slot={slot} />
       {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
-      <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(DayTokens.of(AppStore.db.settings.dayView).taskSp * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10, lineHeight: 1.25 }}>{item.title}</span>
+      <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(DayTokens.of(AppStore.db.settings.dayView).nameSp * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10, lineHeight: 1.25 }}>{item.title}</span>
       {/* 22 dec (Techpainter): geen tekst "Hele dag" (de schermlezer zegt het wel) en geen chip Cal: het icoon zegt al dat het uit je agenda komt */}
     </button>
   )

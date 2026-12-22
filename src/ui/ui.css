@@ -1918,3 +1918,76 @@ html.has-bg :is(.layer, .dialog, .sheet-scrim > *) { -webkit-backdrop-filter: no
 
 /* 22 dec (wens van Techpainter): in licht de grijze vlakken in Meldingen iets lichter */
 .spanel { background: rgb(40 30 15 / .04); }
+
+/* 22 dec (wens van Techpainter, ook op Android): de voortgangsbalk in het salie groen van de tabnamen */
+.pbar .pbar-fill:not([style*="gradient"]) { background: linear-gradient(180deg, color-mix(in srgb, var(--sage) 70%, #FFFFFF), var(--sage) 55%, color-mix(in srgb, var(--sage) 85%, #000000)) !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android): de vier vakjes over de hele breedte van de persoonskaart, met ruimte aan de randen */
+.daybg { padding: 0 16px 10px; }
+.daybg-grid { max-width: none; gap: 12px; }
+
+/* 22 dec (wens van Techpainter, ook op Android): tabbladen vast bovenaan (onder het cameragat), het zoekveld er net onder;
+   zodra je scrolt een zacht wazig laagje erachter, zodat de tekst eronder niet mengt */
+.tabs { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 4px); z-index: 31; }
+.search-sticky { position: sticky !important; top: calc(env(safe-area-inset-top, 0px) + 4px + var(--tabs-h, 58px) + 4px); z-index: 30; }
+.tabs::before, .search-sticky::before { content: ''; position: absolute; left: -14px; right: -14px; top: -8px; bottom: -12px; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity 160ms linear; background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent); }
+.tabs::before { top: calc(-1 * env(safe-area-inset-top, 0px) - 8px); }
+html.scrolled .tabs::before, html.scrolled .search-sticky::before { opacity: 1; }
+/* zoekveld bijna wit en wazig erachter; treffers wazig en bijna ondoorzichtig, ook met doorzichtige kaarten */
+html :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(252 250 246 / .96) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; }
+:root[data-theme="dark"] :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(53 58 65 / .96) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(53 58 65 / .96) !important; } }
+.suggest-box { background: color-mix(in srgb, #FFFCF5 92%, transparent) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-theme="dark"] .suggest-box { background: color-mix(in srgb, #23272D 92%, transparent) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .suggest-box { background: color-mix(in srgb, #23272D 92%, transparent) !important; } }
+/* Leef als: wit op een donkere achtergrond (ook in licht); subtiele schaduw: in donker licht, in licht donker */
+.persona-text { text-shadow: 0 1px 3px rgb(0 0 0 / .22); }
+:root[data-theme="dark"] .persona-text { text-shadow: 0 1px 3px rgb(255 255 255 / .22); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .persona-text { text-shadow: 0 1px 3px rgb(255 255 255 / .22); } }
+html.bg-dark .persona-text { color: #FFFFFF; }
+/* tabnamen met een achtergrondfoto: lichte schaduw onder donkere tekst (bij een sterke foto: donker onder lichte tekst) */
+html.has-bg .tab .tab-label { text-shadow: 0 1px 3px rgb(255 255 255 / .7); }
+
+/* 22 dec (wens van Techpainter, ook op Android): de overgang bovenaan lang, zodat de tabnamen ook met de foto op 100 % leesbaar blijven:
+   dicht tot onder de tabbalk, daarna lang en geleidelijk uitlopend; in licht dan donkergrijze tabnamen (de groene blijft groen) */
+html.has-bg .frame::before { height: calc(var(--tabs-bottom, 110px) + 190px) !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 90%, transparent) 0,
+    color-mix(in srgb, var(--bg) 80%, transparent) var(--tabs-bottom, 110px),
+    color-mix(in srgb, var(--bg) 66%, transparent) calc(var(--tabs-bottom, 110px) + 24px),
+    color-mix(in srgb, var(--bg) 50%, transparent) calc(var(--tabs-bottom, 110px) + 48px),
+    color-mix(in srgb, var(--bg) 35%, transparent) calc(var(--tabs-bottom, 110px) + 71px),
+    color-mix(in srgb, var(--bg) 22%, transparent) calc(var(--tabs-bottom, 110px) + 95px),
+    color-mix(in srgb, var(--bg) 12%, transparent) calc(var(--tabs-bottom, 110px) + 119px),
+    color-mix(in srgb, var(--bg) 5%, transparent) calc(var(--tabs-bottom, 110px) + 142px),
+    color-mix(in srgb, var(--bg) 1.5%, transparent) calc(var(--tabs-bottom, 110px) + 166px), transparent 100%) !important; }
+:root[data-theme="light"].bg-strong .tab[aria-selected="false"] .tab-label { color: #4A4D52; text-shadow: 0 1px 3px rgb(255 255 255 / .7); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]).bg-strong .tab[aria-selected="false"] .tab-label { color: #4A4D52; text-shadow: 0 1px 3px rgb(255 255 255 / .7); } }
+
+/* 22 dec (wens van Techpainter, ook op Android): het hele bovenste blok blijft bij scrollen staan: de datumregel bovenaan (onder het
+   cameragat), de tabbalk er direct onder en het zoekveld daaronder; zodra je scrolt een wazig laagje achter de datumregel */
+.frame > .datebar { position: sticky; top: calc(var(--safe-top) + 4px); z-index: 32; }
+.frame > .datebar::before { content: ''; position: absolute; left: -14px; right: -14px; top: calc(-1 * var(--safe-top) - 4px); bottom: 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity 160ms linear; background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.scrolled .frame > .datebar::before { opacity: 1; }
+.tabs { top: calc(var(--safe-top) + 4px + var(--head-h, 60px)); }
+.search-sticky { top: calc(var(--safe-top) + 4px + var(--head-h, 60px) + var(--tabs-h, 58px) + 4px); }
+/* het laagje achter de tabbalk begint waar dat van de datumregel ophoudt (geen dubbele, donkerdere strook) */
+.tabs::before { top: 0 !important; }
+/* 22 dec (wens van Techpainter, ook op Android): in donker de groene (gekozen) tabnaam zonder schaduw, de lichte tabnamen met een donkere */
+:root[data-theme="dark"].has-bg .tab .tab-label { text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"] .tab-label { text-shadow: none; }
+/* 22 dec (wens van Techpainter, ook op Android): in licht een duidelijkere witte schaduw onder de grijze tabnamen (op de beige overgang) */
+:root[data-theme="light"].has-bg .tab[aria-selected="false"] .tab-label { text-shadow: 0 1.2px 1.6px #FFFFFF, 0 0 4px rgb(255 255 255 / .9); }
+/* 22 dec (wens van Techpainter, ook op Android): bij scrollen een langere uitloop onder de vaste tabbalk en het zoekveld */
+.tabs::before, .search-sticky::before { bottom: -36px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgb(0 0 0 / .6) calc(100% - 22px), rgb(0 0 0 / .2) calc(100% - 9px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgb(0 0 0 / .6) calc(100% - 22px), rgb(0 0 0 / .2) calc(100% - 9px), transparent); }
+/* 22 dec (wens van Techpainter): het laagje achter de vaste balken iets doorzichtiger (de vervaging houdt de tekst eronder rustig) */
+.tabs::before, .search-sticky::before, .frame > .datebar::before { background: color-mix(in srgb, var(--bg) 58%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* 22 dec (wens van Techpainter): het zoekveld blijft boven het laagje; met een vaste zoekrij loopt het laagje van de tabbalk er niet overheen */
+html:has(.search-sticky) .tabs::before { bottom: 0; -webkit-mask-image: none; mask-image: none; }
+.search-sticky::before { top: -4px !important; }
