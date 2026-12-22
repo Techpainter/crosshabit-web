@@ -2148,3 +2148,24 @@ html.has-bg .persona-bar::before { background: radial-gradient(ellipse closest-s
 :root[data-theme="light"].has-bg .myself-line { color: #3B6248 !important; text-shadow: 0 1.5px 5px rgb(255 255 255 / .5) !important; }
 :root.bg-dark-page .myself-line { color: #FFF !important; text-shadow: 0 1.5px 5px rgb(0 0 0 / .5) !important; }
 :root[data-theme="dark"].has-bg .myself-line { text-shadow: 0 1.5px 5px rgb(0 0 0 / .5) !important; }
+/* 22 dec (Techpainter, ook op Android): "Nog niets gedaan" leesbaar op een foto */
+html.has-bg .done-empty { color: var(--ink) !important; text-shadow: 0 1.5px 4px rgb(255 255 255 / .5) !important; }
+:root[data-theme="dark"].has-bg .done-empty { text-shadow: 0 1.5px 4px rgb(0 0 0 / .4) !important; }
+:root.bg-dark-page .done-empty { color: #FFF !important; text-shadow: 0 1.5px 4px rgb(0 0 0 / .4) !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android): bij het wegzakken van een afgevinkte habit lossen de randen zacht op (geen scherp randje
+   in de diepte); het spotje op de gekozen tab iets duidelijker, nog steeds subtiel */
+@property --leave-f { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes rowLeave { from { opacity: 1; transform: none; --leave-f: 0px; } to { opacity: 0; transform: scale(.93); --leave-f: 18px; } }
+@keyframes rowLeaveUndo { from { opacity: 1; transform: none; --leave-f: 0px; } to { opacity: 0; transform: translateY(4px) scale(.93); --leave-f: 18px; } }
+.row-leave, .row-leave-undo {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--leave-f), #000 calc(100% - var(--leave-f)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--leave-f), #000 calc(100% - var(--leave-f)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--leave-f), #000 calc(100% - var(--leave-f)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--leave-f), #000 calc(100% - var(--leave-f)), transparent 100%);
+  mask-composite: intersect; }
+html.has-bg .tab[aria-selected="true"]::after { width: min(152px, 120%); height: 100%;
+  background: radial-gradient(ellipse 50% 98% at 50% 100%, rgb(255 255 255 / 0.550) 0.0%, rgb(255 255 255 / 0.542) 8.3%, rgb(255 255 255 / 0.520) 16.7%, rgb(255 255 255 / 0.483) 25.0%, rgb(255 255 255 / 0.435) 33.3%, rgb(255 255 255 / 0.376) 41.7%, rgb(255 255 255 / 0.309) 50.0%, rgb(255 255 255 / 0.239) 58.3%, rgb(255 255 255 / 0.170) 66.7%, rgb(255 255 255 / 0.105) 75.0%, rgb(255 255 255 / 0.051) 83.3%, rgb(255 255 255 / 0.014) 91.7%, rgb(255 255 255 / 0.000) 100.0%); }
+:root[data-theme="dark"].has-bg .tab[aria-selected="true"]::after {
+  background: radial-gradient(ellipse 50% 98% at 50% 100%, rgb(0 0 0 / 0.300) 0.0%, rgb(0 0 0 / 0.296) 8.3%, rgb(0 0 0 / 0.284) 16.7%, rgb(0 0 0 / 0.264) 25.0%, rgb(0 0 0 / 0.237) 33.3%, rgb(0 0 0 / 0.205) 41.7%, rgb(0 0 0 / 0.169) 50.0%, rgb(0 0 0 / 0.131) 58.3%, rgb(0 0 0 / 0.093) 66.7%, rgb(0 0 0 / 0.057) 75.0%, rgb(0 0 0 / 0.028) 83.3%, rgb(0 0 0 / 0.008) 91.7%, rgb(0 0 0 / 0.000) 100.0%); }
