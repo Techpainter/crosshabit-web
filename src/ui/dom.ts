@@ -252,8 +252,16 @@ export function jumpTo(selector: string): void {
     const el = document.querySelector<HTMLElement>(selector); if (!el) return
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     const r = el.getBoundingClientRect(); const vh = window.innerHeight
-    const inView = r.top >= 0 && r.bottom <= vh
-    el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
+    // 22 dec (Techpainter, ook op Android): met een zoekrij komt het gevonden resultaat precies onder de zachte rand van het glas onder
+    // de zoekbalk, zodat er geen andere habit of persoon boven te zien is; daarna wordt nog eens bijgestuurd als de lijst intussen veranderde
+    const under = underSearch()
+    const inView = under == null && r.top >= 0 && r.bottom <= vh
+    if (under != null) {
+      const go = (smooth: boolean) => { const d = el.getBoundingClientRect().top - (underSearch() ?? under); if (Math.abs(d) > 1.5) window.scrollBy({ top: d, behavior: smooth ? 'smooth' : 'auto' }) }
+      go(!calm)
+      let fixed = false; const fix = () => { if (fixed) return; fixed = true; window.removeEventListener('scrollend', fix); go(false) }
+      window.addEventListener('scrollend', fix); setTimeout(fix, 700)
+    } else el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
     // 21 dec (versie 27, Techpainter): het gevonden resultaat wordt kort en subtiel groter, pas als het scrollen klaar is
     const show = () => {
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
@@ -264,6 +272,16 @@ export function jumpTo(selector: string): void {
     window.addEventListener('scrollend', once); setTimeout(once, 260)      // 22 dec (Techpainter): het opveren iets eerder
   }, 80)
 }
+
+/** Waar de zachte rand van het glas onder een vaste zoekrij eindigt (in px vanaf de bovenkant van het venster), of null zonder zoekrij. */
+function underSearch(): number | null {
+  const el = document.querySelector<HTMLElement>('.search-sticky'); if (el == null) return null
+  const top = parseFloat(getComputedStyle(el).top); if (!Number.isFinite(top)) return null
+  const srow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--srow-h')) || el.offsetHeight
+  return top + srow + JUMP_GAP
+}
+/** 22 dec (Techpainter): zoveel loopt het glas met zijn zachte rand onder de zoekrij door (gelijk aan het glas in ui.css) */
+const JUMP_GAP = 12
 
 /**
  * 22 dec (wens van Techpainter, ook op Android): tijdens het zoeken liggen de treffers nooit over de lijst heen. Staat de zoekrij vast

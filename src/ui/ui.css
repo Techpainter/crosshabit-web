@@ -2255,3 +2255,9 @@ html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom,
 /* 22 dec (Techpainter, ook op Android): de zoekbalk houdt tijdens het typen dezelfde vorm: geen dikkere gekleurde rand bij focus */
 html :is(.search-sticky, .searchadd, .personadd) .tf.focus fieldset, html :is(.search-sticky, .searchadd, .personadd) .tf fieldset { border: 0 !important; padding: 0 10px !important; }
 html :is(.search-sticky, .searchadd, .personadd) .tf.focus { box-shadow: none !important; outline: none !important; }
+/* 22 dec (Techpainter, ook op Android): elk tabblad zo breed als zijn naam plus een gelijk deel van de vrije ruimte, met wat ruimte
+   aan beide kanten van de balk, zodat Progress niet tegen de rand staat */
+html:root .tabs { padding-left: 6px !important; padding-right: 6px !important; }
+html:root .tabs .tab.tab { min-width: 0; }
+/* 22 dec (Techpainter, ook op Android): de pijltjes voor gisteren en morgen in dezelfde kleur als de datum */
+html .datebar .dayarrow, html .datepillbox .dayarrow.in { color: var(--ink) !important; opacity: 1 !important; }

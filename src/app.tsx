@@ -273,18 +273,21 @@ function circlePath(w: number, h: number): { d: string; rx: number; ry: number }
  * 5.0: tabbladen in onderstreepstijl. Alle labels in dezelfde warme kleur; het actieve tabblad heeft een kort blauw balkje (schuift mee,
  * 200 ms) en een iets zwaarder gewicht. "Inspiratie" is 1,3× zo breed. Past het niet, dan eerst kleinere tussenruimtes, dan kleinere letters.
  */
+/** 22 dec (Techpainter): ruimte tussen de rand van de tabbalk en het eerste en laatste tabblad */
+const TABS_SIDE = 6
+
 function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: number) => void }) {
   const row = useRef<HTMLDivElement>(null); const tabEls = useRef<(HTMLButtonElement | null)[]>([])
   const labels = useRef<(HTMLSpanElement | null)[]>([])
   const [fit, setFit] = useState({ sp: 15, pad: 8 }); const [barX, setBarX] = useState<number | null>(null); const anim = useRef(false)
-  const weights = tabs.map((_, i) => (i === 2 ? 1.3 : 1)); const sum = weights.reduce((a, b) => a + b, 0)
   const circle = useTabCircle(); const circleTab = Ui.circleTab
   useLayoutEffect(() => {
     const measure = () => {
-      const avail = (row.current?.clientWidth ?? 0) - 2; if (avail <= 0) return
+      const avail = (row.current?.clientWidth ?? 0) - 2 - 2 * TABS_SIDE; if (avail <= 0) return
       // gemeten met het zwaarste gewicht (actief), zodat geen enkel tabblad afgekapt wordt
       // 20 dec (versie 26, Techpainter): vet en iets groter (15 in plaats van 14); past het niet, dan wordt het stap voor stap kleiner
-      const fits = (sp: number, pad: number) => tabs.every((t, i) => textWidth(t, sp, 700) + pad * 2 <= avail * weights[i] / sum)
+      // 22 dec (Techpainter): elk tabblad is zo breed als zijn naam plus een gelijk deel van de vrije ruimte, zodat de tussenruimtes gelijk ogen
+      const fits = (sp: number, pad: number) => tabs.reduce((a, t) => a + textWidth(t, sp, 700) + pad * 2, 0) <= avail
       let sp = 15, pad = 8
       while (pad > 2 && !fits(sp, pad)) pad -= 1
       while (sp > 9 && !fits(sp, pad)) sp -= 0.5
@@ -308,7 +311,7 @@ function TabRow({ tabs, sel, onSel }: { tabs: string[]; sel: number; onSel: (i: 
         const chosen = i === sel; const mine = circleTab === i && circle.alpha > 0
         const lab = labels.current[i]; const cp = mine && lab ? circlePath(lab.offsetWidth - 2 * fit.pad, lab.offsetHeight) : null
         return (
-          <button key={i} ref={el => { tabEls.current[i] = el }} type="button" role="tab" aria-selected={chosen} class="tab" style={{ flexGrow: weights[i] }}
+          <button key={i} ref={el => { tabEls.current[i] = el }} type="button" role="tab" aria-selected={chosen} class="tab" style={{ flexGrow: 1, flexBasis: `${Math.ceil(textWidth(label, fit.sp, 700)) + fit.pad * 2}px` }}
             data-testid={i === 0 ? 'tab-dag' : i === 1 ? 'tab-habits' : undefined} onClick={() => onSel(i)}>
             <span ref={el => { labels.current[i] = el }} class="tab-label"
               style={{ fontSize: fit.sp, fontWeight: 700, color: chosen ? 'var(--sage)' : undefined, padding: `0 ${fit.pad}px`, transform: mine ? `scale(${circle.scale})` : undefined }}>
