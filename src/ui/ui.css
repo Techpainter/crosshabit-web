@@ -2190,3 +2190,32 @@ html.has-bg .tab[aria-selected="true"]::after { display: none !important; }
 html.has-bg .tabs { background: rgb(255 255 255 / .34); border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55); }
 :root[data-theme="dark"].has-bg .tabs { background: rgb(0 0 0 / .22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); }
 html.has-bg .tabs::after { display: none; }      /* 22 dec (Techpainter): met de strook geen dun lijntje meer */
+/* 22 dec (wens van Techpainter, ook op Android): de tabs als een ronde balk (matglas bij een achtergrondfoto) met een groene knop onder
+   het gekozen tabblad; de namen in het midden van de balk; geen dun lijntje en geen streepje meer */
+.tabs { background: #E7E0D3; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); }
+:root[data-theme="dark"] .tabs { background: #30353C; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
+html.has-bg .tabs { background: rgb(255 255 255 / .34); border-radius: 999px; }
+:root[data-theme="dark"].has-bg .tabs { background: rgb(0 0 0 / .22); }
+.tabs::after, .tab-bar { display: none !important; }
+.tab { padding: 12px 0 !important; align-items: center; }
+.tab .tab-label { position: relative; z-index: 1; font-weight: 500; color: var(--ink) !important; text-shadow: none !important; }
+:root[data-theme="dark"] .tab .tab-label { color: var(--tab-text) !important; }
+.tab[aria-selected="true"] .tab-label { font-weight: 700; color: #FFF !important; }
+:root[data-theme="dark"] .tab[aria-selected="true"] .tab-label { color: #17211B !important; }
+.tab[aria-selected="true"]::after, html.has-bg .tab[aria-selected="true"]::after { display: block !important; content: ''; position: absolute; inset: 4px; left: 4px; right: 4px;
+  width: auto !important; height: auto !important; transform: none !important; border-radius: 999px; z-index: 0; pointer-events: none;
+  background: #5F8369 !important; box-shadow: 0 1.5px 3px rgb(0 0 0 / .16); }
+:root[data-theme="dark"] .tab[aria-selected="true"]::after { background: #93B59C !important; box-shadow: 0 1.5px 3px rgb(0 0 0 / .3); }
+/* (hogere voorrang dan de eerdere regels voor gloed en tabkleur) */
+html:root .tabs .tab.tab[aria-selected="true"]::after { background: #5F8369 !important; box-shadow: 0 1.5px 3px rgb(0 0 0 / .16) !important; }
+html:root[data-theme="dark"] .tabs .tab.tab[aria-selected="true"]::after { background: #93B59C !important; box-shadow: 0 1.5px 3px rgb(0 0 0 / .3) !important; }
+html:root .tabs .tab.tab .tab-label.tab-label { color: var(--ink) !important; text-shadow: none !important; font-weight: 500; }
+html:root[data-theme="dark"] .tabs .tab.tab .tab-label.tab-label { color: var(--tab-text) !important; }
+html:root .tabs .tab.tab[aria-selected="true"] .tab-label.tab-label { color: #FFF !important; font-weight: 700; }
+html:root[data-theme="dark"] .tabs .tab.tab[aria-selected="true"] .tab-label.tab-label { color: #17211B !important; }
+html:root .tabs .tab .tab-label::before { display: none !important; }
+/* 22 dec (wens van Techpainter, ook op Android): alle zoekbalken met een hoekradius van 18, donker antraciet (in licht bijna wit) voor
+   88 % dekkend met een subtiele vervaging erachter, een heel subtiele rand van 1 px en geen schaduw of gloed */
+html :is(.search-sticky, .searchadd, .personadd) .tf { border-radius: 18px !important; background: rgb(252 250 246 / .88) !important;
+  -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; box-shadow: none !important; border: 1px solid rgb(40 30 15 / .08) !important; }
+:root[data-theme="dark"] :is(.search-sticky, .searchadd, .personadd) .tf { background: rgb(53 58 65 / .88) !important; border-color: rgb(255 255 255 / .09) !important; }
