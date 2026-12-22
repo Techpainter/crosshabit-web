@@ -730,10 +730,11 @@ button.mcell:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px;
 .ov-ring { position: relative; align-self: center; line-height: 0; }
 .ov-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--ov-green); pointer-events: none; }
 /* 19 dec (versie 25): de puls zit alleen buiten de avatar: hij begint net buiten de vaste ring, wordt groter en vervaagt, en begint dan opnieuw */
-.ov-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--ov-green); pointer-events: none; box-sizing: border-box;
-  opacity: 0; animation: ovPulse 2.4s cubic-bezier(.25, .1, .25, 1) infinite; }
+.ov-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ov-green); pointer-events: none; box-sizing: border-box;
+  opacity: 0; animation: ovPulse 2.4s cubic-bezier(.45, 0, .35, 1) infinite; }
 /* 22 dec (wens van Techpainter): de ring komt rustig op in plaats van in één beeld, en is iets dikker */
-@keyframes ovPulse { 0% { transform: scale(1); opacity: 0; border-width: 3px; } 18% { opacity: .85; } 85% { opacity: 0; } 100% { transform: scale(1.22); opacity: 0; border-width: 1.5px; } }
+/* 22 dec: de ring begint op de rand van de avatar (en komt daar op) en loopt dan naar buiten */
+@keyframes ovPulse { 0% { transform: scale(1); opacity: 0; border-width: 3px; } 10% { opacity: .85; } 85% { opacity: 0; } 100% { transform: scale(1.25); opacity: 0; border-width: 1.5px; } }
 /* statusicoon (geen knop): aan = groen gevuld met wit icoon, uit = grijs omlijnd */
 /* Wens van Techpainter (19 dec): geen rondje meer; aan = groen icoon, uit = grijs icoon */
 .ov-status { flex: 0 0 auto; width: 32px; height: 32px; margin: 0 2px; display: flex; align-items: center; justify-content: center;
