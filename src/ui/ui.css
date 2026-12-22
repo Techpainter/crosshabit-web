@@ -1991,3 +1991,36 @@ html.scrolled .frame > .datebar::before { opacity: 1; }
 /* 22 dec (wens van Techpainter): het zoekveld blijft boven het laagje; met een vaste zoekrij loopt het laagje van de tabbalk er niet overheen */
 html:has(.search-sticky) .tabs::before { bottom: 0; -webkit-mask-image: none; mask-image: none; }
 .search-sticky::before { top: -4px !important; }
+
+/* 22 dec (wens van Techpainter, ook op Android): wazig glas in plaats van een beige of donker vlak. Sterke vervaging met een lichte tint
+   (beige in licht, donker in donker). Bovenaan tot het lijntje onder de tabs; bij scrollen met een zoekrij (Habits, Inspiratie, Voortgang)
+   door tot onder die rij, anders tot het lijntje; daar een korte, zachte uitloop. Het blok staat net onder de camera. */
+:root { --glass-tint: color-mix(in srgb, var(--bg) 35%, transparent); --glass-blur: blur(22px) saturate(1.1); }
+:root[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--bg) 45%, transparent); }
+.frame { padding-top: var(--safe-top) !important; }
+.frame > .datebar { top: var(--safe-top); }
+.tabs { top: calc(var(--safe-top) + var(--head-h, 60px)); }
+.search-sticky { top: calc(var(--safe-top) + var(--head-h, 60px) + var(--tabs-h, 58px) + 10px) !important; }
+html.has-bg .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px) !important; background: var(--glass-tint) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); }
+.tabs::before, .search-sticky::before, .frame > .datebar::before { background: var(--glass-tint) !important; -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important; }
+.tabs::before { top: 0 !important; bottom: -10px !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent) !important; }
+html:has(.search-sticky) .tabs::before { -webkit-mask-image: none !important; mask-image: none !important; }
+.search-sticky::before { top: 0 !important; bottom: auto !important; height: calc(var(--srow-h, 56px) + 4px + 10px);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent) !important; }
+/* bij transparantie maakt alles wat half doorzichtig is de foto erachter wat wazig */
+html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, .archive-row, .tf, .tf44, .bottombar, .agendarow, .agendaday, .folderhead,
+  .foldrow, .grip-count, .datepill, .fchip, .filterchip, [data-testid=persoon-kaart], .sheet, .daybox, .sgroup) {
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* één glaslaag vanaf de datumregel (losse lagen achter tabs en zoekrij werden in Chrome niet wazig); de tabbalk en de zoekrij liggen erboven */
+.frame > .datebar { z-index: 30 !important; }
+.tabs::before, .search-sticky::before { display: none !important; }
+.frame > .datebar::before { bottom: calc(-1 * (var(--tabs-h, 58px) + 10px)) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); }
+html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--tabs-h, 58px) + 10px + var(--srow-h, 56px) + 4px + 10px)) !important; }
+/* 22 dec (Techpainter): de tint minder dekkend; bovenaan even lang als bij scrollen (met een zoekrij tot onder die rij) */
+:root { --glass-tint: color-mix(in srgb, var(--bg) 20%, transparent); }
+:root[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--bg) 28%, transparent); }
+html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 4px + 10px) !important; }

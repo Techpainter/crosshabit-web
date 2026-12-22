@@ -79,6 +79,16 @@ export function App() {
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])
+  // 22 dec: de hoogte van alleen de zoekrij (zonder de treffers eronder), zodat het laagje erachter niet meerekt als de treffers openklappen
+  useEffect(() => {
+    const st = document.documentElement.style
+    const s = document.querySelector('.search-sticky') as HTMLElement | null
+    if (s == null) { st.removeProperty('--srow-h'); return }
+    const row = (s.querySelector('.searchadd-row') as HTMLElement | null) ?? s
+    const set = () => st.setProperty('--srow-h', (row === s ? row.offsetHeight - 8 : row.offsetHeight) + 'px')
+    set(); const ro = 'ResizeObserver' in window ? new ResizeObserver(set) : null; ro?.observe(row)
+    return () => ro?.disconnect()
+  }, [tab])
   // 13 dec (7.1): zoekbalken zijn nooit meer vastgepind (bleven in Firefox op macOS bovenaan hangen)
   // briefing 7: de regel "… gepauzeerd" opent Instellingen op de kaart Categorieën
   const go = Ui.goto

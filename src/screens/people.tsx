@@ -63,7 +63,7 @@ export function PeopleScreen() {
       <ReorderColumn items={shown} keyOf={p => p.id} onMove={reorder} render={(person, _dragging, handle) => (
         <div ref={el => { if (el && JustAddedPerson.id === person.id) { JustAddedPerson.id = null; playArrive(el) } }}>
         <PersonCard person={person} isOpen={Ui.isPersonOpen(person.id)} isEditing={editing === person.id} handle={q === '' ? handle : undefined}
-          onToggle={() => Ui.togglePerson(person.id)} onEdit={() => setEditing(person.id)} onEditDone={() => setEditing(null)}
+          onToggle={() => { const wasOpen = Ui.isPersonOpen(person.id); Ui.togglePerson(person.id); if (!wasOpen) keepInView(person.id) }} onEdit={() => setEditing(person.id)} onEditDone={() => setEditing(null)}
           onDelete={() => {
             const d = AppStore.dbRaw; const name = person.name(d.lang); const removed = d.deletePerson(person.id); if (removed == null) return; Ui.commit()
             // H: de eigen achtergrondfoto gaat mee, maar pas als Ongedaan maken voorbij is
@@ -97,6 +97,23 @@ export function personNameTaken(name: string, lang: string): boolean {
  * personen en de ingebouwde lijst (naam, alias). "+" voegt toe met rol en jaartallen; de stippellijn voegt de getypte naam toe (rol leeg,
  * initialen als icoon). Een naam die al in je lijst staat wordt nooit een tweede rolmodel.
  */
+/**
+ * 22 dec (wens van Techpainter, ook op Android): een persoon openen sluit de vorige; schuift daardoor alles omhoog, dan blijft deze kaart
+ * staan waar hij was (en altijd onder de vaste zoekrij), zodat "Leef als …" in beeld blijft in plaats van meteen door te schuiven naar de habits.
+ */
+function keepInView(id: string) {
+  const el = document.querySelector(`[data-person="${id}"]`); if (el == null) return
+  const row = document.querySelector('.search-sticky .searchadd-row') ?? document.querySelector('.search-sticky')
+  const target = Math.max(el.getBoundingClientRect().top, row != null ? row.getBoundingClientRect().bottom + 12 : 0)
+  const end = performance.now() + 600
+  const step = () => {
+    if (!el.isConnected) return
+    const d = el.getBoundingClientRect().top - target; if (d < -0.5) window.scrollBy(0, d)
+    if (performance.now() < end) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 function RoleModelSearch({ query, onQuery, onFocus, icons }: { query: string; onQuery: (v: string) => void; onFocus: (f: boolean) => void; icons: ComponentChildren }) {
   const db = AppStore.db
   const [list, setList] = useState<readonly RoleModel[]>(() => roleModelsLoaded() ?? [])
