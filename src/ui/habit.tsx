@@ -351,7 +351,7 @@ export function HabitForm({ initName = '', initTimes = [], initDays = ALL_DAYS, 
                 style={{ width: 36, height: 36, color: 'var(--chip-text)', fontSize: 13 }}>✕</button>
             </span>
           ))}
-          <SmallChip text={'+ ' + tr('time')} description={tr('add_time')} enabled={!noDays} onClick={() => { const nv = suggestNextTime(times) ?? '09:00'; if (times.includes(nv)) { say(webText('time_exists', nv)); return } set([...times, nv]); setSelTime(nv); setTypeTime(nv) }} />
+          <SmallChip text={'+ ' + tr('time')} description={tr('add_time')} onClick={() => { const nv = suggestNextTime(times) ?? '09:00'; if (times.includes(nv)) { say(webText('time_exists', nv)); return } set([...times, nv]); setSelTime(nv); setTypeTime(nv) }} />
         </div>
         <div role="status" aria-live="polite" data-testid="tijd-melding" style={{ color: 'var(--muted)', fontSize: 13, paddingTop: timeMsg ? 4 : 0 }}>{timeMsg}</div>
         {/* U8 (11 dec): "Alles uit" iets hoger, met ruimte boven de zondag */}
