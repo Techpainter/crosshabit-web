@@ -801,7 +801,8 @@ function AgendaAllDay({ item }: { item: AgItem }) {
     <button type="button" class="agendaday" data-testid="agenda-hele-dag" aria-label={tr('agenda_item_0', `${item.title}, ${tr('agenda_all_day')}`)}
       onClick={() => { const t = item.notes ? item.notes : item.loc; if (t) void Ui.toast(t) }}>
       <SvgPaths paths={CAL_ICON} size={14} color="var(--muted)" />
-      <span class="agendaday-name">{item.title}</span>
+      {/* 22 dec (Techpainter): in het lettertype van Dag, net als de andere regels (handschrift oogt bij dezelfde grootte kleiner) */}
+      <span class="agendaday-name" style={{ fontFamily: dayFontFamily(AppStore.db.settings.dayFont), fontSize: Math.round(13 / 0.76 * DayFonts.scale(AppStore.db.settings.dayFont) * 10) / 10 }}>{item.title}</span>
       <span class="agendaday-all">{tr('agenda_all_day')}</span>
       <span class="rowchip">{tr('chip_cal')}</span>
     </button>
