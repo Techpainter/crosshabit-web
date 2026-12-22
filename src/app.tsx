@@ -81,6 +81,8 @@ export function App() {
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])
+  // 22 dec (Techpainter, ook op Android): in Instellingen blijven datumregel en tabs niet staan, zodat je bovenaan de instellingen ziet
+  useEffect(() => { document.documentElement.classList.toggle('in-settings', tab === 4) }, [tab])
   // 22 dec: de hoogte van alleen de zoekrij (zonder de treffers eronder), zodat het laagje erachter niet meerekt als de treffers openklappen
   useEffect(() => {
     const st = document.documentElement.style
