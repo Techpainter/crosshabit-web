@@ -46,7 +46,8 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
     const measure = () => {
       const w = bar.current?.clientWidth ?? 0; const tw = trail.current?.offsetWidth ?? 0
       const dateFull = 88 + Math.max(pillMin, 28 + textWidth(label, 20, 700))
-      setOneRow(isToday || dateFull + 48 + tw <= w)
+      // 31 dec (Techpainter, gelijk aan Android): "terug naar vandaag" blijft op dezelfde regel zolang de datum (die zo nodig kleiner wordt) nog redelijk past
+      setOneRow(isToday || dateFull + 48 + tw <= w || w - 48 - tw >= 168)
     }
     measure()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
@@ -75,7 +76,7 @@ export function DateBar({ onChange, trailing }: { onChange: () => void; trailing
         <div class="datepillbox">
         <button type="button" class="dayarrow in" aria-label={tr('previous_day')} onClick={() => go(addDaysKey(sel, -1))}><Chevron left /></button>
         <button type="button" class="datepill" aria-label={Days.spoken(sel, lang) + tr('choose_date_2')} onClick={e => pickDate(sel, go, e.currentTarget as Element)}>
-          <FitText text={label} maxSp={20} minSp={13} weight={700} style={{ borderRadius: 999, background: 'var(--date-bg)', padding: '4px 14px', lineHeight: '24px', minWidth: pillMin, textAlign: 'center', boxSizing: 'border-box' }} />
+          <FitText text={label} maxSp={20} minSp={13} weight={700} style={{ borderRadius: 999, background: 'var(--date-bg)', padding: '4px 4px', lineHeight: '24px', minWidth: pillMin, textAlign: 'center', boxSizing: 'border-box' }} />
         </button>
         <button type="button" class="dayarrow in" aria-label={tr('next_day')} onClick={() => go(addDaysKey(sel, 1))}><Chevron /></button>
         </div>

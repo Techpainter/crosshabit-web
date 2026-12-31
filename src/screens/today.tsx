@@ -27,7 +27,7 @@ import { installTouchGuard } from '../ui/dom'
 import { reducedMotion } from '../ui/theme'
 import { signal } from '@preact/signals'
 import { CheckCard, useTodayCss } from './today-card'
-import { TasksSection, TaskDeadline, reopenTaskNow } from './tasks'
+import { TasksSection, TaskDeadline, TaskEditor, deleteTaskWithUndo, reopenTaskNow } from './tasks'
 import { TODAY_TOAST_MS } from './habits-edit'
 
 export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
@@ -272,7 +272,7 @@ function useLift(box: { current: HTMLDivElement | null }, line: { current: HTMLD
           if (Math.hypot(dx, dy) <= SLOP || Gesture.swiping) { if (Gesture.swiping) cancel(); return }
           if (e.pointerType === 'mouse' && Math.abs(dy) > Math.abs(dx)) start(); else cancel()
         }
-        const t = setTimeout(() => start(), LONG_PRESS_MS)
+        const t = setTimeout(() => start(), id.startsWith('block:') ? BLOCK_HOLD_MS : LONG_PRESS_MS)          // 31 dec (Techpainter): een groep verslepen na kort vasthouden
         const start = () => {
           cancel()
           const sp = specs.current.get(id)?.(); const r = sp?.rect(); if (!sp || !r) return
@@ -765,10 +765,14 @@ function TimedTask({ task, date, iconSlot, onToggled }: { task: Task; date: stri
       </button>
     </>
   )
+  // 30 dec (wens van Techpainter, gelijk aan Android): bewerken op de plek zelf (tik op de tekst of naar rechts vegen); naar links vegen haalt hem weg
+  if (Ui.taskEdit === task.id) return <div style={{ padding: '6px 2px' }}><TaskEditor task={task} date={date} /></div>
   return (
     <div class={DoneMove.taskCls(date, task.id)} data-testid="geplande-taak">
-      <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small iconSlot={iconSlot} onNameClick={() => { Ui.taskEdit = task.id; AppStore.dbRaw.settings.tasksOpen = true; Ui.commit() }}
-        nameLabel={tr('edit')} onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={onToggled} middle={time} />
+      <SwipeCard onEdit={() => { Ui.taskEdit = task.id }} onDelete={() => deleteTaskWithUndo(task)} deleteLabel={tr('delete_0', task.text)} deleteText={tr('delete')} radius={0}>
+        <CheckCard name={task.text} done={task.done} canCheck={date === now} style="plain" small iconSlot={iconSlot} onNameClick={() => { Ui.taskEdit = task.id; Ui.commit() }}
+          nameLabel={tr('edit')} onToggle={() => AppStore.dbRaw.toggleTask(task.id, now)} onToggled={onToggled} middle={time} />
+      </SwipeCard>
     </div>
   )
 }
@@ -910,6 +914,8 @@ function GripHeader({ title, badge, badgeDesc, open, handle, onToggle, icons, mo
  * De balk "Leef als" schuift mee. Met "animaties beperken" meteen wisselen.
  */
 const TV_IN_STEP = 70, TV_IN_WINDOW = 1400
+/** 31 dec (Techpainter, gelijk aan Android): zo kort hoef je een groep in Dag vast te houden om hem te verslepen */
+const BLOCK_HOLD_MS = 250
 const tvAt = signal(0)
 /**
  * 31 dec (Techpainter, gelijk aan Android: de fades moeten overal op hetzelfde moment beginnen als je op de maskers tikt): niet eerst de oude

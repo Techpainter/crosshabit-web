@@ -87,7 +87,7 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, deleteText, editButto
         </div>
       )}
       {x > 0 && editButton == null && (
-        <div class="swipe-under" style={{ borderRadius: 12, background: 'var(--acc-btn)', padding: '0 18px', alignItems: 'center', color: 'var(--on-btn)', fontWeight: 600, fontSize: 14 }}>{tr('edit')}</div>
+        <div class="swipe-under" style={{ borderRadius: radius, background: 'var(--acc-btn)', padding: '0 18px', alignItems: 'center', color: 'var(--on-btn)', fontWeight: 600, fontSize: 14 }}>{tr('edit')}</div>
       )}
       {x < 0 && onSwipeLeft != null && (
         <div class="swipe-under swipe-remove" style={{ borderRadius: radius }} aria-hidden="true">
@@ -98,7 +98,7 @@ export function SwipeCard({ onEdit, onDelete, deleteLabel, deleteText, editButto
       )}
       {x < 0 && onSwipeLeft == null && (
         <div class="swipe-under" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" class="swipe-btn" style={{ background: 'var(--remove)', color: 'var(--on-remove)' }} aria-label={deleteLabel ?? deleteText ?? tr('delete')} onClick={press(onDelete)}>{deleteText ?? tr('delete')}</button>
+          <button type="button" class="swipe-btn" style={{ background: 'var(--remove)', color: 'var(--on-remove)', borderRadius: radius }} aria-label={deleteLabel ?? deleteText ?? tr('delete')} onClick={press(onDelete)}>{deleteText ?? tr('delete')}</button>
         </div>
       )}
       <div class={'swipe-top' + (anim ? ' anim' : '')} style={{ transform: x !== 0 ? `translateX(${x}px)` : undefined }}>{children}</div>

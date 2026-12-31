@@ -2401,3 +2401,12 @@ html.photo-fade :is(.onphoto, .frame > .datebar, .search-sticky) :is(*, svg *) {
 @keyframes masks-pop { 0% { transform: scale(1); } 26% { transform: scale(1.3); } 100% { transform: scale(1); } }
 .ov-status { border: 0; background: none; padding: 0; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .masks-slot, .masks-slot.shown { transition: opacity 80ms linear; } .masks *, .masks-btn.pop svg, .ov-status.pop svg { transition: none !important; animation: none !important; } }
+
+/* 31 dec (Techpainter, gelijk aan Android): geen kier tussen de kaart en de knop Weghalen of Bewerken: de knop is precies zo breed als de kaart opzij schuift */
+.swipe-btn { width: 116px !important; }
+/* 31 dec: ook de persoonskaarten en de rest even wazig als het glas */
+html.has-bg :is(.cat-swipe .swipe-top, .pcard, .export-reminder) { -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+/* 30 dec (Techpainter, gelijk aan Android): op een foto is het blok met geplande habits in Dag de enige laag (net als een kaart in Habits);
+   een regel erin houdt alleen zijn eigen (map)kleur en tekent geen tweede doorzichtig vlak of wazige laag */
+html.has-bg .daybox .dcard { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.has-bg .daybox .dcard.plain:not([style*="background"]) { background: transparent !important; }

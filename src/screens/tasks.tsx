@@ -94,7 +94,7 @@ function AddTaskButton({ onClick }: { onClick: () => void }) {
 /** Briefing 5: zo lang blijft "Gepland voor …" minstens staan. */
 export const TODO_TOAST_MS = 5000
 
-function TaskEditor({ task, date }: { task: Task | null; date: string }) {
+export function TaskEditor({ task, date }: { task: Task | null; date: string }) {
   useTodayCss()
   const db = AppStore.db; const now = today(); const lang = db.lang
   const [text, setText] = useState(task?.text ?? ''); const [error, setError] = useState<string | null>(null)
@@ -184,6 +184,13 @@ function TaskTime({ task }: { task: Task }) {
   const s = AppStore.db.settings; const d = DayTokens.of(s.dayView)
   if (task.dueTime == null) return null
   return <span class="tasktime" data-testid="taak-tijd" style={{ fontSize: d.taskSp * DayFonts.scale(s.dayFont) * 0.82, opacity: task.done ? 0.55 : 0.8 }}>{task.dueTime}</span>
+}
+
+/** 30 dec (wens van Techpainter, gelijk aan Android): een to-do met een tijd verwijder je met naar links vegen, met Ongedaan maken. */
+export function deleteTaskWithUndo(task: Task): void {
+  const removed = AppStore.dbRaw.deleteTask(task.id); if (removed == null) return
+  Ui.taskEdit = null; Ui.commit()
+  void Ui.toast(tr('0_deleted', task.text), tr('undo')).then(undo => { if (undo) { AppStore.dbRaw.undoDeleteTask(removed); Ui.commit() } })
 }
 
 /** Prullenbak in het bewerkveld of vegen naar links: taak direct weg (4.9: zonder melding of Ongedaan maken). */
