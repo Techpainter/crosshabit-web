@@ -11,6 +11,7 @@ import { today } from '../core/dates'
 import { signal } from '@preact/signals'
 import { chosenIndex, famousImages, isWide, isPinned, tapChoice, minuteOfDay, pickFamous, rotationAt, BG_ROTATE_MIN, POS_CENTER, slotAt, type BgChoice, type BgPick } from '../core/backgrounds'
 import { bgSetOf, ownBg } from '../core/personbg'
+import type { FamousBg } from '../core/famous-bg'
 import type { Pal } from '../core/colors'
 import type { Person } from '../core/model'
 import { alpha, reducedMotion } from './theme'
@@ -79,19 +80,61 @@ export function pinnedFor(key: string | null | undefined, w: number, h: number, 
 /** Plek van het gekozen beeld voor [key] op dit scherm, of -1. */
 export function chosenFor(key: string | null | undefined, w: number, h: number, n: number): number { return chosenIndex(bgChoice.value, key, isWide(w, h), n) }
 
-/** Beeld voor deze persoon nu (bekend: zelf gekozen, anders het beeld van deze 10 minuten; eigen: de uitsnede van dit dagdeel voor dit scherm), of null. */
+/*
+ * 31 dec (wens van Techpainter, gelijk aan Android): bij een bekend persoon staan de meegeleverde foto's in de vier vakjes van Persoon bewerken.
+ * Een eigen foto in een vakje gaat voor; een meegeleverde foto weghalen bewaart dat op dit apparaat (localStorage, niet in de export).
+ */
+const HIDDEN_KEY = 'crosshabit-achtergrond-weg'
+function loadHidden(): string[] { try { const a = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } }
+export const bgHidden = signal<string[]>(loadHidden())
+/** Is de meegeleverde foto in vakje [slot] van bekend persoon [key] weggehaald? */
+export function isBgHidden(key: string, slot: number): boolean { return bgHidden.value.includes(key + ':' + slot) }
+/** Per vakje weghalen (true) of terugzetten (false). */
+export function setBgHidden(key: string, changes: Record<number, boolean>): void {
+  const now = new Set(bgHidden.peek())
+  for (const [k, on] of Object.entries(changes)) { const id = key + ':' + k; if (on) now.add(id); else now.delete(id) }
+  bgHidden.value = [...now]
+  try { if (now.size === 0) localStorage.removeItem(HIDDEN_KEY); else localStorage.setItem(HIDDEN_KEY, JSON.stringify([...now])) } catch { /* alleen in het geheugen */ }
+}
+/** Reset en Standaardinhoud herstellen: alle meegeleverde foto's weer terug. */
+export function clearBgHidden(): void { bgHidden.value = []; try { localStorage.removeItem(HIDDEN_KEY) } catch { /* geen opslag */ } }
+/** Aantal meegeleverde foto's van een bekend persoon (hoogstens vier vakjes). */
+export function famousCount(fam: FamousBg): number { return Math.min(4, Math.max(fam.l.length, fam.p.length)) }
+
+/** Eén beeld in de rij van een persoon: een meegeleverde foto (plek [fam]) of een eigen foto (vakje [own]). */
+export type RowItem = { fam: number } | { own: number }
+/** De beelden van deze persoon in vaste volgorde: per vakje de eigen foto, anders (bij een bekend persoon) de meegeleverde, tenzij weggehaald. */
+export function personRow(p: Person, w: number, h: number): RowItem[] {
+  void bgHidden.value
+  const own = ownSlots(p.id, w, h); const fam = famousImages(p.key)
+  if (fam == null || p.key == null) return own.map(k => ({ own: k }))
+  const set = bgSetOf(p.id, p.id); const n = famousCount(fam); const out: RowItem[] = []
+  for (let k = 0; k < MOMENTS_N; k++) {
+    if (set?.slots[k] != null) { if (own.includes(k)) out.push({ own: k }) }
+    else if (k < n && !isBgHidden(p.key, k)) out.push({ fam: k })
+  }
+  return out
+}
+const MOMENTS_N = 4
+/** Het beeld voor [item] van persoon [p] op dit scherm. */
+export function rowPick(p: Person, item: RowItem, w: number, h: number): BgPick | null {
+  if ('fam' in item) { const fam = famousImages(p.key); return fam == null ? null : pickFamous(fam, 0, w, h, window.devicePixelRatio || 1, item.fam) }
+  return own(ownBg(p.id, item.own, w, h, p.id))
+}
+/** Welke plek in de rij nu aan de beurt is (zelf gekozen, anders op de klok), of -1. */
+export function rowIndexNow(p: Person, row: RowItem[], minute: number, w: number, h: number): number {
+  if (row.length === 0) return -1
+  const chosen = chosenFor(p.key ?? p.id, w, h, row.length)
+  return chosen >= 0 ? chosen : rotationAt(minute, row.length)
+}
+
+/** Beeld voor deze persoon nu (zelf gekozen, anders het beeld van deze 10 minuten), of null. */
 export function personBg(p: Person | null, minute: number, w: number, h: number): BgPick | null {
   if (p == null) return null
-  const fam = famousImages(p.key)
-  if (fam != null) {
-    const n = isWide(w, h) ? (fam.l.length || fam.p.length) : (fam.p.length || fam.l.length)
-    return pickFamous(fam, minute, w, h, window.devicePixelRatio || 1, chosenFor(p.key, w, h, n))
-  }
   // 19 dec (versie 25): eigen foto's wisselen net als bij bekende personen elke 10 minuten op de klok, en zijn te kiezen en vast te zetten
-  const slots = ownSlots(p.id, w, h); if (slots.length === 0) return null
-  const chosen = chosenFor(p.id, w, h, slots.length)
-  const i = chosen >= 0 ? chosen : rotationAt(minute, slots.length)
-  return own(ownBg(p.id, slots[i], w, h, p.id))
+  // 31 dec: bij een bekend persoon één rij van vier vakjes: meegeleverde foto's en eigen foto's samen
+  const row = personRow(p, w, h); const i = rowIndexNow(p, row, minute, w, h)
+  return i < 0 ? null : rowPick(p, row[i], w, h)
 }
 /** Dagdelen (0–3) waarvoor een eigen persoon een foto heeft, in volgorde. */
 export function ownSlots(owner: string, w: number, h: number): number[] {

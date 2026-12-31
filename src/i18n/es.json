@@ -1449,5 +1449,6 @@
  "month_never_head": "Nunca marcados",
  "sticky_top": "Fijar pestañas y parte superior",
  "sticky_top_hint": "Activado: la fecha, la cita y las pestañas se quedan arriba al desplazarte. Desactivado: todo se desplaza y tienes más espacio.",
- "ov_today_only": "Vive como solo vale para hoy."
+ "ov_today_only": "Vive como solo vale para hoy.",
+ "bg_restore_famous": "Restaurar las fotos incluidas"
 }

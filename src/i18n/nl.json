@@ -1449,5 +1449,6 @@
  "month_never_head": "Nog nooit afgevinkt",
  "sticky_top": "Tabs en bovenkant vastzetten",
  "sticky_top_hint": "Aan: datum, quote en tabs blijven bovenaan als je scrolt. Uit: alles scrolt mee, zodat je meer ruimte hebt.",
- "ov_today_only": "Leef als geldt alleen voor vandaag."
+ "ov_today_only": "Leef als geldt alleen voor vandaag.",
+ "bg_restore_famous": "Meegeleverde foto's terugzetten"
 }

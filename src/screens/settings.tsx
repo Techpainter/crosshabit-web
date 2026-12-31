@@ -21,7 +21,7 @@ import { AgendaStore } from '../ui/agendastore'
 import { today } from '../core/dates'
 import { BG_CARDS_MAX, BG_DEFAULTS, BG_STEP, clampPct } from '../core/backgrounds'
 import { Photos, photoVersion } from '../core/photos'
-import { APP_BG, clearBgChoice, useBgSource } from '../ui/bglayer'
+import { APP_BG, clearBgChoice, clearBgHidden, useBgSource } from '../ui/bglayer'
 import { alpha, usePal } from '../ui/theme'
 import { BgEditor, emptyDraft, saveDraft } from './bg-editor'
 import { CLEAN_CHOICES, DEFAULT_CHOICE, cleanStats, runCleanup, type CleanChoice, type CleanKind } from '../core/cleanup'
@@ -418,7 +418,7 @@ function DefaultContentCard() {
           <div class="sheet-row2">
             <button type="button" class="btn" onClick={() => setAsk(false)}>{tr('cancel_short')}</button>
             <button type="button" class="btn primary" data-testid="herstel-ja" onClick={() => {
-              AppStore.dbRaw.restoreDefaults(); clearBgChoice(); Ui.commit(); setAsk(false); Ui.fb = tr('default_content_restored_your_own_content')
+              AppStore.dbRaw.restoreDefaults(); clearBgChoice(); clearBgHidden(); Ui.commit(); setAsk(false); Ui.fb = tr('default_content_restored_your_own_content')
             }}>{tr('restore')}</button>
           </div>
         </BottomSheet>
@@ -514,7 +514,7 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
   const go = () => {
     if (!ok) return
     onClose()
-    AppStore.resetAll(); Ui.resetState(); Ui.commit(); void Photos.clear()      // H: ook alle eigen achtergrondfoto's
+    AppStore.resetAll(); Ui.resetState(); Ui.commit(); void Photos.clear(); clearBgHidden()      // H: ook alle eigen achtergrondfoto's (31 dec: en de weggehaalde meegeleverde)
     Ui.fb = tr('reset_done')            // na de reset: in de (nieuwe) taal van het toestel
   }
   return (

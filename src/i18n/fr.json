@@ -1449,5 +1449,6 @@
  "month_never_head": "Jamais cochées",
  "sticky_top": "Fixer les onglets et le haut",
  "sticky_top_hint": "Activé : la date, la citation et les onglets restent en haut quand tu fais défiler. Désactivé : tout défile, pour plus de place.",
- "ov_today_only": "Vivre comme ne vaut que pour aujourd’hui."
+ "ov_today_only": "Vivre comme ne vaut que pour aujourd’hui.",
+ "bg_restore_famous": "Rétablir les photos fournies"
 }

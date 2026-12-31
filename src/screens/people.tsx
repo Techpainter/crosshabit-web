@@ -16,8 +16,7 @@ import {
   TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo, reducedMotion,
 } from '../ui'
 import { Photos } from '../core/photos'
-import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
-import type { FamousBg } from '../core/famous-bg'
+import { famousImages, famousRow, isWide, minuteOfDay } from '../core/backgrounds'
 import { today } from '../core/dates'
 import { playArrive } from './today'
 import type { DragHandle } from '../ui'
@@ -28,11 +27,11 @@ import { PersonAddBar, justAddedToPerson } from './person-add'
 import { AvatarRow, PersonAvatarSheet, type PendingPhoto } from './avatar'
 import { avatarKey, OvClock, PersonAvatar } from '../ui/persona'
 import { avatarUrl } from '../core/avatars'
-import { tapBg, chosenFor, ownSlots, pinnedFor, useMinute, useScreen } from '../ui/bglayer'
+import { tapBg, pinnedFor, personRow, rowIndexNow, setBgHidden, isBgHidden, famousCount, useMinute, useScreen } from '../ui/bglayer'
 import { loadRoleModels, roleLine, roleModelHits, roleModelsLoaded, type RoleModel } from '../core/rolemodels'
 import { capitalizeFirst } from '../core/personsearch'
 import { SearchAddBar } from './search-add'
-import { BgEditor, dropDraft, emptyDraft, saveDraft, type BgDraft } from './bg-editor'
+import { BgEditor, dropDraft, emptyDraft, saveDraft, type BgDraft, type FamousSlots } from './bg-editor'
 import { MOMENTS, PHONE_RATIO, bgSetOf, removeBgSet, renderedCrop } from '../core/personbg'
 import { searchInFlow } from '../ui/dom'
 
@@ -213,12 +212,17 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 <BgFold title={tr('person_avatar_bg_fold')} testId="avatar-achtergrond-uitklap">
                   <AvatarRow person={person} pending={av} setPending={v => { if (av?.url) URL.revokeObjectURL(av.url); setAv(v) }} />
                   <BgEditor owner={person.id} draft={bg ?? emptyDraft(person.id, person.id)} onChange={setBg} testId="achtergrond-rij"
-                    labels={[1, 2, 3, 4].map(n => tr('photo_0', n))} title={tr('person_background_row')} hint={tr('bg_hint_person')} />
+                    labels={[1, 2, 3, 4].map(n => tr('photo_0', n))} title={tr('person_background_row')} hint={tr('bg_hint_person')}
+                    famous={famousSlots(person)} nowSlot={bg == null ? nowSlotOf(person) : null} />
                 </BgFold>
               )}
               onSave={(n, r) => {
                 db.setPersonNameAndRole(person.id, n, r); Ui.commit()
-                if (bg != null) { void saveDraft(person.id, bg, person.id); setBg(null) }
+                if (bg != null) {
+                  // 31 dec: bij een bekend persoon onthoudt dit apparaat welke meegeleverde foto's weg zijn (vóór het bewaren, want de sleutel hoort bij de persoon)
+                  if (person.key != null && bg.hidden != null) setBgHidden(person.key, bg.hidden)
+                  void saveDraft(person.id, bg, person.id); setBg(null)
+                }
                 if (av != null) { if (av.blob) { void Photos.put(avatarKey(person.id), av.blob); AppStore.dbRaw.setPersonIconFirst(person.id, false); Ui.commit() } else void Photos.remove(avatarKey(person.id)) }
                 onEditDone()
               }} />
@@ -338,58 +342,49 @@ export function personDayBgs(person: Person): (string | null)[] | null {
  * groene ring. 18 dec: bekende personen tonen hun rij voor dit scherm (liggend of staand) in vaste volgorde; een tik kiest een beeld
  * (10 minuten, daarna weer op de klok). Eigen personen houden hun vier dagdelen.
  */
-function DayBgRow({ person }: { person: Person }) {
-  const fam = famousImages(person.key)
-  return fam != null && person.key != null ? <FamousBgRow fam={fam} personKey={person.key} /> : <OwnBgRow person={person} />
+/** 31 dec (gelijk aan Android): de meegeleverde foto's van een bekend persoon voor de vier vakjes in Persoon bewerken (staand), of undefined. */
+function famousSlots(person: Person): FamousSlots | undefined {
+  const fam = famousImages(person.key); const key = person.key; if (fam == null || key == null) return undefined
+  const row = famousRow(fam, false)
+  return { key, count: famousCount(fam), thumb: k => row[k]?.src ?? null, isHidden: k => isBgHidden(key, k) }
+}
+/** Het vakje dat nu als achtergrond staat, als je vandaag als deze persoon leeft (anders null). */
+function nowSlotOf(person: Person): number | null {
+  if (AppStore.db.overridePerson(today())?.id !== person.id) return null
+  const w = window.innerWidth, h = window.innerHeight; const row = personRow(person, w, h)
+  const i = rowIndexNow(person, row, minuteOfDay(), w, h); if (i < 0) return null
+  const it = row[i]; return 'fam' in it ? it.fam : it.own
 }
 
 /**
  * 18 dec: een tik op een beeld toont dat beeld nu; na 10 minuten wisselt het weer vanzelf op de klok. Een tweede tik op het huidige beeld
  * zet het vast tot middernacht (speldje); nog een tik maakt het los.
+ * 31 dec (gelijk aan Android): bij een bekend persoon dezelfde vier vakjes als in Persoon bewerken: meegeleverde en eigen foto's samen.
  */
-function FamousBgRow({ fam, personKey }: { fam: FamousBg; personKey: string }) {
+function DayBgRow({ person }: { person: Person }) {
   const minute = useMinute(); const [w, h] = useScreen(); const wide = isWide(w, h)
-  const row = famousRow(fam, wide); const chosen = chosenFor(personKey, w, h, row.length)
-  const now = chosen >= 0 ? chosen : rotationAt(minute, row.length); const pinned = pinnedFor(personKey, w, h, row.length)
+  const row = personRow(person, w, h); if (row.length === 0) return null
+  const fam = famousImages(person.key); const famRow = fam != null ? famousRow(fam, wide) : []
+  const imgs = personDayBgs(person)
+  const key = person.key ?? person.id
+  const now = rowIndexNow(person, row, minute, w, h); const pinned = pinnedFor(key, w, h, row.length)
   return (
     <div class="daybg" data-testid="dagdeel-achtergronden">
-      <div class={'daybg-grid' + (wide ? ' wide' : '')}>
-        {row.map((pk, i) => (
-          <button type="button" key={pk.src} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
-            aria-label={tr(i !== now ? 'choose_background_0' : pinned ? 'unpin_background_0' : 'pin_background_0', i + 1)}
-            data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)} onClick={() => tapBg(personKey, i, now, row.length)}>
-            <div class="daybg-img"><img src={pk.src} alt="" loading="lazy" style={{ objectPosition: pk.pos }} /></div>
-            <span class="daybg-lbl">{i !== now ? '' : pinned
-              ? <span class="daybg-pin"><SvgPaths paths={PIN} size={12} color="var(--ink)" />{tr('background_pinned')}</span>
-              : tr('daypart_now')}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function OwnBgRow({ person }: { person: Person }) {
-  // 19 dec (versie 25): zoals bij bekende personen: geen dagdeelwoorden, elke 10 minuten een ander beeld, tik = kiezen, nog een tik = vastzetten
-  const imgs = personDayBgs(person); const minute = useMinute(); const [w, h] = useScreen()
-  if (imgs == null) return null
-  const slots = ownSlots(person.id, w, h); const tiles = slots.map(k => imgs[k]).filter((x): x is string => x != null)
-  if (tiles.length === 0) return null
-  const chosen = chosenFor(person.id, w, h, slots.length)
-  const now = chosen >= 0 ? chosen : rotationAt(minute, slots.length); const pinned = pinnedFor(person.id, w, h, slots.length)
-  return (
-    <div class="daybg" data-testid="dagdeel-achtergronden">
-      <div class="daybg-grid">
-        {tiles.map((src, i) => (
-          <button type="button" key={i} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
-            aria-label={tr(i !== now ? 'choose_background_0' : pinned ? 'unpin_background_0' : 'pin_background_0', i + 1)}
-            data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)} onClick={() => tapBg(person.id, i, now, slots.length)}>
-            <div class="daybg-img"><img src={src} alt="" loading="lazy" /></div>
-            <span class="daybg-lbl">{i !== now ? '' : pinned
-              ? <span class="daybg-pin"><SvgPaths paths={PIN} size={12} color="var(--ink)" />{tr('background_pinned')}</span>
-              : tr('daypart_now')}</span>
-          </button>
-        ))}
+      <div class={'daybg-grid' + (wide && fam != null ? ' wide' : '')}>
+        {row.map((it, i) => {
+          const pk = 'fam' in it ? famRow[it.fam] : { src: imgs?.[it.own] ?? '', pos: undefined as string | undefined }
+          if (pk == null || pk.src === '') return null
+          return (
+            <button type="button" key={('fam' in it ? 'f' : 'o') + i} class={'daybg-tile daybg-pick' + (i === now ? ' now' : '')} aria-pressed={i === now}
+              aria-label={tr(i !== now ? 'choose_background_0' : pinned ? 'unpin_background_0' : 'pin_background_0', i + 1)}
+              data-testid={i === now ? 'achtergrond-nu' : 'achtergrond-' + (i + 1)} onClick={() => tapBg(key, i, now, row.length)}>
+              <div class="daybg-img"><img src={pk.src} alt="" loading="lazy" style={pk.pos ? { objectPosition: pk.pos } : undefined} /></div>
+              <span class="daybg-lbl">{i !== now ? '' : pinned
+                ? <span class="daybg-pin"><SvgPaths paths={PIN} size={12} color="var(--ink)" />{tr('background_pinned')}</span>
+                : tr('daypart_now')}</span>
+            </button>
+          )
+        })}
       </div>
     </div>
   )
