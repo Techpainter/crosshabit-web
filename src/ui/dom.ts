@@ -246,39 +246,66 @@ export function pickDate(initial: string, onPick: (key: string) => void, anchor?
   pickerFallback.ask?.({ kind: 'date', value: initial, onPick, anchor: anchor?.getBoundingClientRect() ?? null })
 }
 
-/** 19 dec (versie 25): naar een element springen (na het tekenen) en het even laten opvallen. */
+/**
+ * 19 dec (versie 25): naar een element springen (na het tekenen) en het even laten opvallen.
+ * 30 dec (wens van Techpainter, gelijk aan Android): in één vloeiende beweging. Eerst wachten tot de lijst stilstaat (de treffers en het
+ * toetsenbord zijn weg, een map is opengeklapt), dan met ease-in/ease-out precies naar de plek onder de zoekbalk (of onder de tabs),
+ * zonder na te schuiven. Daarna wordt het resultaat duidelijk even groter, vanaf de bovenkant, boven de andere kaarten.
+ * Met "minder beweging": meteen erheen en kort een salie rand.
+ */
 export function jumpTo(selector: string): void {
-  setTimeout(() => {
-    const el = document.querySelector<HTMLElement>(selector); if (!el) return
-    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-    const r = el.getBoundingClientRect(); const vh = window.innerHeight
-    // 22 dec (Techpainter, ook op Android): met een zoekrij komt het gevonden resultaat precies onder de zachte rand van het glas onder
-    // de zoekbalk, zodat er geen andere habit of persoon boven te zien is; daarna wordt nog eens bijgestuurd als de lijst intussen veranderde
-    const under = underSearch()
-    const inView = under == null && r.top >= 0 && r.bottom <= vh
-    if (under != null) {
-      const go = (smooth: boolean) => { const d = el.getBoundingClientRect().top - (underSearch() ?? under); if (Math.abs(d) > 1.5) window.scrollBy({ top: d, behavior: smooth ? 'smooth' : 'auto' }) }
-      go(!calm)
-      let fixed = false; const fix = () => { if (fixed) return; fixed = true; window.removeEventListener('scrollend', fix); go(false) }
-      window.addEventListener('scrollend', fix); setTimeout(fix, 700)
-    } else el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
-    // 21 dec (versie 27, Techpainter): het gevonden resultaat wordt kort en subtiel groter, pas als het scrollen klaar is
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  let last = NaN; let still = 0; const t0 = performance.now()
+  const wait = () => {
+    const el = document.querySelector<HTMLElement>(selector)
+    if (el != null) { const top = el.getBoundingClientRect().top; if (Math.abs(top - last) < .5) still++; else still = 0; last = top }
+    if ((el == null || still < 3) && performance.now() - t0 < 450) { requestAnimationFrame(wait); return }
+    if (el != null) go(el)
+  }
+  const go = (el: HTMLElement) => {
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    const from = window.scrollY
+    const d = Math.max(-from, Math.min(max - from, el.getBoundingClientRect().top - jumpTarget()))
     const show = () => {
-      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
-      setTimeout(() => el.classList.remove('flash'), calm ? 900 : 560)
+      if (calm) { el.classList.add('jump-ring'); setTimeout(() => el.classList.remove('jump-ring'), 900); return }
+      el.classList.remove('jump-grow'); void el.offsetWidth; el.classList.add('jump-grow')
+      setTimeout(() => el.classList.remove('jump-grow'), 720)
     }
-    if (inView || calm) { show(); return }
-    let done = false; const once = () => { if (done) return; done = true; window.removeEventListener('scrollend', once); show() }
-    window.addEventListener('scrollend', once); setTimeout(once, 260)      // 22 dec (Techpainter): het opveren iets eerder
-  }, 80)
+    if (Math.abs(d) <= 1) { show(); return }
+    if (calm) { window.scrollTo(0, from + d); show(); return }
+    const ms = Math.min(620, 280 + Math.abs(d) * .35)              // verder weg iets langer, nooit traag
+    const start = performance.now()
+    const ease = (x: number) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / ms); window.scrollTo(0, from + d * ease(k))
+      if (k < 1) requestAnimationFrame(step); else show()
+    }
+    requestAnimationFrame(step)
+  }
+  setTimeout(() => requestAnimationFrame(wait), 40)
+}
+
+/** Waar de bovenkant van een gevonden resultaat moet komen: net onder het glas van de zoekbalk tijdens het zoeken, anders onder de tabs. */
+function jumpTarget(): number {
+  const u = underSearch(); if (u != null) return u
+  if (document.documentElement.classList.contains('unpinned')) return 12
+  const tabs = document.querySelector<HTMLElement>('.tabs')
+  return tabs != null ? tabs.getBoundingClientRect().bottom + 6 : 12
 }
 
 /** Waar de zachte rand van het glas onder een vaste zoekrij eindigt (in px vanaf de bovenkant van het venster), of null zonder zoekrij. */
 function underSearch(): number | null {
   const el = document.querySelector<HTMLElement>('.search-sticky'); if (el == null) return null
+  // 30 dec (gelijk aan Android): de zoekrij blijft alleen staan zolang je zoekt (tekst in het veld of het veld actief)
+  if (!searchHolds(el)) return null
   const top = parseFloat(getComputedStyle(el).top); if (!Number.isFinite(top)) return null
   const srow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--srow-h')) || el.offsetHeight
   return top + srow + JUMP_GAP
+}
+/** 30 dec: blijft de zoekrij staan? Alleen zolang er tekst in het zoekveld staat of het veld actief is. */
+export function searchHolds(el: Element | null = document.querySelector('.search-sticky')): boolean {
+  const inp = el?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea'); if (inp == null) return false
+  return inp.value.trim() !== '' || document.activeElement === inp
 }
 /** 22 dec (Techpainter): zoveel loopt het glas met zijn zachte rand onder de zoekrij door (gelijk aan het glas in ui.css) */
 const JUMP_GAP = 12
@@ -294,4 +321,15 @@ export function searchInFlow(): void {
   const natural = next.getBoundingClientRect().top - mb - el.offsetHeight      // waar de rij zonder vastzetten zou staan
   const now = el.getBoundingClientRect().top
   if (natural < now - 1) window.scrollBy({ top: natural - now, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
+/**
+ * 30 dec (wens van Techpainter, gelijk aan Android): Tabs en bovenkant vastzetten. Per apparaat (localStorage), niet in de export, zodat het
+ * exportformaat gelijk blijft aan Android. Standaard aan. Uit: datum, quote en tabs scrollen mee (html.unpinned).
+ */
+const PIN_TOP_KEY = 'crosshabit-vast'
+export const TopPin = {
+  on(): boolean { try { return localStorage.getItem(PIN_TOP_KEY) !== '0' } catch { return true } },
+  set(v: boolean): void { try { if (v) localStorage.removeItem(PIN_TOP_KEY); else localStorage.setItem(PIN_TOP_KEY, '0') } catch { /* alleen in het geheugen */ } TopPin.apply() },
+  apply(): void { document.documentElement.classList.toggle('unpinned', !TopPin.on()) },
 }

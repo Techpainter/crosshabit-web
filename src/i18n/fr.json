@@ -1446,5 +1446,7 @@
  "month_empty_hint": "Coche une habitude dans Jour, elle apparaîtra ici.",
  "month_show_n.one": "Afficher {0} habitude",
  "month_show_n.other": "Afficher {0} habitudes",
- "month_never_head": "Jamais cochées"
+ "month_never_head": "Jamais cochées",
+ "sticky_top": "Fixer les onglets et le haut",
+ "sticky_top_hint": "Activé : la date, la citation et les onglets restent en haut quand tu fais défiler. Désactivé : tout défile, pour plus de place."
 }

@@ -102,7 +102,7 @@ export function MonthScreen() {
   const label = tr('search_your_habits')
   const top = (
     <>
-      <div ref={header} style={{ display: 'flex', alignItems: 'center', width: '100%', paddingBottom: 8 }}>
+      <div ref={header} class="onphoto" style={{ display: 'flex', alignItems: 'center', width: '100%', paddingBottom: 8 }}>
         <NavBtn txt="‹" label={tr('previous_month')} enabled onClick={() => setOff(o => o - 1)} />
         <div role="heading" aria-level={2} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', color: 'var(--ink)', fontSize: 16, lineHeight: '24px', fontWeight: 700 }}>{monthTitle(first, db.lang)}</div>
         <NavBtn txt="›" label={tr('next_month')} enabled={off < 0} onClick={() => { if (off < 0) setOff(o => o + 1) }} />

@@ -269,7 +269,7 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, ctx, handle
       {/* 5.9 (1.3): zelfde in- en uitklapanimatie als in Maand */}
       <Expand open={expanded && !renaming}>
         <div style={{ paddingTop: 6, paddingLeft: 10 }}>
-          {habits.length === 0 && <Muted text={Ui.habitStatus() !== '' ? tr('no_habits_with_this_filter') : tr('empty_drag_a_habit_here')} size={13} style={{ padding: 6 }} />}
+          {habits.length === 0 && <Muted text={Ui.habitStatus() !== '' ? tr('no_habits_with_this_filter') : tr('empty_drag_a_habit_here')} size={13} class="onbg" style={{ padding: 6 }} />}
           <HabitList habits={habits} searchLabel={searchLabel} ctx={ctx} />
         </div>
       </Expand>

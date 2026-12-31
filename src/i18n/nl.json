@@ -1446,5 +1446,7 @@
  "month_empty_hint": "Vink een habit af in Dag, dan staat hij hier.",
  "month_show_n.one": "{0} habit tonen",
  "month_show_n.other": "{0} habits tonen",
- "month_never_head": "Nog nooit afgevinkt"
+ "month_never_head": "Nog nooit afgevinkt",
+ "sticky_top": "Tabs en bovenkant vastzetten",
+ "sticky_top_hint": "Aan: datum, quote en tabs blijven bovenaan als je scrolt. Uit: alles scrolt mee, zodat je meer ruimte hebt."
 }

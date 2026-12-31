@@ -10,7 +10,7 @@ import { Expand } from './month-card'
 import { AppStore, Ui } from '../state'
 import { Planner } from '../core/planner'
 import { tr, trn } from '../core/i18n'
-import { Btn, SwitchLine, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
+import { Btn, SwitchLine, TopPin, LanguageDropdown, BottomSheet, PillGroup, SvgPaths, DayTokens, dayFontFamily,
   SUN, MOON, MONITOR, CHEVRON_DOWN, Feedback } from '../ui'
 import { CHANGELOG, changeItems } from '../core/changelog'
 import { I18n } from '../core/i18n'
@@ -136,6 +136,7 @@ function SCard({ title, text, danger = false, testId, compact = false, small = f
 
 function AppearanceCard() {
   const s = AppStore.db.settings
+  const [pinned, setPinned] = useState(TopPin.on())
   return (
     <SCard>
       <PillGroup label={tr('appearance')} testId="weergave" value={s.theme === 'light' || s.theme === 'dark' ? s.theme : 'auto'}
@@ -143,6 +144,10 @@ function AppearanceCard() {
         onPick={v => { s.theme = v; Ui.commit() }} />
       {/* briefing 6: alleen bij Auto de korte uitleg */}
       {s.theme !== 'light' && s.theme !== 'dark' && <p class="scard-text" style={{ margin: '10px 0 0' }}>{tr('theme_follows')}</p>}
+      {/* 30 dec (wens van Techpainter, gelijk aan Android): zelf kiezen of het bovenste blok bij scrollen blijft staan (per apparaat) */}
+      <div style={{ marginTop: 14 }} data-testid="vastzetten">
+        <SwitchLine title={tr('sticky_top')} desc={tr('sticky_top_hint')} checked={pinned} onChange={v => { TopPin.set(v); setPinned(v) }} />
+      </div>
     </SCard>
   )
 }

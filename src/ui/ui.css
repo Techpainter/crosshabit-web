@@ -2253,8 +2253,9 @@ html:has(.search-sticky) .frame > .datebar::before { bottom: calc(-1 * (var(--qu
 html.has-bg:has(.search-sticky) .frame::before { height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 34px) !important; --soft: 26px; }
 html.has-bg .persona-bar::before { background: radial-gradient(ellipse closest-side, rgb(255 255 255 / 0.720) 0.0%, rgb(255 255 255 / 0.710) 8.3%, rgb(255 255 255 / 0.681) 16.7%, rgb(255 255 255 / 0.633) 25.0%, rgb(255 255 255 / 0.569) 33.3%, rgb(255 255 255 / 0.492) 41.7%, rgb(255 255 255 / 0.405) 50.0%, rgb(255 255 255 / 0.313) 58.3%, rgb(255 255 255 / 0.222) 66.7%, rgb(255 255 255 / 0.138) 75.0%, rgb(255 255 255 / 0.067) 83.3%, rgb(255 255 255 / 0.018) 91.7%, rgb(255 255 255 / 0.000) 100.0%) !important; }
 :root[data-theme="dark"].has-bg .persona-bar::before { background: radial-gradient(ellipse closest-side, rgb(22 25 29 / 0.720) 0.0%, rgb(22 25 29 / 0.710) 8.3%, rgb(22 25 29 / 0.681) 16.7%, rgb(22 25 29 / 0.633) 25.0%, rgb(22 25 29 / 0.569) 33.3%, rgb(22 25 29 / 0.492) 41.7%, rgb(22 25 29 / 0.405) 50.0%, rgb(22 25 29 / 0.313) 58.3%, rgb(22 25 29 / 0.222) 66.7%, rgb(22 25 29 / 0.138) 75.0%, rgb(22 25 29 / 0.067) 83.3%, rgb(22 25 29 / 0.018) 91.7%, rgb(22 25 29 / 0.000) 100.0%) !important; }
-html.in-settings .frame > .datebar, html.in-settings .frame > .quote-wrap, html.in-settings .tabs { position: relative !important; top: auto !important; }
-html.in-settings .frame > .datebar::before { display: none !important; }
+/* 30 dec (Techpainter, gelijk aan Android): Tabs en bovenkant vastzetten uit = datum, quote en tabs scrollen mee (ook in Instellingen volgens die keuze) */
+html.unpinned .frame > .datebar, html.unpinned .frame > .quote-wrap, html.unpinned .tabs { position: relative !important; top: auto !important; }
+html.unpinned .frame > .datebar::before { display: none !important; }
 /* 22 dec (Techpainter): het verloop op de groene knop iets duidelijker, zoals bij de habits */
 html:root .tabs .tab.tab[aria-selected="true"]::after { background: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(255 255 255 / .04) 50%, rgb(0 0 0 / .1)), #5F8369 !important; }
 html:root[data-theme="dark"] .tabs .tab.tab[aria-selected="true"]::after { background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .04) 50%, rgb(0 0 0 / .12)), #93B59C !important; }
@@ -2306,3 +2307,58 @@ html.has-bg .persona-bar::before { left: -8px !important; width: min(264px, 78%)
 .sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard { border-top: 1px solid rgb(40 30 15 / .14) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .55) !important; }
 :root[data-theme="dark"] :is(.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard) { border-top-color: rgb(0 0 0 / .45) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard) { border-top-color: rgb(0 0 0 / .45) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07) !important; } }
+
+/* ---------------- 31 dec: glas en doorzichtigheid zoals Android 5.14 ---------------- */
+/* 30 dec (Techpainter): de zoekrij scrolt mee en blijft alleen staan zolang je zoekt (tekst in het veld of het veld actief) */
+html:not(.search-holds) .search-sticky { position: relative !important; top: auto !important; z-index: 1 !important; }
+html.unpinned.search-holds .search-sticky { top: calc(var(--safe-top) + 8px) !important; }
+/*
+ * Glas: alleen wazig (geen tint), net als Android: de foto erachter wordt vervaagd met dezelfde sterkte als in de kaarten, en de
+ * pagina eronder (achtergrondkleur plus de foto op de gekozen zichtbaarheid) maakt dat het glas bij 50 en 100 % even wazig oogt.
+ * Dicht tot de onderkant van de tabbalk, daarna in 6 px een zachte S-curve (geen lijntje), zodat het net onder de tabs stopt.
+ * Tijdens het zoeken loopt het door tot net onder de zoekbalk, met een korte zachte rand.
+ */
+:root { --frost: blur(14px) saturate(1.05); --frost-end: 6px; }
+html.has-bg .frame::before { background: transparent !important; -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important;
+  height: calc(var(--tabs-bottom, 110px) + var(--frost-end)) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--frost-end)), rgb(0 0 0 / .84) calc(100% - var(--frost-end) * .75), rgb(0 0 0 / .5) calc(100% - var(--frost-end) * .5), rgb(0 0 0 / .16) calc(100% - var(--frost-end) * .25), transparent) !important;
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--frost-end)), rgb(0 0 0 / .84) calc(100% - var(--frost-end) * .75), rgb(0 0 0 / .5) calc(100% - var(--frost-end) * .5), rgb(0 0 0 / .16) calc(100% - var(--frost-end) * .25), transparent) !important; }
+html.has-bg.search-holds:has(.search-sticky) .frame::before { --frost-end: 12px; height: calc(var(--tabs-bottom, 110px) + 10px + var(--srow-h, 56px) + 12px) !important; }
+/* bij scrollen: de laag die meeloopt met het vaste blok; zonder foto de achtergrondkleur zelf, met foto alleen wazig */
+.frame > .datebar::before { --frost-end: 6px; bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px) + var(--frost-end))) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--frost-end)), rgb(0 0 0 / .84) calc(100% - var(--frost-end) * .75), rgb(0 0 0 / .5) calc(100% - var(--frost-end) * .5), rgb(0 0 0 / .16) calc(100% - var(--frost-end) * .25), transparent) !important;
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--frost-end)), rgb(0 0 0 / .84) calc(100% - var(--frost-end) * .75), rgb(0 0 0 / .5) calc(100% - var(--frost-end) * .5), rgb(0 0 0 / .16) calc(100% - var(--frost-end) * .25), transparent) !important; }
+html:not(.has-bg) .frame > .datebar::before { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.has-bg .frame > .datebar::before { background: transparent !important; -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important; }
+html.search-holds:has(.search-sticky) .frame > .datebar::before { --frost-end: 12px; bottom: calc(-1 * (var(--quote-h, 0px) + var(--tabs-h, 58px) + 10px + var(--srow-h, 56px) + 12px)) !important; }
+/* niet vastgezet en toch aan het zoeken: de zoekrij staat bovenaan, het glas loopt vanaf de bovenkant van het scherm tot net onder de zoekbalk */
+html.unpinned.search-holds .search-sticky::before { display: block !important; content: ''; position: absolute; left: -14px; right: -14px; top: calc(-1 * (var(--safe-top) + 8px)) !important;
+  bottom: -12px !important; height: auto !important; z-index: -1; pointer-events: none; opacity: 1 !important; background: var(--bg) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent) !important; }
+html.unpinned.search-holds.has-bg .search-sticky::before { background: transparent !important; -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important; }
+/* 31 dec (Techpainter): de blur in de kaarten even sterk als onder de tabs */
+html.has-bg :is(.habitrow, .dcard, .card, .scard, .quote, .suggest-box, .mcard, .archive-row, .tf, .tf44, .bottombar, .agendarow, .agendaday, .folderhead,
+  .foldrow, .grip-count, .datepill, .fchip, .filterchip, [data-testid=persoon-kaart], .sheet, .daybox, .sgroup) { -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+/*
+ * 30 dec (Techpainter, gelijk aan Android): teksten en icoontjes die los op de foto staan, volgen de helderheid van de foto. In licht bij een
+ * (middel)donkere foto wit, in donker bij een lichte foto bijna zwart. .onphoto zet de kleuren voor alles erin (ook icoontjes met var(--ink));
+ * velden en knoppen met een eigen, bijna dekkende achtergrond houden de kleuren van het thema.
+ */
+:root { --t-ink: #2B2620; --t-muted: #4A443C; --t-soft: #766B5E; }
+:root[data-theme="dark"] { --t-ink: #EEF1F4; --t-muted: #AEB6C0; --t-soft: #AEB6C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --t-ink: #EEF1F4; --t-muted: #AEB6C0; --t-soft: #AEB6C0; } }
+:root.bg-dark-page :is(.onphoto, .frame > .datebar, .search-sticky) { --ink: #FFFFFF; --muted: rgb(255 255 255 / .9); --soft-text: rgb(255 255 255 / .9); text-shadow: 0 1.5px 4px rgb(0 0 0 / .4); }
+:root.bg-light-page :is(.onphoto, .frame > .datebar, .search-sticky) { --ink: #1B1814; --muted: rgb(27 24 20 / .86); --soft-text: rgb(27 24 20 / .86); text-shadow: 0 1.5px 4px rgb(255 255 255 / .5); }
+:root.bg-light-page :is(.foldheader > span, .onbg, .done-empty, .myself-line) { color: rgb(27 24 20 / .9) !important; text-shadow: 0 1.5px 4px rgb(255 255 255 / .5) !important; }
+:root.bg-dark-page .month-never > i, :root.bg-light-page .month-never > i { background: currentColor; }
+:is(.onphoto, .frame > .datebar, .search-sticky) :is(.tf, .tf44, .datepill, .month-pill, .suggest-box, .pbar, .fchip, .filterchip, .rowchip) { --ink: var(--t-ink); --muted: var(--t-muted); --soft-text: var(--t-soft); text-shadow: none; }
+/* zijn de kaarten zelf (met de foto erdoor) echt donker in licht of licht in donker, dan de tekstkleuren van het andere thema */
+:root[data-theme="light"].cards-flip .frame { --ink: #EEF1F4; --muted: #AEB6C0; --soft-text: #AEB6C0; }
+:root[data-theme="dark"].cards-flip .frame { --ink: #2B2620; --muted: #4A443C; --soft-text: #766B5E; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]).cards-flip .frame { --ink: #EEF1F4; --muted: #AEB6C0; --soft-text: #AEB6C0; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]).cards-flip .frame { --ink: #2B2620; --muted: #4A443C; --soft-text: #766B5E; } }
+.cards-flip .frame :is(.tf, .tf44, .suggest-box, .month-pill, .menu, .popmenu, .sheet) { --ink: var(--t-ink); --muted: var(--t-muted); --soft-text: var(--t-soft); }
+/* 31 dec (Techpainter): bij het verschijnen of verdwijnen van de foto vagen de teksten in 0,9 s mee; bij de schuifregelaar meteen */
+html.photo-fade :is(.onphoto, .frame > .datebar, .search-sticky, .onbg, .foldheader, .done-empty, .myself-line, .persona-text),
+html.photo-fade :is(.onphoto, .frame > .datebar, .search-sticky) :is(*, svg *) { transition: color 900ms ease, stroke 900ms ease, fill 900ms ease, text-shadow 900ms ease !important; }
+@media (prefers-reduced-motion: reduce) { html.photo-fade * { transition-duration: 0ms !important; } }

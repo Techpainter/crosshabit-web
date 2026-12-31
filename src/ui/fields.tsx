@@ -224,7 +224,7 @@ export function TextField(pr: TextFieldProps) {
       {hasTrail && (
         <span class="tf-trail">
           {clearable && value !== '' && <button type="button" class="iconbtn" style={{ width: 40, height: 40, color: 'var(--muted)', fontSize: 15 }} aria-label={tr('clear_search')}
-            onPointerDown={e => e.preventDefault()} onClick={() => { onValue(''); own.current?.focus() }}>✕</button>}
+            onPointerDown={e => e.preventDefault()} onClick={() => { onValue(''); own.current?.blur() }}>✕</button>}      {/* 30 dec (wens van Techpainter): het kruisje wist de tekst en sluit het zoeken meteen (geen toetsenbord, geen treffers) */}
           {micLabel != null && <SpeechMic value={value} max={max} label={micLabel} onValue={onValue} />}
           {trailing}
         </span>

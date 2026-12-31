@@ -5,14 +5,14 @@
  * De pagina zelf scrolt (Ui.scroll = document.scrollingElement).
  */
 import { SettingsPulse } from './screens/settings'
-import { BgLayer, cardVars, useBgSource } from './ui/bglayer'
+import { BgLayer, bgShown, cardVars, useBgSource } from './ui/bglayer'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { AppStore, Ui } from './state'
 import { tr } from './core/i18n'
 import { Quotes } from './core/quotes'
 import { today, parseKey } from './core/dates'
 import { DateBar, GEAR, QuoteIcon, SvgPaths, Dialog, TextBtn, textWidth, usePal, reducedMotion, lockScroll, scrollToTop } from './ui'
-import { pickerFallback, jumpTo } from './ui/dom'
+import { pickerFallback, jumpTo, TopPin, searchHolds } from './ui/dom'
 import { NEW_FOLDER } from './core/model'
 import { DatePopover } from './ui/datepop'
 import { TodayScreen } from './screens/today'
@@ -82,7 +82,18 @@ export function App() {
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])
   // 22 dec (Techpainter, ook op Android): in Instellingen blijven datumregel en tabs niet staan, zodat je bovenaan de instellingen ziet
+  // 30 dec (Techpainter, gelijk aan Android): ook in Instellingen volgens de keuze Tabs en bovenkant vastzetten (html.unpinned)
   useEffect(() => { document.documentElement.classList.toggle('in-settings', tab === 4) }, [tab])
+  useEffect(() => { TopPin.apply() }, [])
+  // 30 dec (Techpainter, gelijk aan Android): de zoekrij scrolt mee en blijft alleen staan zolang je zoekt (tekst in het veld of het veld actief)
+  useEffect(() => {
+    const upd = () => document.documentElement.classList.toggle('search-holds', searchHolds())
+    const later = () => setTimeout(upd, 0)
+    document.addEventListener('focusin', upd); document.addEventListener('focusout', later); document.addEventListener('input', upd, true)
+    const t = setInterval(upd, 500)          // ook als een zoekterm van buitenaf leeg wordt (springen naar een resultaat, tabwissel)
+    upd()
+    return () => { document.removeEventListener('focusin', upd); document.removeEventListener('focusout', later); document.removeEventListener('input', upd, true); clearInterval(t) }
+  }, [])
   // 22 dec: de hoogte van alleen de zoekrij (zonder de treffers eronder), zodat het laagje erachter niet meerekt als de treffers openklappen
   useEffect(() => {
     const st = document.documentElement.style
@@ -117,7 +128,9 @@ export function App() {
   const leave = () => { Ui.fb = ''; Ui.openSwipe = null }
   // 11 dec: achtergrond van de persoon die je vandaag uitprobeert; kaarten en balkjes krijgen dan de ingestelde doorzichtigheid
   const bgSrc = useBgSource(); const pal = usePal()
-  const frameStyle = bgSrc != null ? cardVars(pal, AppStore.db.settings.bgCards) : undefined
+  // 31 dec (Techpainter, gelijk aan Android): de kaarten worden in hetzelfde tempo als de foto dicht of doorzichtig
+  const shown = bgShown.value
+  const frameStyle = bgSrc != null || shown > 0 ? cardVars(pal, AppStore.db.settings.bgCards, shown) : undefined
   return (
     <>
       <BgLayer pick={bgSrc} />

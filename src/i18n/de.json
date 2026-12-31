@@ -1446,5 +1446,7 @@
  "month_empty_hint": "Hake ein Habit in Tag ab, dann erscheint es hier.",
  "month_show_n.one": "{0} Habit anzeigen",
  "month_show_n.other": "{0} Habits anzeigen",
- "month_never_head": "Noch nie abgehakt"
+ "month_never_head": "Noch nie abgehakt",
+ "sticky_top": "Tabs und Kopfzeile fixieren",
+ "sticky_top_hint": "An: Datum, Zitat und Tabs bleiben beim Scrollen oben. Aus: alles scrollt mit, so hast du mehr Platz."
 }

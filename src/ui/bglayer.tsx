@@ -20,6 +20,10 @@ export const BG_FADE_MS = 2500
 export const BG_OUT_MS = 800
 /** 14 dec (9.1): bij het wisselen tussen Leef-als en eigen dag vervaagt de achtergrond in 800 ms (anders, bij een nieuw dagdeel, in 2,5 s). */
 export const BG_SWITCH_MS = 700
+/** 30 dec (Techpainter, gelijk aan Android): onder deze helderheid van de foto (licht thema) worden grijze teksten op de foto wit */
+export const DARK_PAGE = 0.64
+/** 30 dec: boven deze helderheid (donker thema) worden lichte teksten op de foto bijna zwart */
+export const LIGHT_PAGE = 0.58
 
 /**
  * Minuut van de dag: één gedeelde klok voor de achtergrond en de persoonskaart, die precies op de minuut tikt (19 dec: twee losse klokjes
@@ -116,9 +120,28 @@ export function useBgSource(): BgPick | null {
   return personBg(p, minute, w, h) ?? own(ownBg(APP_BG, 0, w, h))
 }
 
-/** Kaarten en balkjes met [pct] % doorzichtigheid (alleen de vlakken, nooit de inhoud). */
-export function cardVars(p: Pal, pct: number): JSX.CSSProperties {
-  const a = Math.max(0, Math.min(1, 1 - pct / 100))
+/**
+ * 31 dec (Techpainter, gelijk aan Android): hoe ver de foto nu te zien is (0..1). De kaarten worden in hetzelfde tempo als de foto dicht of
+ * doorzichtig, zonder abrupt laatste stukje (in stapjes van 5 %, zodat de pagina niet elk beeld opnieuw opbouwt).
+ */
+export const bgShown = signal(0)
+let shownAnim = 0
+function animateShown(to: number, ms: number): void {
+  cancelAnimationFrame(shownAnim)
+  const from = bgShown.peek(); if (ms <= 0 || from === to) { bgShown.value = to; return }
+  const t0 = performance.now()
+  const ease = (x: number) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2          // ease-in-out, zoals de foto
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / ms); const v = Math.round((from + (to - from) * ease(k)) * 20) / 20
+    if (v !== bgShown.peek()) bgShown.value = v
+    if (k < 1) shownAnim = requestAnimationFrame(step)
+  }
+  shownAnim = requestAnimationFrame(step)
+}
+
+/** Kaarten en balkjes met [pct] % doorzichtigheid (alleen de vlakken, nooit de inhoud); [shown] = hoe ver de foto te zien is (31 dec). */
+export function cardVars(p: Pal, pct: number, shown = 1): JSX.CSSProperties {
+  const a = 1 - (1 - Math.max(0, Math.min(1, 1 - pct / 100))) * Math.max(0, Math.min(1, shown))
   return {
     '--surface': alpha(p.surface, a), '--date-bg': alpha(p.dateBg, a), '--bar-bg': alpha(p.bg, a),
     '--seg-bg': alpha(p.dark ? '#333840' : '#F8F3EA', a),
@@ -142,6 +165,7 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
     const sw = OvClock.busy(); setSwitching(sw)
     const fast = reducedMotion() && !sw         // fixes v3 (36): de wissel houdt ook bij Verminder beweging de cross-dissolve
     if (src == null) {
+      animateShown(0, fast ? 0 : sw ? BG_SWITCH_MS : BG_OUT_MS)
       setLayers(l => l.map(x => ({ ...x, shown: false })))
       // 13 dec (3.4): bij uitzetten vervaagt de achtergrond meteen en snel; pas daarna gaat de laag weg
       later(() => setLayers(l => l.filter(x => x.shown)), fast ? 0 : BG_OUT_MS + 50)
@@ -149,6 +173,7 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
     }
     const id = ++seq; const img = new Image()
     img.onload = () => {
+      animateShown(1, fast ? 0 : sw ? BG_SWITCH_MS : BG_FADE_MS)
       setLayers(l => [...l.filter(x => x.shown).slice(-1), { id, src, pos, shown: fast }])
       if (!fast) requestAnimationFrame(() => requestAnimationFrame(() => setLayers(l => l.map(x => (x.id === id ? { ...x, shown: true } : x)))))
       later(() => setLayers(l => l.filter(x => x.id >= id)), fast ? 0 : (sw ? BG_SWITCH_MS : BG_FADE_MS) + 50)          // daarna alleen de nieuwe (of nog nieuwere)
@@ -161,29 +186,44 @@ export function BgLayer({ pick }: { pick: BgPick | null }) {
   useEffect(() => { document.documentElement.classList.toggle('has-bg', any) }, [any])
   // 22 dec: met een sterke foto (80 % of meer) worden de tabbladen lichtgrijs
   useEffect(() => { document.documentElement.classList.toggle('bg-strong', any && pct >= 80) }, [any, pct])
-  // 22 dec: is de achtergrond bovenin (waar "Leef als …" staat) donker, dan wordt die tekst wit, ook in licht
+  // 22 dec: is de achtergrond bovenin (waar "Leef als …" staat) donker, dan wordt die tekst wit, ook in licht.
+  // 30 dec (Techpainter, gelijk aan Android): teksten en icoontjes die los op de foto staan, volgen de helderheid van de hele foto: in licht
+  // al bij een middeldonkere foto wit (bg-dark-page), in donker bij een lichte foto bijna zwart (bg-light-page). Zijn de kaarten zelf (met
+  // de foto erdoor) echt donker in licht of licht in donker, dan krijgen de teksten de kleuren van het andere thema (cards-flip).
+  // 31 dec: bij het verschijnen of verdwijnen van de foto vagen de teksten in 0,9 s mee (photo-fade); bij de schuifregelaar meteen.
+  const cards = AppStore.db.settings.bgCards
+  const present = any && src != null
+  const wasPresent = useRef(present)
   useEffect(() => {
-    if (!any || src == null) { document.documentElement.classList.remove('bg-dark', 'bg-dark-page'); return }
+    if (wasPresent.current === present) return; wasPresent.current = present
+    const root = document.documentElement; root.classList.add('photo-fade')
+    const t = setTimeout(() => root.classList.remove('photo-fade'), 1500); return () => clearTimeout(t)
+  }, [present])
+  useEffect(() => {
+    const root = document.documentElement
+    const clear = () => root.classList.remove('bg-dark', 'bg-dark-page', 'bg-light-page', 'cards-flip')
+    if (!present || src == null) { clear(); return }
     const img = new Image(); img.crossOrigin = 'anonymous'; let done = false
     img.onload = () => {
       if (done) return
       try {
         const c = document.createElement('canvas'); c.width = 24; c.height = 36; const g = c.getContext('2d'); if (!g) return
-        g.drawImage(img, 0, 0, 24, 36); const d = g.getImageData(0, 0, 24, 12).data; let sum = 0
-        for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255
-        const lum = sum / (d.length / 4); const dark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') == null && matchMedia('(prefers-color-scheme: dark)').matches)
-        const page = dark ? 0.12 : 0.9; const shown = page + (lum - page) * (pct / 100)
-        document.documentElement.classList.toggle('bg-dark', shown < 0.5)
-        // 22 dec (Techpainter, ook op Android): de hele foto voor tekst die los op de pagina staat (To-do's, Gedaan, de uitleg, je afspraken)
-        const all = g.getImageData(0, 0, 24, 36).data; let s2 = 0
-        for (let i = 0; i < all.length; i += 4) s2 += (0.2126 * all[i] + 0.7152 * all[i + 1] + 0.0722 * all[i + 2]) / 255
-        const shownAll = page + (s2 / (all.length / 4) - page) * (pct / 100)
-        document.documentElement.classList.toggle('bg-dark-page', !dark && shownAll < 0.5)
+        g.drawImage(img, 0, 0, 24, 36)
+        const lumOf = (d: Uint8ClampedArray) => { let sum = 0; for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; return sum / (d.length / 4) }
+        const top = lumOf(g.getImageData(0, 0, 24, 12).data); const lum = lumOf(g.getImageData(0, 0, 24, 36).data)
+        const dark = root.getAttribute('data-theme') === 'dark' || (root.getAttribute('data-theme') == null && matchMedia('(prefers-color-scheme: dark)').matches)
+        const k = pct / 100; const page = dark ? 0.15 : 0.9
+        root.classList.toggle('bg-dark', page + (top - page) * k < 0.5)
+        root.classList.toggle('bg-dark-page', !dark && page + (lum - page) * k < DARK_PAGE)
+        root.classList.toggle('bg-light-page', dark && page + (lum - page) * k > LIGHT_PAGE)
+        const cardA = Math.max(0, Math.min(1, 1 - cards / 100)); const surf = dark ? 0.14 : 0.96
+        const eff = cardA * surf + (1 - cardA) * (page + (lum - page) * k)
+        root.classList.toggle('cards-flip', dark ? eff > 0.55 : eff < 0.5)
       } catch { /* geen toegang tot de pixels */ }
     }
     img.src = src
     return () => { done = true }
-  }, [any, src, pct])
+  }, [present, src, pct, cards])
   if (!any) return null
   return (
     <div class={'app-bg' + (src == null ? ' out' : '') + (switching ? ' bgswitch' : '')} aria-hidden="true" style={{ opacity: pct / 100 }} data-testid="achtergrond">

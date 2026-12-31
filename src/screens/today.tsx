@@ -85,7 +85,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
         </button>
       )}
       {/* één regel: filtertrechter (met chip zolang er een filter actief is), de voortgangsbalk, rechts de voortgang in cijfers */}
-      <div class="row" style={{ paddingBottom: past || future ? 6 : 8 }}>
+      <div class="row onphoto" style={{ paddingBottom: past || future ? 6 : 8 }}>
         <FilterButton tabKey="today" />
         <div class="grow" style={{ padding: '0 6px' }}><ProgressBar done={done} total={total} /></div>
         {db.settings.paused && <Muted text={tr('paused_no_reminders')} size={12} style={{ paddingRight: 8 }} />}
@@ -105,7 +105,7 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
       )}
       {list.length === 0 && (
         <Muted text={!db.habits.some(h => h.active) ? tr('no_habits_planned_yet_pick_habits') : date === now ? tr('no_habits_planned_for_today') : tr('no_habits_planned_for_this_day')}
-          size={15} style={{ padding: '12px 4px' }} />
+          size={15} class="onbg" style={{ padding: '12px 4px' }} />
       )}
       <OvIn key={trying ? 'p:' + trying.id : 'eigen'} on={!OvSwitch.seen(trying?.id ?? null)}>
       <TodayList parts={open} full={parts} done={doneSlots} doneTasks={doneTasks} openTasks={openTasks} allTasks={dayTasks} date={date} canCheck={!future}
