@@ -179,10 +179,11 @@ function NewFolderRow({ onDone }: { onDone: (id: string | null) => void }) {
   return (
     <div class="row" style={{ paddingBottom: 8 }}>
       <PastelPicker value={color} onChange={setColor} />{/* 5.4: kleur links van de mapnaam, ook bij een nieuwe map */}
-      <TextField class="grow" value={name} onValue={setName} max={40} placeholder={tr('folder_name')} mic={tr('folder_name')} autoFocus radius={10}
+      {/* 31 dec (Techpainter, gelijk aan Android): dezelfde uitstraling als de zoekbalk, even hoog als de knoppen ernaast, met gelijke ruimte ertussen */}
+      <TextField class="grow cfield folderfield" value={name} onValue={setName} max={40} placeholder={tr('folder_name')} mic={tr('folder_name')} autoFocus radius={18}
         enterKey="done" onEnter={save} focusMargin={8} />
-      <Btn text={tr('cancel')} onClick={() => onDone(null)} style={{ marginLeft: 6 }} />
-      <Btn text="✓" primary enabled={name.trim() !== ''} onClick={save} style={{ marginLeft: 6 }} />
+      <Btn text="✓" primary enabled={name.trim() !== ''} onClick={save} class="fieldbtn" style={{ marginLeft: 6 }} />
+      <Btn text={tr('cancel')} onClick={() => onDone(null)} class="fieldbtn" style={{ marginLeft: 6 }} />
     </div>
   )
 }
@@ -292,10 +293,11 @@ function RenameRow({ f, onDone }: { f: Folder; onDone: () => void }) {
       <PastelPicker value={color} onChange={setColor} />
       {/* 31 dec (Techpainter): bij Ongesorteerd kies je alleen de kleur; de naam ligt vast */}
       {f.system ? <span class="grow ellipsis onbg" style={{ paddingLeft: 8, fontSize: 16, fontWeight: 700 }}>{f.name(db.lang)}</span>
-        : <TextField class="grow" value={name} onValue={setName} max={40} label={tr('folder_name')} mic={tr('folder_name')} radius={10} autoFocus
+        : <TextField class="grow cfield folderfield" value={name} onValue={setName} max={40} placeholder={tr('folder_name')} ariaLabel={tr('folder_name')} mic={tr('folder_name')} radius={18} autoFocus
         enterKey="done" onEnter={save} focusMargin={8} />}
-      <Btn text={tr('cancel')} onClick={onDone} style={{ marginLeft: 2 }} />
-      <Btn text="✓" primary enabled={name.trim() !== ''} onClick={save} style={{ marginLeft: 6 }} />
+      {/* 31 dec (Techpainter, gelijk aan Android): veld, vinkje en Annuleren even hoog, met gelijke ruimte ertussen */}
+      <Btn text="✓" primary enabled={name.trim() !== ''} onClick={save} class="fieldbtn" style={{ marginLeft: 6 }} />
+      <Btn text={tr('cancel')} onClick={onDone} class="fieldbtn" style={{ marginLeft: 6 }} />
     </div>
   )
 }

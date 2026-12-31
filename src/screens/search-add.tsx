@@ -92,7 +92,7 @@ export function SearchAddBar({ query, setQuery, placeholder, hits: allHits, show
       <style>{`[data-testid=${testId}] input { text-overflow: ellipsis; }`}</style>
       {/* 19 dec (Rik, versie 25): het veld weer naast de knoppen, met een korte plaatshouder */}
       <div class="row searchadd-row" style={{ alignItems: 'flex-start' }}>
-        <TextField class="grow" value={query} onValue={setQuery} max={importMode != null ? 20000 : 60} multiline={importMode != null} placeholder={placeholder} ariaLabel={placeholder}
+        <TextField class="grow cfield" value={query} onValue={setQuery} max={importMode != null ? 20000 : 60} multiline={importMode != null} placeholder={placeholder} ariaLabel={placeholder}
           leading={leading} inputRef={input} clearable mic={placeholder} enterKey="done" onEnter={onEnter}
           onFocusChange={f => { setFocused(f); onFocusChange?.(f) }} focusMode="type" bg="var(--surface)" capitalize={capitalize} testId={testId}
           inputAttrs={{

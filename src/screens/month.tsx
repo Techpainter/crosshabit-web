@@ -113,7 +113,7 @@ export function MonthScreen() {
           {/* de tekst in het veld (ook de placeholder) eindigt met een beletselteken als hij niet past, zoals op Android */}
           <style>{'[data-testid=maand-zoek] input{text-overflow:ellipsis}'}</style>
           <TextField value={query} onValue={v => setQuery(v.slice(0, 60))} max={60} placeholder={label} ariaLabel={label} leading={<FilterButton tabKey="month" />}
-            clearable mic={label} focusMode="type" enterKey="search" capitalize="sentences" bg="var(--surface)" testId="maand-zoek" class="tf44" radius={12}
+            clearable mic={label} focusMode="type" enterKey="search" capitalize="sentences" bg="var(--surface)" testId="maand-zoek" class="tf44 cfield" radius={12}
  />
         </div>
         <FoldAllButton anyOpen={anyOpen} enabled={q === ''} onClick={() => {
