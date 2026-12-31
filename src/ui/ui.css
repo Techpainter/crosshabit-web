@@ -2426,3 +2426,7 @@ html :is(.search-sticky, .searchadd, .personadd) .tf.focus fieldset, html .tf.cf
 .tf.folderfield { --ink: var(--t-ink); --muted: var(--t-muted); }
 .btn.fieldbtn { min-height: 48px; height: 48px; }
 .tf.cfield :is(.tf-lead, .tf-trail) :is(button, .iconbtn, [role=button]) { max-height: 46px; min-height: 0 !important; }
+/* 31 dec (Techpainter, gelijk aan Android): het lichte randje van de tabbalk loopt onderaan weg, zodat er geen lijntje over de inhoud ligt */
+html .tabs { box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 1px 0 0 rgb(255 255 255 / .22), inset -1px 0 0 rgb(255 255 255 / .22) !important; }
+:root[data-theme="dark"] .tabs { box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 1px 0 0 rgb(255 255 255 / .03), inset -1px 0 0 rgb(255 255 255 / .03) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .tabs { box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 1px 0 0 rgb(255 255 255 / .03), inset -1px 0 0 rgb(255 255 255 / .03) !important; } }
