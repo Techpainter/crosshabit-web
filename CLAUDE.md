@@ -134,4 +134,5 @@ git push origin gh-pages
 - De zoekrij blijft alleen staan zolang je zoekt (`html.search-holds`).
 - Theatermaskers in de bovenbalk (`MasksButton`); Leef als als matglazen pil (`PersonaBar`); de knoppen Mezelf en Leef als zijn weg.
 - Voortgang: alleen habits die ooit zijn afgevinkt (`Db.everTicked`); de lege kaart en het kopje Nog nooit afgevinkt.
-- Niet overgenomen: de achtergrondkiezer met de meegeleverde foto's van een bekend persoon (Android werkt met vier vakjes, web met een reeks die elke 10 minuten wisselt) en de gelijke knoppen bij meldingen (alleen Android).
+- Achtergronden van een bekend persoon: in Persoon bewerken staan de meegeleverde foto's (hoogstens vier) in de vier vakjes. Een eigen foto in een vakje gaat voor; een meegeleverde foto weghalen bewaart dit apparaat in `localStorage` onder `crosshabit-achtergrond-weg` (niet in de export); "Meegeleverde foto's terugzetten" zet ze terug. Reset en Standaardinhoud herstellen wissen die keuze. De rij die elke 10 minuten wisselt, is die van de vier vakjes (`personRow`).
+- Niet overgenomen: de gelijke knoppen bij meldingen (alleen Android: toestemming en systeeminstellingen).
