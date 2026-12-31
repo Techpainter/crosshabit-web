@@ -709,11 +709,14 @@ describe('4.0: taken en blokken', () => {
 })
 
 describe('4.3–4.9', () => {
-  test('mapkleur_alleenPastel_bewaard_habitVolgtMap_ongesorteerdNooit', () => {
+  test('mapkleur_alleenPastel_bewaard_habitVolgtMap_ookOngesorteerd', () => {
     const d = db(); const f = d.addFolder('Ochtend')!; const h = d.createHabit('Lezen', null, ALL_DAYS, null); d.setHabitFolder(h.id, f.id)
     d.setFolderColor(f.id, 'd3ecd9'); expect(f.color).toBe('D3ECD9'); expect(d.habitColor(h)).toBe('D3ECD9')
     d.setFolderColor(f.id, 'FF0000'); expect(f.color).toBeNull()
-    d.setFolderColor(NEW_FOLDER, PASTELS[0]); expect(d.folder(NEW_FOLDER)!.color).toBeNull()
+    // 31 dec (Techpainter): ook Ongesorteerd heeft een kleur (bewaard, en de habits erin volgen hem); daarna weer zonder
+    d.setFolderColor(NEW_FOLDER, PASTELS[0]); expect(d.folder(NEW_FOLDER)!.color).toBe(PASTELS[0])
+    expect(Json.readV2(Json.writeV2(d))!.folder(NEW_FOLDER)!.color).toBe(PASTELS[0])
+    d.setFolderColor(NEW_FOLDER, null); expect(d.folder(NEW_FOLDER)!.color).toBeNull()
     d.setFolderColor(f.id, PASTELS[2]); const back = Json.readV2(roundTrip(Json.writeV2(d)))!
     expect(back.folder(f.id)!.color).toBe(PASTELS[2]); expect(back.habitColor(back.habit(h.id)!)).toBe(PASTELS[2])
     d.setHabitFolder(h.id, null); expect(d.habitColor(h)).toBeNull()
@@ -805,7 +808,7 @@ describe('5.4–5.6', () => {
     expect(m.persons.find(p => p.key === 'kant')).toBeUndefined(); expect(m.habit(blok.id)!.name('nl')).toBe('Mijn blokken')
     expect(m.habit(oud.id)!.icon).toBe(STD_HABIT_BY_KEY[oudKey].emoji)
     expect(m.habit(eigen.id)!.icon).toBe('🦄')
-    expect(m.settings.dayView).toBe('compact'); expect(m.settings.dayFont).toBe('standard')
+    expect(m.settings.dayView).toBe('compact'); expect(m.settings.dayFont).toBe('hand')      // 30 dec (Techpainter): zonder keuze het handschrift
     expect(m.settings.introOpens).toBe(Db.INTRO_OPENS)
     expect(m.habits.every(h => h.pickedFrom == null)).toBe(true)
     const once = JSON.stringify(Json.writeV2(m))

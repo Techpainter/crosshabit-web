@@ -25,7 +25,7 @@ export function LibraryToggle({ inLibrary, addLabel, presentLabel, onAdd, onPres
   const live = !inLibrary || onPresent != null
   return (
     <div role={live ? 'button' : 'img'} tabIndex={live ? 0 : undefined} aria-label={inLibrary ? presentLabel : addLabel}
-      data-testid={inLibrary ? 'boek-vinkje' : 'boek-plus'} class={'libtoggle' + (inLibrary ? ' ok' : '') + (writing ? ' writing' : '')}
+      data-testid={inLibrary ? 'boek-vinkje' : 'boek-plus'} class={'libtoggle' + (inLibrary ? ' ok' : '') + (writing ? ' writing' : '')} style={{ position: 'relative' }}
       onClick={live ? e => { e.stopPropagation(); tap() } : undefined} onPointerDown={e => e.stopPropagation()}
       onKeyDown={live ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap() } } : undefined}>
       <svg class="libicon" width="30" height="30" viewBox="0.9 1.05 24 24" aria-hidden="true" style={{ overflow: 'visible' }}>
@@ -37,6 +37,8 @@ export function LibraryToggle({ inLibrary, addLabel, presentLabel, onAdd, onPres
         {inLibrary && <path class="mark ck" pathLength={1} d="M15 17.8l1.9 1.9 3.5-3.7" />}
         </g>
       </svg>
+      {/* 30 dec (wens van Techpainter): bij het toevoegen groene streepjes rond het rondje, net als bij afvinken in Dag */}
+      {writing && <span class="librays" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map(k => <i key={k} style={{ '--a': `${k * 45 + 22.5 + 90}deg` }} />)}</span>}
     </div>
   )
 }

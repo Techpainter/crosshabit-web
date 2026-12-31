@@ -998,9 +998,9 @@ export class Db {
     if (name == null) return false; const n = name.trim().toLowerCase()
     return LANG_KEYS.some(l => std.name.of(l).trim().toLowerCase() === n)
   }
-  /** Pastelkleur van een map (null = geen). Alleen kleuren uit PASTELS; "Ongesorteerd" krijgt geen kleur. */
+  /** Pastelkleur van een map (null = geen). Alleen kleuren uit PASTELS. 31 dec (Techpainter): ook Ongesorteerd krijgt een kleur (alleen de naam ligt vast). */
   setFolderColor(id: string, color: string | null): void {
-    const f = this.folder(id); if (!f || f.system) return
+    const f = this.folder(id); if (!f) return
     const c = color?.toUpperCase() ?? null
     f.color = c != null && (PASTELS.includes(c) || OLD_PASTELS.includes(c)) ? c : null
   }

@@ -2289,3 +2289,20 @@ html:root .tabs .tab.tab[aria-selected="true"] .tab-label.tab-label { font-weigh
 html:root .tabs .tab.tab:not([aria-selected="true"]) .tab-label.tab-label { font-weight: 500 !important; }
 /* 22 dec (Techpainter, ook op Android): de gloed achter de avatar en "Leef als …" iets groter, nog steeds subtiel en overal zacht uitlopend */
 html.has-bg .persona-bar::before { left: -8px !important; width: min(264px, 78%) !important; top: -8px !important; height: calc(100% + 16px) !important; }
+
+/* ---------------- 5.17 (31 dec, gelijk aan Android 5.14) ---------------- */
+/* 30 dec (wens van Techpainter): groene streepjes rond het rondje bij het boekje, net als bij afvinken in Dag; langer en verder */
+.librays { position: absolute; left: 30px; top: 30px; width: 0; height: 0; pointer-events: none; }
+.librays i { position: absolute; left: -1.25px; top: 0; width: 2.5px; height: 7.5px; border-radius: 2px; background: var(--plan-green); transform-origin: 50% 0;
+  opacity: 0; transform: rotate(var(--a)) translateY(11px); animation: lib-ray 900ms cubic-bezier(0, 0, .2, 1) forwards; }
+@keyframes lib-ray { 0% { opacity: 1; transform: rotate(var(--a)) translateY(11px) scaleY(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(20px) scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .librays { display: none; } }
+/* 30 dec: een klein fotolijstje links bij Avatar en achtergrond */
+.bgfold-head svg.bgfold-frame { width: 20px; height: 20px; margin-right: 2px; stroke-width: 1.8; transition: none; }
+/* 30 dec (wens van Techpainter): de knoppen onder de achtergronden onder elkaar, allemaal even breed, de tekst in het midden */
+.bged-links { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+.bged-link { width: 100%; min-height: 40px; padding: 6px 12px; border-radius: 10px; border: var(--bw) solid var(--line); background: var(--surface); text-decoration: none; font-weight: 600; text-align: center; }
+/* 30 dec (wens van Techpainter): in een opengeklapte groep in Instellingen hetzelfde randje als tussen de geplande habits in Dag */
+.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard { border-top: 1px solid rgb(40 30 15 / .14) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .55) !important; }
+:root[data-theme="dark"] :is(.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard) { border-top-color: rgb(0 0 0 / .45) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.sgroup-body, .sgroup-body > .scard + .scard, .sgroup-body > * + .scard) { border-top-color: rgb(0 0 0 / .45) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07) !important; } }

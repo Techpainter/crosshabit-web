@@ -215,7 +215,7 @@ export class Settings {
   /** 5.5: "compact" of "large". */
   dayView = 'compact'
   /** "hand" of "standard". */
-  dayFont = 'standard'                      // 14 dec: Standaard is de standaardwaarde (nieuwe installatie en reset)
+  dayFont = 'hand'                          // 30 dec (wens van Techpainter): bij de eerste keer het handschrift (nieuwe installatie en reset), gelijk aan Android
   /** 5.5: aantal keer dat de app is geopend (uitleg in Dag alleen de eerste 5 openingen). */
   introOpens = 0
   /** 5.6: aantal sleep- of klapacties terwijl de uitleg er stond. */
@@ -256,7 +256,8 @@ export const DayFonts = {
   STANDARD: 'standard',
   scale(font: string): number { return font === DayFonts.STANDARD ? 0.76 : 1 },
   /** Oude keuzes ("serif" uit 5.5) worden het standaardlettertype; al het andere: handschrift. */
-  migrate(stored: string | null | undefined): string { return stored === DayFonts.HAND ? DayFonts.HAND : DayFonts.STANDARD },
+  /** Een bewaarde keuze blijft; al het andere wordt het standaardlettertype. 30 dec (wens van Techpainter): niets bewaard (een nieuwe gebruiker) = het handschrift. */
+  migrate(stored: string | null | undefined): string { return stored == null || stored === '' || stored === DayFonts.HAND ? DayFonts.HAND : DayFonts.STANDARD },
 }
 
 /**

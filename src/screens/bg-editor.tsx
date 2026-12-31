@@ -102,6 +102,7 @@ export function BgEditor({ owner, draft, onChange, labels, title, hint, testId, 
         })}
       </div>
       <div class="bged-links">
+        {/* 30 dec (wens van Techpainter): de knoppen onder elkaar, allemaal even breed, de tekst in het midden */}
         {allLink && n > 1 && <button type="button" class="bged-link" data-testid="een-foto-alle" onClick={() => pick(labels.map((_, i) => i))}>{tr('bg_one_for_all')}</button>}
         {any && n > 1 && <button type="button" class="bged-link" data-testid="achtergronden-weg" onClick={() => onChange({ ...draft, set: null })}>{tr('bg_remove_all')}</button>}
       </div>

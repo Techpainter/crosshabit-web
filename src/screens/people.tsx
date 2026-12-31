@@ -12,7 +12,7 @@ import { tr } from '../core/i18n'
 import { personMatches } from '../core/search'
 import { HabitLinks } from '../core/links'
 import {
-  Body, Btn, HabitRow, Legend, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
+  Body, Btn, HabitRow, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
   TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo,
 } from '../ui'
 import { Photos } from '../core/photos'
@@ -258,9 +258,9 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
           {/* rolmodellen 8.2: schakelaar, dan (alleen aan) de vier achtergronden, dan de habits */}
           <OvSwitchRow person={person} on={trying} canTry={habits.length > 0} />
           <Expand open={trying}><DayBgRow person={person} /></Expand>
-          <div style={{ width: '100%', height: 1, background: 'var(--line)' }} />
-          <div style={{ padding: '8px 12px 12px' }}>
-            <Legend text={tr('habits')} />
+          {/* 30 dec (wens van Techpainter): hetzelfde lijntje als tussen de geplande habits in Dag; geen kopje Habits meer, die ruimte is voor de habits zelf */}
+          <div class="tdiv" />
+          <div style={{ padding: '10px 12px 12px' }}>
             <ReorderColumn items={habits} keyOf={h => h.id} onMove={(from, to) => { AppStore.dbRaw.movePersonHabit(person.id, from, to); Ui.commit() }}
               render={(h, _d, dragHandle) => (
                 // veeg → bewerken, ← verwijderen (met Ongedaan maken); een kopie in Habits blijft gewoon staan. Lang indrukken = slepen
@@ -419,6 +419,8 @@ function BgFold({ title, children, testId = 'achtergrond-uitklap' }: { title: st
   return (
     <div class="bgfold">
       <button type="button" class="bgfold-head" aria-expanded={open} data-testid={testId} onClick={() => setOpen(o => !o)}>
+        {/* 30 dec (wens van Techpainter): een klein fotolijstje links, zodat je ziet dat hier foto's zitten */}
+        <svg class="bgfold-frame" viewBox="0 0 24 24" aria-hidden="true" data-testid="fotolijst-icoon"><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /><path d="M15.5 9.5h.01" /></svg>
         <span>{title}</span><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <Expand open={open}>{children}</Expand>

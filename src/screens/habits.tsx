@@ -201,15 +201,15 @@ function SectionHeader({ title, count, expanded, highlighted, handle, onKeyMove,
   // 5.5: een map waar je iets op sleept, krijgt alleen een blauwe rand en tint (geen schaalanimatie)
   // 20 dec (versie 26, Techpainter): een gekleurde mapbalk volgt de schuif "Gekleurde habits", met hetzelfde verloop als de habits
   const col = pastel(color, p)
-  // 21 dec (versie 27, Techpainter): "Ongesorteerd" heeft altijd de kleur van een map zonder kleur, met hetzelfde verloop
-  // "Ongesorteerd" is niet te verslepen: duidelijk doorzichtiger dan de andere mappen
-  const unsorted = `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--surface) calc(var(--card-a, 1) * .4 * 100%), transparent)`
-  const bg = highlighted ? alpha(p.acc, .22) : fixed ? unsorted : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
+  // 31 dec (Techpainter): "Ongesorteerd" is niet meer half doorzichtig maar even dekkend als een habit, en heeft net als de andere mappen
+  // een eigen kleur (veeg naar rechts), zodat te zien is dat mappen te bewerken zijn
+  const unsorted = `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, var(--surface) calc(var(--card-a, 1) * 100%), transparent)`
+  const bg = highlighted ? alpha(p.acc, .22) : col == null && fixed ? unsorted : col != null ? `linear-gradient(180deg, var(--sheen-hi), var(--sheen-lo)), color-mix(in srgb, ${col} calc(var(--card-a, 1) * .85 * 100%), transparent)` : plain
   // 4.9: "Ongesorteerd" (vast, niet te verslepen of te vegen) zonder randje; alleen als sleepdoel wel een rand
   // 20 dec (versie 26, Techpainter): mapbalken met het glasrandje in plaats van een lijn; alleen als sleepdoel een blauwe rand
   const border = highlighted ? '2px solid var(--acc)' : 'none'
-  // 4.9.1: bij "Ongesorteerd" zijn pijltje en mapicoon half doorzichtig; naam, aantal en habits niet
-  const dim = fixed && !highlighted ? .5 : 1
+  // 31 dec: Ongesorteerd niet meer gedimd; pijltje en mapicoon volgen dezelfde regels als bij de andere mappen
+  const dim = 1
   const tint = highlighted ? 'var(--acc)' : 'var(--muted)'
   return (
     <div {...(handle as JSX.HTMLAttributes<HTMLDivElement>)} class={'folderhead' + (paused ? ' paused' : '')} data-testid="map-kop" onClick={onToggle}
@@ -260,7 +260,8 @@ function FolderSection({ f, habits, expanded, onToggle, searchLabel, ctx, handle
     // 20 dec (versie 26): in Unsorted is geen tekst te selecteren (lang indrukken sleept, het selecteert niet)
     <div ref={box} data-folder={f.id} class={[f.paused && 'folder-is-paused', f.system && 'nosel'].filter(Boolean).join(' ') || undefined} style={{ paddingBottom: 8 }}>
       {renaming ? <RenameRow f={f} onDone={() => setRenaming(false)} />
-        : f.system ? header
+        // 31 dec (Techpainter): Ongesorteerd veeg je naar rechts om de kleur te kiezen; verwijderen kan niet
+        : f.system ? <SwipeCard onEdit={() => setRenaming(true)} onDelete={null}>{header}</SwipeCard>
         : <SwipeCard onEdit={() => setRenaming(true)} deleteLabel={tr('delete_folder_0', name)} onDelete={() => {
             const d = AppStore.dbRaw; d.deleteFolder(f.id); Ui.dropFolderFilter(f.id); Ui.commit()
             Ui.fb = tr('folder_0_deleted_its_habits_are', name)
@@ -283,13 +284,16 @@ function RenameRow({ f, onDone }: { f: Folder; onDone: () => void }) {
   const save = () => {
     if (name.trim() === '') return
     const d = AppStore.dbRaw
+    if (f.system) { d.setFolderColor(f.id, color); onDone(); Ui.commit(); return }          // 31 dec: bij Ongesorteerd alleen de kleur
     if (d.renameFolder(f.id, name)) { d.setFolderColor(f.id, color); onDone(); Ui.commit() } else Ui.fb = tr('that_name_already_exists')
   }
   return (
     <div class="row">
       <PastelPicker value={color} onChange={setColor} />
-      <TextField class="grow" value={name} onValue={setName} max={40} label={tr('folder_name')} mic={tr('folder_name')} radius={10} autoFocus
-        enterKey="done" onEnter={save} focusMargin={8} />
+      {/* 31 dec (Techpainter): bij Ongesorteerd kies je alleen de kleur; de naam ligt vast */}
+      {f.system ? <span class="grow ellipsis onbg" style={{ paddingLeft: 8, fontSize: 16, fontWeight: 700 }}>{f.name(db.lang)}</span>
+        : <TextField class="grow" value={name} onValue={setName} max={40} label={tr('folder_name')} mic={tr('folder_name')} radius={10} autoFocus
+        enterKey="done" onEnter={save} focusMargin={8} />}
       <Btn text={tr('cancel')} onClick={onDone} style={{ marginLeft: 2 }} />
       <Btn text="✓" primary enabled={name.trim() !== ''} onClick={save} style={{ marginLeft: 6 }} />
     </div>
