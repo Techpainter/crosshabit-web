@@ -383,6 +383,8 @@ const DoneMove = {
     return d
   },
   move(key: string) {
+    // 31 dec (Techpainter, gelijk aan Android): is Dag intussen weg (een ander tabblad), dan staat de regel meteen op zijn nieuwe plek
+    if (this.box == null || !this.box.isConnected) { this.pending.delete(key); this.arrived.delete(key); this.before = null; AppStore.bump(); return }
     this.before = this.measure()
     const p = this.pending.get(key); this.pending.delete(key); this.arrived.set(key, p?.undo ?? false)
     AppStore.bump()
@@ -437,6 +439,14 @@ const DoneMove = {
     }
     this.settle(d)
   },
+  /** 31 dec: alle lopende overgangen stoppen (Dag verdwijnt): geen oude metingen, geen half weggezakte regels. */
+  stopAll() {
+    for (const p of this.pending.values()) clearTimeout(p.timer)
+    this.pending.clear(); this.arrived.clear(); this.before = null
+    for (const a of this.collapsing) a.cancel(); this.collapsing.clear()
+    for (const a of [...this.running]) a.cancel(); this.running.clear()
+    this.box = null
+  },
   /** Na de landing: de regels zijn gewoon weer regels. */
   settle(ms: number) {
     const keys = [...this.arrived.keys()]
@@ -470,6 +480,9 @@ function TodayList({ parts, full, done, doneTasks, openTasks, allTasks, date, ca
   const reg = (m: { current: Map<string, HTMLElement> }, k: string) => (el: HTMLElement | null) => { if (el) m.current.set(k, el); else m.current.delete(k) }
   // na het neerzetten (de nieuwe volgorde staat er): de verschuivingen weg
   useLayoutEffect(() => { DoneMove.box = box.current; if (dragId == null) DoneMove.flip() })
+  // 31 dec (Techpainter, gelijk aan Android: terug naar Dag verdween een afgevinkte habit opnieuw en schoof de lijst vanaf de bovenkant in
+  // beeld): wissel je van tabblad terwijl een regel nog wegzakt, dan stopt die beweging en staat de regel meteen op zijn nieuwe plek
+  useEffect(() => () => DoneMove.stopAll(), [])
   useLayoutEffect(() => { if (dragId == null) { rowIn.current.forEach(el => { el.style.transform = '' }); blockIn.current.forEach(el => { el.style.transform = '' }) } })
 
   const tasks = openTasks                  // 5.8: de open to-do's van de gekozen dag (met tijd eerst); afgeronde staan in Gedaan
