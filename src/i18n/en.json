@@ -1448,5 +1448,6 @@
  "month_show_n.other": "Show {0} habits",
  "month_never_head": "Never ticked off",
  "sticky_top": "Pin tabs and top bar",
- "sticky_top_hint": "On: the date, quote and tabs stay at the top while you scroll. Off: everything scrolls along, so you have more room."
+ "sticky_top_hint": "On: the date, quote and tabs stay at the top while you scroll. Off: everything scrolls along, so you have more room.",
+ "ov_today_only": "Live as only applies to today."
 }
