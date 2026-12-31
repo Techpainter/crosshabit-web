@@ -1,7 +1,7 @@
 # CrossHabit web: werkafspraken voor Claude
 
 CrossHabit is een rustige habit tracker. Deze repository is de webversie (PWA). De Android-app staat in `Techpainter/crosshabit`.
-Web loopt voor: web is versie 5.16, Android 5.11. Wat nog niet op Android staat, staat in `docs/open-punten.md`. Nieuwe functies komen eerst op web en daarna, na akkoord, op Android.
+Web is versie 5.17 en gelijk aan Android 5.14 (31 december 2026); daarvoor liep web voor. Wat nog niet op Android staat, staat in `docs/open-punten.md`. Nieuwe functies komen eerst op web en daarna, na akkoord, op Android.
 
 Eigenaar: Techpainter (GitHub `Techpainter`). Vraag bij twijfel of iets verstandig is eerst aan hem voordat je verdergaat.
 
@@ -124,3 +124,14 @@ git push origin gh-pages
 - W-03 (21 december): de gegevens staan in IndexedDB (`src/core/idbstore.ts`). Bij het starten wordt alles in het geheugen geladen; opslaan gebeurt op de achtergrond, en bij het sluiten of wegklikken van de pagina meteen. Elke opslag gaat ook naar `localStorage` met een volgnummer (`crosshabit-volgnummer`); bij het starten wint de nieuwste kopie, en bij hetzelfde volgnummer maar andere inhoud wint `localStorage`. Past de reserve niet meer, dan gaat de oude reserve weg. De eerste keer komen de gegevens uit `localStorage` over; daar wordt niets gewist. Zonder IndexedDB werkt alles zoals vroeger in `localStorage`. Kleine instellingen (thema, agenda, Once, hints) blijven in `localStorage`.
 - Zomertijd: `src/core/dst.test.ts` test de wissels van 29 maart en 25 oktober 2026 (gat, dubbel uur, daglengte, habits, agenda, New York).
 - Versie: de webversie heeft geen eigen nummer; onderaan Instellingen staat "CrossHabit Web · <datum van de build>" (`__BUILD_DATE__` in `vite.config.ts`). Alleen Android heeft een versienummer (`versionName` in `app/build.gradle.kts`).
+
+## 5.17 (web, 31 december 2026, gelijk aan Android 5.14)
+
+- Glas: alleen wazig (`--frost`, geen tint), dicht tot de onderkant van de tabbalk en daarna 6 px zacht klaar; tijdens zoeken tot net onder de zoekbalk. Kaarten gebruiken dezelfde blur.
+- Teksten op de foto: `bg-dark-page` (licht, helderheid onder 0,64), `bg-light-page` (donker, boven 0,58) en `cards-flip` (kaarten zelf te donker of te licht); `.onphoto` zet `--ink` en `--muted` voor alles erin. Bij verschijnen of verdwijnen van de foto 0,9 s fade (`photo-fade`).
+- De kaarten worden in hetzelfde tempo als de foto dicht of doorzichtig (`bgShown`).
+- Tabs en bovenkant vastzetten: per apparaat in `localStorage` onder `crosshabit-vast` (`0` = uit), niet in de export; `html.unpinned`.
+- De zoekrij blijft alleen staan zolang je zoekt (`html.search-holds`).
+- Theatermaskers in de bovenbalk (`MasksButton`); Leef als als matglazen pil (`PersonaBar`); de knoppen Mezelf en Leef als zijn weg.
+- Voortgang: alleen habits die ooit zijn afgevinkt (`Db.everTicked`); de lege kaart en het kopje Nog nooit afgevinkt.
+- Niet overgenomen: de achtergrondkiezer met de meegeleverde foto's van een bekend persoon (Android werkt met vier vakjes, web met een reeks die elke 10 minuten wisselt) en de gelijke knoppen bij meldingen (alleen Android).
