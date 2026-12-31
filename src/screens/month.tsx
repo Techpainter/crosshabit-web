@@ -4,6 +4,8 @@
  * handmatig slepen, vegen (actief: naam wijzigen; Archief: herstellen of definitief verwijderen met "Ongedaan maken").
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import type { ComponentChildren } from 'preact'
+import type { Db } from '../core/model'
 import { AppStore, Ui } from '../state'
 import { MONTH_SORTS } from '../core/model'
 import type { MonthRow } from '../core/model'
@@ -31,8 +33,13 @@ function purgeWithUndo(id: string, name: string): void {
   })
 }
 
+/** 31 dec: bij welke gegevens de onthouden habits (MonthKeep) en "Tonen" horen; na een reset of import begint Voortgang weer leeg */
+let keepOf: Db | null = null
+
 export function MonthScreen() {
   const db = AppStore.db; void Ui.clock
+  // 31 dec (Techpainter: na een reset stond er nog een habit onder "Nog nooit afgevinkt"): wat in deze sessie werd onthouden, hoort bij de vorige gegevens
+  if (keepOf !== AppStore.dbRaw) { keepOf = AppStore.dbRaw; if (MonthKeep.peek().length > 0) MonthKeep.value = [] }
   const [off, setOff] = useState(0)
   const filter = Ui.habitFilter(); const filterKey = JSON.stringify(filter)
   const now = todayKey(); const first = addMonthsKey(firstOfMonth(now), off)
@@ -49,7 +56,9 @@ export function MonthScreen() {
   const status = Ui.habitStatus()
   const all = db.sortMonth(db.month(first, filter, MonthKeep.value)).filter(r => !purging.includes(r.habitId))
     .filter(r => { if (status === '') return true; const h = r.archived ? null : db.habit(r.habitId); return h != null && db.statusPass(h, status) })
-  const live = all.filter(r => !r.archived); const gone = all.filter(r => r.archived)
+  // 31 dec: een habit die niet in je planning staat en nog nooit is afgevinkt, hoort nergens in Voortgang (ook niet bij de verborgen habits)
+  const ever = db.everTicked()
+  const live = all.filter(r => !r.archived && (db.habit(r.habitId)?.active === true || ever.has(r.habitId))); const gone = all.filter(r => r.archived)
   // 5.6: tijdens zoeken klappen de gevonden habits tijdelijk uit; hier dichtgetikt = alleen voor deze zoekopdracht
   const [searchClosed, setSearchClosed] = useState<string[]>([])
   useEffect(() => { if (q === '') setSearchClosed([]) }, [q === ''])
@@ -67,8 +76,9 @@ export function MonthScreen() {
   useEffect(() => { if (filterKey !== seenFilter.current) { seenFilter.current = filterKey; skipTop.current = false } }, [filterKey])
 
   const [renaming, setRenaming] = useState<string | null>(null); const [renameText, setRenameText] = useState('')
-  // briefing 10: habits zonder afvinkingen zijn verborgen; "Tonen" geldt tot je de tab verlaat (alleen componentstaat)
+  // briefing 10: habits zonder afvinkingen zijn verborgen; "Tonen" geldt tot je de tab verlaat (alleen componentstaat); na een reset weer uit
   const [showEmpty, setShowEmpty] = useState(false)
+  const shownFor = useRef(AppStore.dbRaw); if (shownFor.current !== AppStore.dbRaw) { shownFor.current = AppStore.dbRaw; if (showEmpty) setShowEmpty(false) }
 
   // briefing 16: geplande dagen van de hele maand (ook komende) per habit, voor holle en gestippelde cellen
   const plannedOf = (r: MonthRow): Set<number> => {
@@ -78,11 +88,14 @@ export function MonthScreen() {
     return out
   }
   const total = all.reduce((s, r) => s + r.checks, 0)                 // 22 dec: elk afgevinkt tijdstip telt
-  // briefing 10: zonder afvinking (ook geen deel) verborgen, behalve tijdens zoeken, na "Tonen" of als je hem hier net uitvinkte
-  const kept = MonthKeep.value
-  // B4 (11 dec): een habit met geplande dagen deze maand (ook komende) blijft zichtbaar, zodat Komend de planning toont
-  const empty = live.filter(r => r.days.size === 0 && r.partial.size === 0 && !kept.includes(r.habitId) && plannedOf(r).size === 0)
-  const visible = showEmpty ? live : live.filter(r => !empty.includes(r))
+  // 31 dec (wens van Techpainter): een habit die nog nooit is afgevinkt (ook niet deels) staat niet in het overzicht, ook niet als hij
+  // gepland is; pas na de eerste afvinking wel. Onderaan staat hoeveel er verborgen zijn; "Tonen" laat ze alsnog zien. Tijdens zoeken
+  // staat hij er wel. Ook een habit die je net uitvinkte en daardoor geen enkele afvinking meer heeft, gaat meteen naar de verborgen habits.
+  const empty = live.filter(r => !ever.has(r.habitId))
+  const main = live.filter(r => ever.has(r.habitId))
+  const visible = showEmpty ? live : main
+  // 31 dec (variant B): staat er nog niets in het overzicht, dan één kaart met uitleg en een knop om de habits alsnog te tonen
+  const emptyView = q === '' && main.length === 0 && empty.length > 0 && !showEmpty
   // B5 (11 dec): alleen zichtbare habits tellen; staat er één dicht, dan klapt één klik alles uit
   const foldIds = visible.map(r => r.habitId)
   const anyOpen = foldIds.length > 0 && foldIds.every(id => db.settings.monthOpen.has(id))
@@ -117,9 +130,11 @@ export function MonthScreen() {
   // zolang je zoekt, blijft de zoekbalk bovenaan staan: genoeg ruimte eronder, ook bij weinig of geen treffers
   // 5.6.2: ook als de gekozen categorie leeg is ("Nog niets om te tellen")
   const searchRoom = q !== '' ? <div aria-hidden="true" style={{ height: Ui.viewport?.height ?? viewportRect().height }} /> : null
-  if (all.length === 0) return <>{top}<Muted text={tr('nothing_to_count_yet')} size={15} style={{ padding: 16 }} />{searchRoom}</>
+  if (live.length === 0 && gone.length === 0) return <>{top}<Muted text={tr('nothing_to_count_yet')} size={15} style={{ padding: 16 }} />{searchRoom}</>
 
-  const rows = q === '' ? visible : live.filter(r => monthMatches(r.name, q))
+  const rows = q === '' ? main : live.filter(r => monthMatches(r.name, q))
+  // na "Tonen" staan de nog nooit afgevinkte habits apart onder hun eigen kopje
+  const hiddenRows = q === '' && showEmpty ? empty : []
   const goneRows = q === '' ? gone : gone.filter(r => monthMatches(r.name, q))
   const locale = I18n.locale(db.lang); const firstDay = firstDayOfWeek(locale)
   const lead = (weekday(first) - firstDay + 7) % 7
@@ -133,7 +148,7 @@ export function MonthScreen() {
     return formatPercent(plan.length === 0 ? null : plan.reduce((sum, d) => sum + (r.credit.get(d) ?? 0), 0) / plan.length, locale, tr('month_percent_none'))
   }
   // 5.6.2: icoonvak per lijst (actieve habits en Archief apart)
-  const liveSlot = rows.some(r => !!db.habit(r.habitId)?.icon)
+  const liveSlot = [...rows, ...hiddenRows].some(r => !!db.habit(r.habitId)?.icon)      // 31 dec: ook de habits onder "Nog nooit afgevinkt"
   const goneSlot = goneRows.some(r => !!db.archived(r.habitId)?.habit.icon)
   const todayCell = off === 0 ? nowDay : 0
 
@@ -174,23 +189,35 @@ export function MonthScreen() {
   return (
     <>
       {top}
-      {/* 13 dec: één samenvattingsregel onder de zoekbalk, zonder uitleg over het percentage */}
-      <p class="month-summary onbg" data-testid="maand-uitleg">
+      {/* 13 dec: één samenvattingsregel onder de zoekbalk, zonder uitleg over het percentage; 31 dec: niet bij de lege kaart */}
+      {!emptyView && <p class="month-summary onbg" data-testid="maand-uitleg">
         {off === 0 ? tr('month_total_so_far', trn('n_times', total), trn('n_days', upto)) : tr('month_total', trn('n_times', total), trn('n_days', upto))}
-      </p>
-      <MonthLegend />
-      {q === '' && live.length > 0 && visible.length === 0 && <div data-testid="maand-leeg"><Muted text={tr('month_empty_state')} size={15} style={{ padding: '8px 4px' }} /></div>}
+      </p>}
+      {!emptyView && <MonthLegend />}
+      {q !== '' && rows.length === 0 && goneRows.length === 0 && <Muted text={tr('no_habit_found_for_0', q)} size={14} style={{ padding: '8px 4px' }} />}
+      <Fade show={emptyView}>
+        <MonthEmptyCard n={empty.length} onShow={() => setShowEmpty(true)} />
+      </Fade>
       {/* 5.5: bij "Handmatig" (en niet zoekend) lang indrukken en slepen om de volgorde te veranderen; die volgorde blijft bewaard */}
       {db.settings.monthSort === 'manual' && q === ''
         ? <ReorderColumn items={rows} keyOf={r => r.habitId} onMove={(from, to) => { AppStore.dbRaw.moveInMonth(rows.map(r => r.habitId), from, to); Ui.commit() }}
             render={(r, _d, handle) => card(r, handle)} />
         : rows.map(r => <div key={r.habitId}>{card(r)}</div>)}
-      {q === '' && empty.length > 0 && (
-        <p class="month-hidden" data-testid="maand-verborgen">
-          {trn('month_hidden_habits', empty.length)}<span aria-hidden="true"> · </span>
-          <button type="button" aria-expanded={showEmpty} data-testid="maand-tonen" onClick={() => setShowEmpty(v => !v)}>{tr(showEmpty ? 'month_hidden_hide' : 'month_hidden_show')}</button>
-        </p>
+      {/* 31 dec (wens van Techpainter, variant B): onder je habits een rustige regel met de knop Tonen */}
+      {q === '' && empty.length > 0 && !showEmpty && !emptyView && (
+        <div class="month-hidden" data-testid="maand-verborgen">
+          <span class="onbg">{trn('month_hidden_habits', empty.length)}</span>
+          <MonthPill label={tr('month_hidden_show')} expanded={false} onClick={() => setShowEmpty(true)} />
+        </div>
       )}
+      {/* na Tonen: onder "Nog nooit afgevinkt", iets gedimd; vink je er een af, dan gaat hij vanzelf naar je andere habits */}
+      <Fade show={hiddenRows.length > 0} keepLast>
+        {hiddenRows.length > 0 && <div data-testid="maand-nooit-groep">
+          <div class="month-never" data-testid="maand-nooit"><span class="onbg">{tr('month_never_head')}</span><i aria-hidden="true" /></div>
+          {hiddenRows.map(r => <div key={'nooit:' + r.habitId} class="month-never-row">{card(r)}</div>)}
+          <div class="month-never-end"><MonthPill label={tr('month_hidden_hide')} expanded onClick={() => setShowEmpty(false)} /></div>
+        </div>}
+      </Fade>
       {/* 5.6.1: Archief: verwijderde habits met geschiedenis, onderaan, standaard dicht. Geen lege groep. */}
       {goneRows.length > 0 && (
         <>
@@ -201,6 +228,41 @@ export function MonthScreen() {
       {searchRoom}
     </>
   )
+}
+
+/** 31 dec (variant B): omrande knop in Voortgang (Tonen, Verbergen, "5 habits tonen"); leesbaar op een foto */
+function MonthPill(p: { label: string; expanded?: boolean; onClick: () => void }) {
+  return <button type="button" class="month-pill" aria-expanded={p.expanded} data-testid="maand-tonen" onClick={p.onClick}><span>{p.label}</span></button>
+}
+
+/** 31 dec (variant B): nog niets in het overzicht: wat je moet doen, en de verborgen habits alsnog tonen */
+function MonthEmptyCard(p: { n: number; onShow: () => void }) {
+  return (
+    <div class="mcard mempty" data-testid="maand-verborgen">
+      <span class="mempty-check" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </span>
+      <h3 class="mempty-title">{tr('month_empty_title')}</h3>
+      <p class="mempty-hint">{tr('month_empty_hint')}</p>
+      <MonthPill label={trn('month_show_n', p.n)} onClick={p.onShow} />
+    </div>
+  )
+}
+
+/**
+ * 31 dec: rustig in- en uitvagen (met "minder beweging" meteen). Met [keepLast] blijft de laatste inhoud staan tot hij helemaal weg is.
+ */
+function Fade(p: { show: boolean; keepLast?: boolean; children: ComponentChildren }) {
+  const [mounted, setMounted] = useState(p.show); const [on, setOn] = useState(p.show)
+  const last = useRef<ComponentChildren>(null); if (p.show) last.current = p.children
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (p.show) { setMounted(true); if (reduce) { setOn(true); return } const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); return () => cancelAnimationFrame(r) }
+    setOn(false); if (reduce) { setMounted(false); return }
+    const t = setTimeout(() => setMounted(false), 330); return () => clearTimeout(t)
+  }, [p.show])
+  if (!mounted) return null
+  return <div class={'mfade' + (on ? ' on' : '')}>{p.show || !p.keepLast ? p.children : last.current}</div>
 }
 
 /** De legenda van de kalender achter een ⓘ (19 dec, versie 25: de mapknoppen zijn weg; filteren gaat via het filtericoon, zoals in Habits). */

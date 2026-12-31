@@ -832,8 +832,8 @@
  "month_done_count.other": "{0}× marcados · {1}",
  "month_empty_state": "Nada marcado este mes todavía.",
  "month_filter_folder_0": "Filtrar por carpeta {0}",
- "month_hidden_habits.one": "{0} hábito sin marcas oculto",
- "month_hidden_habits.other": "{0} hábitos sin marcas ocultos",
+ "month_hidden_habits.one": "{0} hábito nunca marcado",
+ "month_hidden_habits.other": "{0} hábitos nunca marcados",
  "month_hidden_hide": "Ocultar",
  "month_hidden_show": "Mostrar",
  "month_legend_done": "Marcado",
@@ -1441,5 +1441,10 @@
  "c_cleopatra_vii_7": "Apoya un proyecto artístico o intelectual",
  "c_cleopatra_vii_7_goal": "Una cultura floreciente enriquece la sociedad.",
  "c_cleopatra_vii_8": "Piensa con estrategia antes de actuar",
- "c_cleopatra_vii_8_goal": "Quiero actuar con propósito en lugar de reaccionar por impulso."
+ "c_cleopatra_vii_8_goal": "Quiero actuar con propósito en lugar de reaccionar por impulso.",
+ "month_empty_title": "Nada marcado todavía",
+ "month_empty_hint": "Marca un hábito en Día y aparecerá aquí.",
+ "month_show_n.one": "Mostrar {0} hábito",
+ "month_show_n.other": "Mostrar {0} hábitos",
+ "month_never_head": "Nunca marcados"
 }

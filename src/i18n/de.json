@@ -832,8 +832,8 @@
  "month_done_count.other": "{0}× abgehakt · {1}",
  "month_empty_state": "Diesen Monat noch nichts abgehakt.",
  "month_filter_folder_0": "Nach Ordner {0} filtern",
- "month_hidden_habits.one": "{0} Habit ohne Häkchen ausgeblendet",
- "month_hidden_habits.other": "{0} Habits ohne Häkchen ausgeblendet",
+ "month_hidden_habits.one": "{0} Habit noch nie abgehakt",
+ "month_hidden_habits.other": "{0} Habits noch nie abgehakt",
  "month_hidden_hide": "Ausblenden",
  "month_hidden_show": "Anzeigen",
  "month_legend_done": "Abgehakt",
@@ -1441,5 +1441,10 @@
  "c_cleopatra_vii_7": "Unterstütze ein künstlerisches oder geistiges Projekt",
  "c_cleopatra_vii_7_goal": "Eine blühende Kultur macht die Gesellschaft reicher.",
  "c_cleopatra_vii_8": "Denk strategisch, bevor du handelst",
- "c_cleopatra_vii_8_goal": "Ich will zielgerichtet handeln, statt impulsiv zu reagieren."
+ "c_cleopatra_vii_8_goal": "Ich will zielgerichtet handeln, statt impulsiv zu reagieren.",
+ "month_empty_title": "Noch nichts abgehakt",
+ "month_empty_hint": "Hake ein Habit in Tag ab, dann erscheint es hier.",
+ "month_show_n.one": "{0} Habit anzeigen",
+ "month_show_n.other": "{0} Habits anzeigen",
+ "month_never_head": "Noch nie abgehakt"
 }

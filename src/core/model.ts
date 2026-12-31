@@ -556,6 +556,8 @@ export class Db {
     return `${py}-${String(pm).padStart(2, '0')}-01`
   }
   /** Alle afvinkingen van habits wissen (de habits, planning en to-do's blijven). Geeft het aantal. */
+  /** 31 dec: de habits die ooit (ook deels) zijn afgevinkt, voor Voortgang */
+  everTicked(): Set<string> { const out = new Set<string>(); for (const c of this.checks.values()) out.add(c.habitId); return out }
   clearAllChecks(): number { const n = this.checks.size; this.checks.clear(); return n }
   /** Afvinkingen van vóór de vorige kalendermaand wissen. */
   clearChecksBefore(today: string): number {

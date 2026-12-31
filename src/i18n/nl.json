@@ -832,8 +832,8 @@
  "month_done_count.other": "{0}× afgevinkt · {1}",
  "month_empty_state": "Nog niets afgevinkt deze maand.",
  "month_filter_folder_0": "Filter op map {0}",
- "month_hidden_habits.one": "{0} habit zonder afvinkingen verborgen",
- "month_hidden_habits.other": "{0} habits zonder afvinkingen verborgen",
+ "month_hidden_habits.one": "{0} habit nog nooit afgevinkt",
+ "month_hidden_habits.other": "{0} habits nog nooit afgevinkt",
  "month_hidden_hide": "Verbergen",
  "month_hidden_show": "Tonen",
  "month_legend_done": "Afgevinkt",
@@ -1441,5 +1441,10 @@
  "c_cleopatra_vii_7": "Steun een artistiek of intellectueel project",
  "c_cleopatra_vii_7_goal": "Een bloeiende cultuur maakt de samenleving rijker.",
  "c_cleopatra_vii_8": "Denk strategisch na voordat je in actie komt",
- "c_cleopatra_vii_8_goal": "Ik wil doelgericht handelen in plaats van impulsief reageren."
+ "c_cleopatra_vii_8_goal": "Ik wil doelgericht handelen in plaats van impulsief reageren.",
+ "month_empty_title": "Nog niets afgevinkt",
+ "month_empty_hint": "Vink een habit af in Dag, dan staat hij hier.",
+ "month_show_n.one": "{0} habit tonen",
+ "month_show_n.other": "{0} habits tonen",
+ "month_never_head": "Nog nooit afgevinkt"
 }

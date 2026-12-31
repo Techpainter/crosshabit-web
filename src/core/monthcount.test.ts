@@ -33,3 +33,12 @@ describe('22 dec: Voortgang telt elk afgevinkt tijdstip; een deels afgevinkte da
     expect(r.days.has(22)).toBe(true); expect(r.checks).toBe(1)
   })
 })
+
+describe('31 dec: Voortgang toont alleen habits die ooit zijn afgevinkt', () => {
+  it('everTicked: afvinken telt, uitvinken tot nul haalt hem weer weg', () => {
+    const d = Db.seeded('nl'); const h = d.habits[0]
+    expect(d.everTicked().has(h.id)).toBe(false)
+    d.toggleCheck(h.id, '2026-12-01'); expect(d.everTicked().has(h.id)).toBe(true)
+    d.toggleCheck(h.id, '2026-12-01'); expect(d.everTicked().has(h.id)).toBe(false)
+  })
+})
