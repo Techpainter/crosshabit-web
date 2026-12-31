@@ -61,62 +61,104 @@ export function backName(p: Person, lang: string): string {
 /** Wanneer de laatste wissel begon (voor de achtergrondlaag en de lijst in Dag). */
 export const OvClock = { at: 0, busy(): boolean { return Date.now() - OvClock.at < OV_SWITCH_MS } }
 
-type Mode = 'bar' | 'pill' | 'none'
-
-export function PersonaBar({ person, last, lang, onMe, onBack }: { person: Person | null; last: Person | null; lang: string; onMe: () => void; onBack: () => void }) {
-  const mode: Mode = person ? 'bar' : last ? 'pill' : 'none'
-  // wat er getoond wordt blijft even staan als het wegvaagt (de inhoud van de vorige stand)
-  const [shown, setShown] = useState<{ mode: Mode; p: Person | null }>({ mode, p: person ?? last })
-  const [busy, setBusy] = useState(false)
-  const inner = useRef<HTMLDivElement>(null); const [h, setH] = useState<number | null>(null)
+/**
+ * 31 dec (wens van Techpainter, gelijk aan Android): alleen nog de balk (avatar, "Leef vandaag als" en de naam) zolang je vandaag als iemand
+ * leeft, in een matglazen pil in het midden: in licht een dichte warme mist met bijna zwarte tekst, in donker een rookmist met lichte tekst.
+ * De knoppen "Mezelf" en "Leef als [naam]" zijn vervangen door de theatermaskers in de bovenbalk ([MasksButton]).
+ * De pil komt rustig op in de stijl van het Apple TV-menu (van klein naar zijn maat terwijl hij invaagt, met een zachte doorschiet) terwijl de
+ * habits er met een ease-out plaats voor maken; weg gaat hij als spiegelbeeld, al bij de tik. Met "minder beweging" alleen een korte fade.
+ */
+export function PersonaBar({ person, lang }: { person: Person | null; lang: string }) {
+  const [p, setP] = useState<Person | null>(person)
+  const [phase, setPhase] = useState<'from' | 'in' | 'out'>(person ? 'in' : 'out')
+  const inner = useRef<HTMLDivElement>(null); const [h, setH] = useState(0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const key = mode + ':' + (person?.id ?? last?.id ?? '')
+  const id = person?.id ?? null
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    const fast = reducedMotion()
-    setBusy(true); timers.current.forEach(clearTimeout); timers.current = []
-    // eerst vervaagt de oude inhoud (150 ms), dan komt de nieuwe stand
-    timers.current.push(setTimeout(() => setShown({ mode, p: person ?? last }), fast ? 0 : PERSONA_FADE_MS))
-    timers.current.push(setTimeout(() => setBusy(false), fast ? PERSONA_FADE_MS : OV_SWITCH_MS))
-  }, [key])
-  // de hoogte volgt de inhoud (ook als een lange naam over twee regels gaat)
+    timers.current.forEach(clearTimeout); timers.current = []
+    if (person != null) {
+      const wasShown = p != null && phase !== 'out'
+      setP(person)
+      if (wasShown) return                       // een andere persoon terwijl de pil er al staat: kort overvloeien (zie key hieronder)
+      setPhase('from')
+      requestAnimationFrame(() => requestAnimationFrame(() => setPhase('in')))
+    } else {
+      setPhase('out')
+      timers.current.push(setTimeout(() => setP(null), reducedMotion() ? 120 : 1260))
+    }
+  }, [id])
   useLayoutEffect(() => {
-    const el = inner.current; if (!el) { setH(0); return }
+    const el = inner.current; if (!el) return
     const m = () => setH(el.offsetHeight); m()
     const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect()
-  }, [shown.mode])
-  const fading = shown.mode !== mode || shown.p?.id !== (person ?? last)?.id
-  const p = shown.p
+  }, [p?.id])
   return (
-    <div class="persona-wrap" style={{ height: shown.mode === 'none' ? 0 : h ?? undefined }} data-testid="leef-als-zone">
-      {shown.mode !== 'none' && p != null && (
-        <div ref={inner} class={'persona-in' + (fading ? ' fading' : ' shown')} key={shown.mode + p.id}>
-          {shown.mode === 'bar'
-            ? (
-              <div class="persona-bar" data-testid="leef-als-balk">
-                <PersonAvatar person={p} lang={lang} size={72} />
-                <div class="persona-text onbg" data-testid="leef-als-tekst">
-                  <span class="persona-l1">{tr('ov_bar_line1')}</span>
-                  <span class="persona-name">{p.name(lang)}</span>
-                </div>
-                <button type="button" class="persona-btn" data-testid="mezelf" aria-label={tr('ov_me_description')} disabled={busy || fading} onClick={onMe}>
-                  <span class="persona-btn-t">{tr('ov_me')}</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </button>
-              </div>
-            )
-            : (
-              <div class="persona-pillrow">
-                <button type="button" class="persona-btn" data-testid="leef-als-terug" aria-label={tr('ov_back_description_0', p.name(lang))} disabled={busy || fading} onClick={onBack}>
-                  <span class="persona-btn-t">{tr('ov_back_0', backName(p, lang))}</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </button>
-              </div>
-            )}
+    <div class={'lp-wrap lp-' + phase} style={{ height: p == null || phase !== 'in' ? 0 : h }} data-testid="leef-als-zone">
+      {p != null && (
+        <div ref={inner} class="lp-row" data-testid="leef-als-balk">
+          <div class="lp-pill" key={p.id} data-testid="leef-als-pil">
+            <PersonAvatar person={p} lang={lang} size={64} />
+            <div class="lp-text" data-testid="leef-als-tekst">
+              <span class="lp-l1">{tr('ov_bar_line1')}</span>
+              <span class="lp-name">{p.name(lang)}</span>
+            </div>
+          </div>
         </div>
       )}
     </div>
+  )
+}
+
+/** Wisselpijlen (Material "swap_horiz") voor het groene rondje bij de maskers. */
+const SWAP_ARROWS = 'M280-160 80-360l200-200 56 57-103 103h287v80H233l103 103-56 57Zm400-240-56-57 103-103H440v-80h287L624-743l56-57 200 200-200 200Z'
+const THEATER_D = 'M760-660q17 0 28.5-11.5T800-700q0-17-11.5-28.5T760-740q-17 0-28.5 11.5T720-700q0 17 11.5 28.5T760-660Zm-160 0q17 0 28.5-11.5T640-700q0-17-11.5-28.5T600-740q-17 0-28.5 11.5T560-700q0 17 11.5 28.5T600-660Zm-20 136h200q0-35-30.5-55.5T680-600q-39 0-69.5 20.5T580-524ZM280-80q-100 0-170-70T40-320v-280h480v280q0 100-70 170T280-80Zm0-80q66 0 113-47t47-113v-200H120v200q0 66 47 113t113 47Zm400-200q-26 0-51.5-5.5T580-382v-94q22 17 47.5 26.5T680-440q66 0 113-47t47-113v-200H520v140h-80v-220h480v280q0 100-70 170t-170 70Zm-480-20q17 0 28.5-11.5T240-420q0-17-11.5-28.5T200-460q-17 0-28.5 11.5T160-420q0 17 11.5 28.5T200-380Zm160 0q17 0 28.5-11.5T400-420q0-17-11.5-28.5T360-460q-17 0-28.5 11.5T320-420q0 17 11.5 28.5T360-380Zm-80 136q39 0 69.5-20.5T380-320H180q0 35 30.5 55.5T280-244Zm0-96Zm400-280Z'
+let masksSeq = 0
+
+/**
+ * 31 dec (wens van Techpainter, gelijk aan Android): de theatermaskers, aan = in het groen van de quoteknop, uit = in de kleur van de andere
+ * iconen met rechtsonder een groen rondje met wisselpijlen (in een uitsparing). Het rondje vaagt in en uit, tegelijk met de kleur.
+ */
+export function MasksIcon({ on, size = 28, dim = false }: { on: boolean; size?: number; dim?: boolean }) {
+  const [mid] = useState(() => 'mk' + (++masksSeq))
+  return (
+    <svg class={'masks' + (on ? ' on' : '')} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ overflow: 'visible', opacity: dim ? .45 : 1 }}>
+      <defs><mask id={mid}><rect x="-2" y="-2" width="28" height="28" fill="#fff" /><circle class="masks-cut" cx="19.2" cy="19.2" r="7.6" fill="#000" /></mask></defs>
+      <g mask={`url(#${mid})`}><path class="masks-face" d={THEATER_D} transform="translate(0 24) scale(.025)" /></g>
+      <g class="masks-badge">
+        <circle cx="19.2" cy="19.2" r="6.4" />
+        <path d={SWAP_ARROWS} fill="#fff" transform="translate(14.4 24) scale(.01)" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * 31 dec (wens van Techpainter, gelijk aan Android): de knop in de bovenbalk. Alleen zichtbaar als er een laatste persoon is (uitzetten bij
+ * de persoon in Inspiratie haalt hem weg; dan vaagt hij weg zoals hij was, zonder dat het wisselrondje nog even verschijnt). Bij elke tik wordt
+ * het icoon kort iets groter. [onTap] wisselt; [otherDay]: op een andere dag dan vandaag in Dag lichter, met een korte melding.
+ */
+export function MasksButton({ last, on, otherDay, onTap }: { last: Person | null; on: boolean; otherDay: boolean; onTap: () => void }) {
+  const [kept, setKept] = useState<{ p: Person; on: boolean } | null>(last ? { p: last, on } : null)
+  const [vis, setVis] = useState(last != null)
+  const btn = useRef<HTMLButtonElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null }
+    if (last != null) { setKept({ p: last, on }); requestAnimationFrame(() => setVis(true)); return }
+    setVis(false); timer.current = setTimeout(() => setKept(null), reducedMotion() ? 0 : 950)
+  }, [last?.id, on])
+  if (kept == null) return null
+  const lang = AppStore.db.lang; const name = kept.p.name(lang)
+  return (
+    <span class={'masks-slot' + (vis ? ' shown' : '')}>
+      <button ref={btn} type="button" class="iconbtn masks-btn" role="switch" aria-checked={kept.on} data-testid="maskers"
+        aria-label={tr(kept.on ? 'ov_status_on_0' : 'ov_status_off_0', name)} title={tr(kept.on ? 'ov_me' : 'ov_on_0', kept.p.shortName(lang))}
+        onClick={() => { const el = btn.current; if (el && !reducedMotion()) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop') } onTap() }}>
+        <MasksIcon on={kept.on} dim={otherDay} />
+      </button>
+    </span>
   )
 }

@@ -13,7 +13,7 @@ import { personMatches } from '../core/search'
 import { HabitLinks } from '../core/links'
 import {
   Body, Btn, HabitRow, Muted, ReorderColumn, SortIcon, SvgPaths, SwipeCard,
-  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo,
+  TextField, PIN, SEARCH_ICON, TheaterIcon, useEscape, jumpTo, reducedMotion,
 } from '../ui'
 import { Photos } from '../core/photos'
 import { famousImages, famousRow, isWide, rotationAt } from '../core/backgrounds'
@@ -242,10 +242,16 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
                 <Body text={name} size={17} weight={700} />
                 {about !== '' && <Muted text={about} size={13} />}
               </div>
-              {/* rolmodellen 8.2: het theatericoon is alleen een status (aan = groen, uit = grijs, zonder rondje); bedienen gaat met de schakelaar */}
-              <span class={'ov-status' + (trying ? ' on' : '')} role="img" aria-label={trying ? tr('ov_status_on_0', name) : tr('ov_status_off_0', name)} data-testid="leef-als-status">
+              {/* 31 dec (wens van Techpainter, gelijk aan Android): een tik op het theatericoon zet Leef als aan of uit (met Ongedaan maken);
+                  het icoon wordt kort iets groter. De kaart gaat daarbij niet open. */}
+              <button type="button" class={'ov-status' + (trying ? ' on' : '')} role="switch" aria-checked={trying} aria-label={tr('ov_on_0', name)} data-testid="leef-als-status"
+                onPointerDown={e => e.stopPropagation()} onClick={e => {
+                  e.stopPropagation(); const el = e.currentTarget as HTMLElement
+                  if (!reducedMotion()) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop') }
+                  flipLiveAs(person, trying, habits.length > 0)
+                }}>
                 <TheaterIcon size={22} />
-              </span>
+              </button>
               <button type="button" class="pchev" aria-expanded={isOpen} aria-label={name} data-testid="persoon-pijl"
                 onClick={e => { e.stopPropagation(); onToggle() }} onPointerDown={e => e.stopPropagation()}>
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -290,15 +296,25 @@ function PersonCard({ person, isOpen, isEditing, handle, onToggle, onEdit, onEdi
  * Rolmodellen 8.2: schakelaar "Leef vandaag als [naam]" in de uitgeklapte kaart, met een korte uitleg. Aan: vandaag het schema van deze persoon
  * in Dag (een andere actieve persoon gaat uit). Zonder habits staat de schakelaar uit (aria-disabled) met de reden eronder.
  */
+/**
+ * Leef als aan of uit bij deze persoon (schakelaar en theatermaskers op de kaart). 31 dec (Techpainter, gelijk aan Android): ook uitzetten
+ * kun je ongedaan maken.
+ */
+function flipLiveAs(person: Person, on: boolean, canTry: boolean): void {
+  const d = AppStore.dbRaw; const lastBefore = d.lastPersonId
+  if (on) {
+    OvClock.at = Date.now(); const prev = d.endOverride(true); Ui.commit()
+    void Ui.toast(tr('ov_toast_off'), tr('undo')).then(undo => { if (undo) { const x = AppStore.dbRaw; if (prev !== undefined) x.restoreOverride(prev); x.lastPersonId = lastBefore; Ui.commit() } })
+    return
+  }
+  if (!canTry) { Ui.fb = tr('ov_switch_no_habits_0', person.name(d.lang)); return }
+  OvClock.at = Date.now(); const prev = d.startOverride(person.id, today()); Ui.commit()
+  void Ui.toast(tr('ov_toast_on_0', person.shortName(d.lang)), tr('undo')).then(undo => { if (undo) { const x = AppStore.dbRaw; x.restoreOverride(prev); x.lastPersonId = lastBefore; Ui.commit() } })
+}
+
 function OvSwitchRow({ person, on, canTry }: { person: Person; on: boolean; canTry: boolean }) {
   const name = person.name(AppStore.db.lang)
-  const flip = () => {
-    const d = AppStore.dbRaw
-    if (on) { OvClock.at = Date.now(); d.endOverride(true); Ui.commit(); void Ui.toast(tr('ov_toast_off')); return }
-    if (!canTry) return
-    OvClock.at = Date.now(); const prev = d.startOverride(person.id, today()); Ui.commit()
-    void Ui.toast(tr('ov_toast_on_0', person.shortName(d.lang)), tr('undo')).then(undo => { if (undo) { AppStore.dbRaw.restoreOverride(prev); Ui.commit() } })
-  }
+  const flip = () => { if (canTry || on) flipLiveAs(person, on, canTry) }
   const sub = !canTry ? tr('ov_switch_no_habits_0', name) : on ? tr('ov_switch_on_0', name) : tr('ov_switch_off_0', name)
   return (
     <button type="button" role="switch" class="ovswitch" aria-checked={on} aria-disabled={!canTry ? 'true' : undefined} data-testid="leef-als" onClick={flip}>

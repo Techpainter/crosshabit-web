@@ -71,12 +71,9 @@ export function TodayScreen({ onAllDone }: { onAllDone: () => void }) {
   const trying = date === now ? db.overridePerson(now) : null
   return (
     <div>
-      {/* 13 dec: balk "Leef vandaag als" met de knop "Mezelf" (terug naar je eigen schema) */}
-      <div role="status" aria-live="polite" class={TvSwap.fresh() ? 'tv-bar' : undefined}>
-        {/* 14 dec (wisselknop): in de eigen dag na eerder een persoon alleen de knop "Leef als [naam]" (zet die persoon weer aan) */}
-        <PersonaBar person={trying} last={date === now ? db.lastPerson() : null} lang={db.lang}
-          onMe={() => TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.endOverride() })}
-          onBack={() => { const lp = AppStore.dbRaw.lastPerson(); if (lp == null) return; TvSwap.run(() => { OvClock.at = Date.now(); AppStore.dbRaw.startOverride(lp.id, now) }) }} />
+      {/* 31 dec (wens van Techpainter, gelijk aan Android): alleen de pil "Leef vandaag als" (avatar en naam); wisselen gaat met de maskers in de bovenbalk */}
+      <div role="status" aria-live="polite">
+        <PersonaBar person={trying} lang={db.lang} />
       </div>
       {/* briefing 7: regel boven de voortgangsbalk als er vandaag habits van een gepauzeerde categorie verborgen zijn */}
       {pausedInfo && (
@@ -912,15 +909,21 @@ function GripHeader({ title, badge, badgeDesc, open, handle, onToggle, icons, mo
  * (kleiner, wazig, vervagen, kort na elkaar); dan komen de nieuwe van iets dichterbij binnen en zakken met een lichte veer op hun plek.
  * De balk "Leef als" schuift mee. Met "animaties beperken" meteen wisselen.
  */
-const TV_OUT_MS = 420, TV_OUT_STEP = 50, TV_IN_STEP = 70, TV_IN_WINDOW = 1400
+const TV_IN_STEP = 70, TV_IN_WINDOW = 1400
 const tvAt = signal(0)
-const TvSwap = {
+/**
+ * 31 dec (Techpainter, gelijk aan Android: de fades moeten overal op hetzelfde moment beginnen als je op de maskers tikt): niet eerst de oude
+ * groepen laten wegzakken en pas daarna wisselen, maar meteen wisselen; de nieuwe groepen komen binnen terwijl de foto, de teksten en de pil
+ * tegelijk in- of uitvagen. Kort daarna (0,4 s) telt een tweede tik pas weer.
+ */
+export const TvSwap = {
+  busy: false,
   fresh(): boolean { return tvAt.value > 0 && Date.now() - tvAt.value < TV_IN_WINDOW },
   run(change: () => void): void {
-    const blocks = [...document.querySelectorAll<HTMLElement>('[data-flip^="block:"]')]
-    const go = () => { change(); tvAt.value = reducedMotion() ? 0 : Date.now(); Ui.commit(); if (tvAt.value) setTimeout(() => { tvAt.value = 0 }, TV_IN_WINDOW) }
-    if (reducedMotion() || blocks.length === 0) { go(); return }
-    blocks.forEach((el, i) => { el.style.animationDelay = `${i * TV_OUT_STEP}ms`; el.classList.remove('tv-in'); el.classList.add('tv-out') })
-    setTimeout(() => { blocks.forEach(el => { el.classList.remove('tv-out'); el.style.animationDelay = '' }); go() }, TV_OUT_MS + blocks.length * TV_OUT_STEP)
+    if (TvSwap.busy) return
+    OvClock.at = Date.now()
+    change(); tvAt.value = reducedMotion() ? 0 : Date.now(); Ui.commit(); if (tvAt.value) setTimeout(() => { tvAt.value = 0 }, TV_IN_WINDOW)
+    if (reducedMotion()) return
+    TvSwap.busy = true; setTimeout(() => { TvSwap.busy = false }, 400)
   },
 }

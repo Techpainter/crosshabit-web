@@ -15,7 +15,8 @@ import { DateBar, GEAR, QuoteIcon, SvgPaths, Dialog, TextBtn, textWidth, usePal,
 import { pickerFallback, jumpTo, TopPin, searchHolds } from './ui/dom'
 import { NEW_FOLDER } from './core/model'
 import { DatePopover } from './ui/datepop'
-import { TodayScreen } from './screens/today'
+import { TodayScreen, TvSwap } from './screens/today'
+import { MasksButton, OvClock } from './ui/persona'
 import { InspoScreen } from './screens/habits'
 import { PeopleScreen } from './screens/people'
 import { MonthScreen } from './screens/month'
@@ -135,7 +136,7 @@ export function App() {
     <>
       <BgLayer pick={bgSrc} />
       <div class="frame" style={frameStyle} inert={overlay != null} aria-hidden={overlay != null ? 'true' : undefined}>
-        <Header settingsOpen={tab === 4} onSettings={() => { if (tab === 4) SettingsPulse.value++; setTab(4); leave() }} onDateChange={() => { if (tab !== 0) { setTab(0); Ui.openSwipe = null } }} />
+        <Header onDay={tab === 0} settingsOpen={tab === 4} onSettings={() => { if (tab === 4) SettingsPulse.value++; setTab(4); leave() }} onDateChange={() => { if (tab !== 0) { setTab(0); Ui.openSwipe = null } }} />
         <QuoteBox />
         <TabRow tabs={tabs} sel={tab} onSel={t => { setTab(t); leave() }} />
         <main>
@@ -155,11 +156,26 @@ export function App() {
 }
 
 /** Bovenbalk: links de gekozen dag, rechts de quoteknop en het tandwiel naar Instellingen (beide 48). */
-function Header({ settingsOpen, onSettings, onDateChange }: { settingsOpen: boolean; onSettings: () => void; onDateChange: () => void }) {
+function Header({ onDay, settingsOpen, onSettings, onDateChange }: { onDay: boolean; settingsOpen: boolean; onSettings: () => void; onDateChange: () => void }) {
   const db = AppStore.db; const open = db.settings.quotes
+  // 31 dec (wens van Techpainter, gelijk aan Android): de theatermaskers wisselen tussen Mezelf en de laatste persoon. In Dag wisselt de dag
+  // zelf (Apple TV-stijl); in een ander tabblad zie je je dag niet, dus zegt een korte melding wat er gebeurde. Leef als geldt alleen vandaag.
+  const now = today(); const last = db.lastPerson(); const on = db.overridePerson(now) != null
+  const otherDay = onDay && Ui.selDate() !== now
+  const tapMasks = () => {
+    const d = AppStore.dbRaw; const lp = d.lastPerson(); if (lp == null) return
+    if (otherDay) { Ui.fb = tr('ov_today_only'); return }
+    if (TvSwap.busy) return
+    const isOn = d.overridePerson(now) != null
+    if (onDay) { TvSwap.run(() => { if (isOn) d.endOverride(); else d.startOverride(lp.id, now) }); return }
+    OvClock.at = Date.now()
+    if (isOn) { d.endOverride(); Ui.fb = tr('ov_toast_off') } else { d.startOverride(lp.id, now); Ui.fb = tr('ov_toast_on_0', lp.shortName(d.lang)) }
+    Ui.commit()
+  }
   return (
     <DateBar onChange={() => { Ui.fb = ''; onDateChange() }} trailing={
       <>
+        <MasksButton last={last} on={on} otherDay={otherDay} onTap={tapMasks} />
         <button type="button" class="iconbtn" aria-label={tr('quotes')} aria-pressed={open} onClick={() => { db.settings.quotes = !open; Ui.commit() }}>
           <QuoteIcon color={open ? 'var(--sage)' : 'var(--ink)'} />
         </button>
