@@ -47,7 +47,8 @@ export function roleModelHits(list: readonly RoleModel[], own: readonly { id: st
   const found: [RoleHit, number][] = []
   for (const p of own) { const at = wordStartAt(norm(p.name), q); if (at != null) found.push([{ id: p.id, name: p.name, sub: p.about, inList: true, model: null }, at === 0 ? 0 : 1]) }
   for (const m of list) {
-    if (ownNames.has(norm(m.n))) continue
+    // 31 dec: ook als je eigen persoon een andere naam uit de lijst draagt (Cleopatra VII = Cleopatra), telt hij één keer
+    if (ownNames.has(norm(m.n)) || (m.a ?? []).some(x => ownNames.has(norm(x)))) continue
     const r = roleModelRank(m, q); if (r != null) found.push([{ id: 'rm:' + m.n, name: m.n, sub: roleLine(m, lang), inList: false, model: m }, 2 + r])
   }
   found.sort((a, b) => a[1] - b[1])

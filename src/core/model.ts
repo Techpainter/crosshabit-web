@@ -867,9 +867,10 @@ export class Db {
     switch (this.settings.personSort) {
       case 'az': return [...list].sort((a, b) => coll.compare(a.sortKey(lang), b.sortKey(lang)))
       case 'za': return [...list].sort((a, b) => coll.compare(b.sortKey(lang), a.sortKey(lang)))
-      case 'old': return [...list].sort((a, b) => createdFromId(a.id) - createdFromId(b.id))
+      // 30 dec (Techpainter): bekende personen hebben geen aanmaaktijd; onderling staan ze op achternaam (gelijk aan Android)
+      case 'old': return [...list].sort((a, b) => createdFromId(a.id) - createdFromId(b.id) || coll.compare(a.sortKey(lang), b.sortKey(lang)))
       case 'manual': return list
-      default: return [...list].sort((a, b) => createdFromId(b.id) - createdFromId(a.id))
+      default: return [...list].sort((a, b) => createdFromId(b.id) - createdFromId(a.id) || coll.compare(a.sortKey(lang), b.sortKey(lang)))
     }
   }
   /** 5.4: sorteren in Maand. "color" = habits met dezelfde mapkleur bij elkaar; de andere keuzes zoals in Habits. */

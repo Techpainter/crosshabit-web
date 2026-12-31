@@ -20,3 +20,10 @@ describe('avatars', () => {
     expect(avatarFile('Mijn Buurman')).toBeNull(); expect(avatarFile('')).toBeNull()
   })
 })
+
+describe('31 dec: alias uit de lijst', () => {
+  it('Cleopatra VII krijgt de avatar van Cleopatra', () => {
+    expect(avatarFile('Cleopatra VII')).toBe(avatarFile('Cleopatra'))
+    expect(avatarFile('Cleopatra VII')).not.toBeNull()
+  })
+})

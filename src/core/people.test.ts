@@ -5,7 +5,7 @@ import { Json } from './store'
 import { planLabel } from './labels'
 import { HabitLinks } from './links'
 import { LANG_KEYS } from './i18n'
-import { PERSON_REC, PERSON_REC_1226, FAMOUS_DAYS, STD_HABITS, STD_HABIT_BY_KEY, STD_PEOPLE, stdHabit } from './content'
+import { PERSON_REC, PERSON_REC_1226, FAMOUS_DAYS, STD_HABITS, STD_HABIT_BY_KEY, STD_PEOPLE, STD_SORT_KEYS, stdHabit } from './content'
 import { OLD_GOALS, OLD_PEOPLE_1226 } from './oldgoals'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -62,6 +62,20 @@ const BRIEF: Record<string, string[]> = {
     'Onderzoek hoe een apparaat of systeem werkt', 'Test een technisch idee met een klein model', 'Leg je ontwerp of berekeningen uit aan iemand anders',
     'Lees over een nieuwe wetenschappelijke ontwikkeling', 'Werk je technische aantekeningen zorgvuldig bij', 'Nodig mensen uit voor een avond met goede gesprekken',
     'Wissel ideeën uit met andere wetenschappers en uitvinders'],
+  // 30 en 31 dec (Techpainter): dertien vrouwen, in de volgorde van hun lijst
+  ada_lovelace: ["Werk een wiskundig vraagstuk uit", "Onderzoek hoe een machine of systeem werkt", "Maak heldere aantekeningen van ingewikkelde ideeën", "Vertaal of vat een moeilijke tekst samen", "Bedenk een methode in duidelijke stappen", "Bedenk nieuwe toepassingen voor bestaande middelen", "Verbind wiskunde met muziek of kunst", "Wissel ideeën uit met een nieuwsgierig iemand"],
+  marie_curie: ["Bestudeer natuurkunde of scheikunde", "Onderzoek één vraag stap voor stap", "Noteer metingen en waarnemingen", "Herhaal een proef en vergelijk de uitkomsten", "Werk geduldig aan een moeilijke taak", "Leer hoe een wetenschappelijk instrument werkt", "Leg iemand een bevinding uit", "Gebruik je kennis om anderen te helpen"],
+  hedy_lamarr: ["Demonteer een eenvoudig voorwerp en zet het weer in elkaar", "Bestudeer hoe alledaagse apparaten werken", "Schets een verbetering van een bestaand ontwerp", "Bestudeer vormen en structuren in de natuur", "Bouw een klein prototype van veilige materialen", "Combineer ideeën uit verschillende vakgebieden", "Bespreek een idee met iemand met wie je samenwerkt", "Werk aan een creatief optreden of project"],
+  grace_hopper: ["Splits een lastig probleem op in kleinere stappen", "Schrijf duidelijke instructies voor een werkwijze", "Test een programma of werkwijze zorgvuldig", "Zoek één fout en verbeter die", "Zoek een eenvoudigere manier om een taak op te lossen", "Leer een nieuw programmeerconcept", "Leg een technisch idee uit in gewone taal", "Leer iemand een vaardigheid die je beheerst"],
+  jane_goodall: ["Observeer dieren zonder ze te storen", "Noteer één waarneming in een veldboekje", "Volg het gedrag van één dier door de tijd", "Breng rustig tijd door in de natuur", "Leer over een ecosysteem", "Deel een ontdekking over wilde dieren", "Doe één praktische stap voor natuurbehoud", "Moedig iemand aan om voor de natuur te zorgen"],
+  frida_kahlo: ["Schilder iets uit je eigen ervaring", "Teken een zelfportret", "Houd een geïllustreerd dagboek bij", "Schets iets wat je om je heen opvalt", "Experimenteer met kleur en symboliek", "Bestudeer een kunstwerk dat je raakt", "Maak van een moeilijk gevoel iets creatiefs", "Deel een creatieve vaardigheid met iemand"],
+  clara_schumann: ["Oefen piano met volle aandacht", "Oefen een moeilijke passage langzaam", "Lees een partituur voordat je speelt", "Train je gehoor door aandachtig te luisteren", "Componeer of werk een muzikaal idee uit", "Repeteer een stuk van begin tot eind", "Speel muziek voor anderen", "Leer iemand een muzikale vaardigheid"],
+  mary_shelley: ["Schrijf elke dag een beetje", "Houd een dagboek bij met gedachten en waarnemingen", "Volg een eigen leesplan", "Maak een wandeling en kijk om je heen", "Lees over wetenschap en nieuwe ideeën", "Bespreek een boek of idee met iemand", "Herschrijf een pagina tekst", "Maak van een waarneming een verhaalidee"],
+  virginia_woolf: ["Schrijf 's ochtends aan een verhaal", "Schrijf vrijuit in een persoonlijk dagboek", "Lees literatuur uit verschillende tijden", "Maak aantekeningen tijdens het lezen", "Wandel en kijk goed om je heen", "Herschrijf een passage tot die goed voelt", "Beschrijf een persoon of plek tot in detail", "Wissel doordachte brieven uit met iemand"],
+  astrid_lindgren: ["Schrijf een verhaalidee uit of tik het over", "Vertel iemand een fantasierijk verhaal", "Bedenk een speels verzonnen personage", "Lees een kinderboek", "Redigeer een verhaal met zorg", "Leg een idee vast voordat het verdwijnt", "Speel buiten en ga op ontdekking", "Kom op voor de rechten van kinderen"],
+  hannah_arendt: ["Lees een uitdagende filosofische tekst", "Denk na over een actuele politieke kwestie", "Schrijf een moeilijke vraag op", "Bespreek een idee met iemand die het oneens is", "Bestudeer een belangrijke historische gebeurtenis", "Toets je aannames voordat je een oordeel vormt", "Leg iemand een filosofisch idee uit", "Verbind abstracte ideeën met het dagelijks leven"],
+  rosa_parks: ["Leer over burgerrechten en sociale rechtvaardigheid", "Leg een voorbeeld van oneerlijke behandeling vast", "Steun een lokale buurtorganisatie", "Help mee een buurtbijeenkomst te organiseren", "Moedig een jongere aan om initiatief te nemen", "Schrijf een volksvertegenwoordiger over een kwestie", "Help iemand die oneerlijk behandeld wordt", "Help iemand praktische steun te vinden"],
+  cleopatra_vii: ["Leer een andere taal dan je eigen", "Verdiep je in de gebruiken van een andere cultuur", "Bereid een belangrijk gesprek zorgvuldig voor", "Overweeg de gevolgen van een besluit op lange termijn", "Kijk hoe je met je middelen omgaat", "Leer van mensen met een andere deskundigheid", "Steun een artistiek of intellectueel project", "Denk strategisch na voordat je in actie komt"],
 }
 
 /** Deel 1: de gedocumenteerde planning per habit (in volgorde): [tijden, dagen]. */
@@ -75,6 +89,7 @@ const DEEL1: Record<string, [string[], number[]][]> = {
   dahl: [[[], A], [['10:00'], A], [['10:00'], A], [['10:00'], A], [[], A], [['16:00'], A]],
   kafka: [[['19:30'], []], [['19:40'], []], [['22:30'], []]],
 }
+const WOMEN = ['ada_lovelace', 'marie_curie', 'hedy_lamarr', 'grace_hopper', 'jane_goodall', 'frida_kahlo', 'clara_schumann', 'mary_shelley', 'virginia_woolf', 'astrid_lindgren', 'hannah_arendt', 'rosa_parks', 'cleopatra_vii']
 const recOf = (k: string) => { const r = PERSON_REC_1226[k]; return [[...r[0]], [...r[1]].sort((a, b) => a - b)] }
 
 describe('inspiratiebibliotheek 12-2026', () => {
@@ -82,18 +97,27 @@ describe('inspiratiebibliotheek 12-2026', () => {
     expect(new Set(Object.keys(BRIEF))).toEqual(new Set(STD_PEOPLE.map(p => p.key)))
     for (const [p, l] of Object.entries(BRIEF)) expect(nlNames(p), p).toEqual(l)
   })
+  /** 30 dec (Techpainter): de lijst met bekende personen staat op achternaam (tussenvoegsels tellen niet mee); de dertien vrouwen staan erin. */
+  test('bekendePersonen_opAchternaam_metDeDertienVrouwen', () => {
+    const coll = new Intl.Collator('nl', { sensitivity: 'base' })
+    const keys = STD_PEOPLE.map(p => STD_SORT_KEYS[p.key])
+    expect([...keys].sort(coll.compare)).toEqual(keys)
+    expect(STD_PEOPLE.length).toBe(29)
+    for (const w of WOMEN) { const p = STD_PEOPLE.find(x => x.key === w)!; expect(p.habitKeys.length).toBe(8); for (const l of LANG_KEYS) expect(p.about.of(l).startsWith('c_'), l + ' ' + w).toBe(false) }
+    expect(STD_PEOPLE.find(p => p.key === 'hedy_lamarr')!.about.nl).toBe('Actrice en uitvindster, 1914–2000')
+  })
   test('deel1_precieszoGepland_alsInDeBrief', () => {
     for (const [p, l] of Object.entries(DEEL1)) expect(STD_PEOPLE.find(x => x.key === p)!.habitKeys.map(recOf), p).toEqual(l)
   })
   test('deel2en4_geenVerzondenDagenOfTijden', () => {
-    for (const p of ['vangogh', 'davinci', 'einstein', 'tesla', 'armstrong', 'dali', 'babbage', 'monet']) for (const k of STD_PEOPLE.find(x => x.key === p)!.habitKeys) {
+    for (const p of ['vangogh', 'davinci', 'einstein', 'tesla', 'armstrong', 'dali', 'babbage', 'monet', ...WOMEN]) for (const k of STD_PEOPLE.find(x => x.key === p)!.habitKeys) {
       const [t, d] = recOf(k)
       expect(t, k).toEqual([])
       const allowed = k === 'p.babbage.3' ? [6] : k === 'p.monet.1' || k === 'p.monet.2' ? A : []
       expect(d, k).toEqual(allowed)
     }
     // geen tijden in een dagschema voor wie geen betrouwbaar vast schema heeft
-    for (const p of ['vangogh', 'monet', 'davinci', 'einstein', 'tesla', 'armstrong', 'dali', 'babbage']) expect(STD_PEOPLE.find(x => x.key === p)!.lines, p).toEqual([])
+    for (const p of ['vangogh', 'monet', 'davinci', 'einstein', 'tesla', 'armstrong', 'dali', 'babbage', ...WOMEN]) expect(STD_PEOPLE.find(x => x.key === p)!.lines, p).toEqual([])
   })
   test('elkePersoonshabit_heeftEenPlanningEnHoortBijPrecies1Persoon', () => {
     const personKeys = STD_PEOPLE.flatMap(p => p.habitKeys)
@@ -157,7 +181,7 @@ describe('opslag en weergave zonder dagen', () => {
 function toOld(d: Db): void {
   const O = OLD_PEOPLE_1226
   for (const p of d.persons) {
-    if (p.key == null) continue
+    if (p.key == null || !(p.key in O.keys)) continue          // 30 dec: de dertien vrouwen bestonden toen nog niet
     const keep: string[] = []
     for (const k of O.keys[p.key]) {
       const id = p.habitIds.find(x => d.habit(x)!.key === (k === 's06' ? 'p.darwin.3' : k))!
